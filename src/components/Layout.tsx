@@ -1,0 +1,229 @@
+import { useState } from 'react'
+import { Link, NavLink, Outlet } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { useApp } from '../lib/AppContext'
+import { supabase } from '../lib/supabase'
+import { disablePush } from '../lib/desktopNotify'
+import { CookiesModal } from './CookiesModal'
+import { OtaStatus } from './OtaStatus'
+import { StaysCard } from './StaysCard'
+import { NotificationBell } from './Notifications'
+import { DesktopPrompt } from './DesktopPrompt'
+
+type Item = { to: string; key: string; icon: string; pro?: boolean }
+
+const sections: { key: string; items: Item[] }[] = [
+  {
+    key: 'sectionDaily',
+    items: [
+      { to: '/', key: 'dashboard', icon: 'M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10' },
+      { to: '/planning', key: 'planning', icon: 'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z' },
+      { to: '/reservations', key: 'reservations', icon: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01' },
+      { to: '/messages', key: 'messages', icon: 'M4 5h16v11H8l-4 4V5z' },
+    ],
+  },
+  {
+    key: 'sectionManage',
+    items: [
+      { to: '/cash', key: 'cash', icon: 'M3 7h18v10H3zM7 12h.01M17 12h.01M12 14.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z' },
+      { to: '/housekeeping', key: 'housekeeping', icon: 'M5 21h14M12 3v10M8 13h8l1 8H7l1-8z' },
+      { to: '/accounting', key: 'accounting', icon: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6' },
+      { to: '/staff', key: 'staff', icon: 'M16 19v-1a4 4 0 00-8 0v1M12 11a3 3 0 100-6 3 3 0 000 6zM20 19v-1a3 3 0 00-2-2.8M17 5.2a3 3 0 010 5.6' },
+      { to: '/rooms', key: 'rooms', icon: 'M3 18v-6a2 2 0 012-2h14a2 2 0 012 2v6M3 18h18M3 14h18M7 10V7a1 1 0 011-1h3a1 1 0 011 1v3' },
+    ],
+  },
+  {
+    key: 'sectionGrow',
+    items: [
+      { to: '/pricing', key: 'pricing', pro: true, icon: 'M3 17l6-6 4 4 8-8M15 7h6v6' },
+      { to: '/website', key: 'website', pro: true, icon: 'M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z' },
+      { to: '/stats', key: 'stats', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
+    ],
+  },
+]
+
+function Icon({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
+  )
+}
+
+export function Logo({ className = '' }: { className?: string }) {
+  // Marque RiadDesk : façade de riad sur fond vert profond
+  return (
+    <svg viewBox="0 0 32 32" className={className} fill="none" aria-hidden>
+      <rect width="32" height="32" rx="8" className="fill-ink" />
+      <g stroke="currentColor" className="text-sand-100" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" transform="translate(4 4)">
+        <rect x="4" y="2" width="16" height="20" rx="2" />
+        <path d="M10 22v-6.57M14 15.43V22M15 16a5 5 0 0 0-6 0" />
+        <path d="M8 7h.01M12 7h.01M16 7h.01M8 11h.01M12 11h.01M16 11h.01" />
+      </g>
+    </svg>
+  )
+}
+
+/** Logo + nom « Riad**Desk** » de la charte */
+export function Wordmark({ className = '' }: { className?: string }) {
+  return (
+    <span className={`font-display font-semibold tracking-tight ${className}`} dir="ltr">
+      Riad<span className="font-normal opacity-80">Desk</span>
+    </span>
+  )
+}
+
+const userInitials = (name: string) =>
+  name
+    .split(/[\s._-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join('')
+
+export function Layout() {
+  const { t } = useTranslation()
+  const { property, properties, setPropertyId, session, isPro, isAdmin } = useApp()
+  const email = session?.user.email ?? ''
+  const displayUser = (session?.user.user_metadata?.full_name as string | undefined)?.trim() || email.split('@')[0]
+  const [cookiesOpen, setCookiesOpen] = useState(false)
+
+  return (
+    <div className="flex min-h-screen flex-col md:flex-row">
+      <aside className="flex shrink-0 flex-col gap-5 border-b border-sand-200 bg-sand-50 p-4 md:sticky md:top-0 md:h-screen md:w-64 md:overflow-y-auto md:border-e md:border-b-0 md:p-5">
+        <div className="flex items-center gap-3">
+          <Logo className="h-9 w-9" />
+          <div className="min-w-0 flex-1">
+            <Wordmark className="block text-lg leading-tight" />
+            {properties.length > 1 ? (
+              <select
+                className="w-full truncate bg-transparent text-xs text-stone-500 outline-none"
+                value={property?.id}
+                onChange={(e) => setPropertyId(e.target.value)}
+              >
+                {properties.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <div className="truncate text-xs text-stone-500">{property?.name}</div>
+            )}
+          </div>
+          <NotificationBell />
+        </div>
+
+        <div className="hidden md:block">
+          <StaysCard />
+        </div>
+
+        <nav className="flex gap-4 overflow-x-auto md:flex-col md:overflow-visible">
+          {sections.map((s) => (
+            <div key={s.key} className="flex gap-1 md:flex-col">
+              <div className="eyebrow hidden px-3 pb-1 md:block">{t(`nav.${s.key}`)}</div>
+              {s.items.map((l) => (
+                <NavLink
+                  key={l.to}
+                  to={l.to}
+                  end={l.to === '/'}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 rounded-xl px-3 py-2 text-sm whitespace-nowrap transition ${
+                      isActive ? 'bg-ink font-medium text-white shadow-sm' : 'text-stone-600 hover:bg-sand-100 hover:text-ink'
+                    }`
+                  }
+                >
+                  <Icon d={l.icon} />
+                  {t(`nav.${l.key}`)}
+                  {l.pro && !isPro && <span className="ms-auto rounded bg-brand-100 px-1.5 text-[10px] font-semibold text-brand-700">PRO</span>}
+                </NavLink>
+              ))}
+            </div>
+          ))}
+        </nav>
+
+        {/* Bas du menu : compte, synchronisation OTA, profil */}
+        <div className="mt-auto space-y-4">
+          <div className="flex gap-1 md:flex-col">
+            {[
+              { to: '/settings', key: 'settings', icon: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z' },
+              { to: '/support', key: 'support', icon: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M14.5 9.5l3.9-3.9M5.6 18.4l3.9-3.9' },
+              ...(isAdmin ? [{ to: '/admin', key: 'admin', icon: 'M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z' }] : []),
+            ].map((l) => (
+              <NavLink
+                key={l.to}
+                to={l.to}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 rounded-xl px-3 py-2 text-sm whitespace-nowrap transition ${
+                    isActive ? 'bg-ink font-medium text-white shadow-sm' : 'text-stone-600 hover:bg-sand-100 hover:text-ink'
+                  }`
+                }
+              >
+                <Icon d={l.icon} />
+                {t(`nav.${l.key}`)}
+              </NavLink>
+            ))}
+          </div>
+
+          <div className="hidden space-y-4 md:block">
+            <TrialBadge />
+            <OtaStatus />
+            <div className="border-t border-sand-200 pt-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zellige-500 text-sm font-semibold text-white uppercase">
+                  {userInitials(displayUser)}
+                </div>
+                <div className="min-w-0">
+                  <div className="truncate font-medium">{displayUser}</div>
+                  <div className="truncate text-xs text-stone-500">{email}</div>
+                </div>
+              </div>
+              <div className="mt-3 flex flex-col items-start gap-1.5 text-xs">
+                <Link to="/settings?tab=profile#password" className="text-stone-600 underline-offset-2 hover:text-ink hover:underline">
+                  {t('settings.myPassword')}
+                </Link>
+                <button className="text-stone-600 underline-offset-2 hover:text-ink hover:underline" onClick={() => setCookiesOpen(true)}>
+                  {t('settings.manageCookies')}
+                </button>
+              </div>
+              <button className="btn-ghost mt-3 w-full py-2 text-sm" onClick={async () => {
+                  await disablePush()
+                  await supabase.auth.signOut()
+                }}>
+                ↪ {t('nav.logout')}
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+      {cookiesOpen && <CookiesModal onClose={() => setCookiesOpen(false)} />}
+      <main className="min-w-0 flex-1 p-4 md:p-8">
+        <div className="mx-auto max-w-7xl">
+          <DesktopPrompt />
+          <Outlet />
+        </div>
+      </main>
+    </div>
+  )
+}
+
+/** Rappel de l'essai Pro (jours restants) ou de sa fin */
+function TrialBadge() {
+  const { t } = useTranslation()
+  const { trialDaysLeft, trialEnded, isPro } = useApp()
+  if (trialDaysLeft == null && !(trialEnded && !isPro)) return null
+  const urgent = trialDaysLeft != null && trialDaysLeft <= 3
+  return (
+    <Link
+      to="/settings?tab=subscription"
+      className={`mb-2 block rounded-xl border px-3 py-2.5 text-xs transition hover:brightness-95 ${urgent || trialEnded ? 'border-brand-500/30 bg-brand-50' : 'border-sand-200 bg-sand-50'}`}
+    >
+      <div className="flex items-center gap-2 font-semibold text-ink">
+        <span className="rounded bg-ink px-1.5 py-0.5 text-[10px] text-sand-100">Pro</span>
+        {trialDaysLeft != null ? t('trial.badge') : t('trial.ended')}
+        {trialDaysLeft != null && <span className="ms-auto text-brand-600">{t('trial.daysLeft', { count: trialDaysLeft })}</span>}
+      </div>
+      <div className="mt-1 text-brand-600">{t('trial.choose')} →</div>
+    </Link>
+  )
+}

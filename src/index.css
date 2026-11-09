@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  /* Charte RiadDesk : vert profond, terracotta, sable */
+  --color-ink: oklch(33.8% 0.032 170.5);
+  --color-ink-soft: oklch(36.2% 0.019 163.7);
+  --color-sand-50: oklch(98.3% 0.007 78);
+  --color-sand-100: oklch(96% 0.014 78.3);
+  --color-sand-200: oklch(88.4% 0.025 76);
+  --color-sand-300: oklch(83.8% 0.039 76.1);
+  --color-brand-50: oklch(96.5% 0.018 45);
+  --color-brand-100: oklch(90.5% 0.045 43);
+  --color-brand-500: oklch(51.1% 0.113 41.6);
+  --color-brand-600: oklch(45.5% 0.104 41);
+  --color-brand-700: oklch(39.5% 0.09 40);
+  --color-zellige-50: oklch(95.5% 0.02 150);
+  --color-zellige-500: oklch(52% 0.055 145);
+  --color-zellige-700: oklch(39% 0.045 152);
+  --color-ochre-500: oklch(68% 0.1 82);
+  --color-stone-500: oklch(56.2% 0.009 91.5);
+  --font-sans: "Figtree", "Noto Sans Arabic", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Outfit", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  @apply bg-sand-100 text-ink-soft antialiased;
+}
+h1, h2, h3, .font-display {
+  letter-spacing: -0.01em;
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+}
+@utility input {
+  @apply w-full rounded-xl border border-sand-200 bg-white px-3 py-2 text-sm outline-none transition placeholder:text-stone-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100;
+}
+@utility label {
+  @apply mb-1 block text-xs font-medium text-stone-500;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-ink text-sand-100 hover:bg-ink/90;
+}
+@utility btn-brand {
+  @apply btn bg-brand-500 text-white hover:bg-brand-600;
+}
+@utility btn-ghost {
+  @apply btn border border-sand-200 bg-white text-stone-700 hover:bg-sand-50;
+}
+@utility card {
+  @apply rounded-2xl border border-sand-200/70 bg-white p-5 shadow-[0_1px_2px_rgba(38,56,48,0.05)];
+}
+@utility eyebrow {
+  @apply text-[11px] font-semibold tracking-[0.14em] text-stone-500 uppercase;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset;
+}
+@utility segmented {
+  @apply inline-flex rounded-xl bg-sand-100 p-1 text-sm;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0;
+    padding: 24px;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

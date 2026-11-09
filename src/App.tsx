@@ -1,0 +1,101 @@
+import { useTranslation } from 'react-i18next'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Layout } from './components/Layout'
+import { AppProvider, useApp } from './lib/AppContext'
+import { supabaseConfigured } from './lib/supabase'
+import { Accounting } from './pages/Accounting'
+import { Cash } from './pages/Cash'
+import { Dashboard } from './pages/Dashboard'
+import { Housekeeping } from './pages/Housekeeping'
+import { HousekeepingApp } from './pages/HousekeepingApp'
+import { Landing } from './pages/Landing'
+import { Settings } from './pages/Settings'
+import { Support } from './pages/Support'
+import { Admin } from './pages/Admin'
+import { Login } from './pages/Login'
+import { Messages } from './pages/Messages'
+import { Onboarding } from './pages/Onboarding'
+import { Reservations } from './pages/Reservations'
+import { Planning } from './pages/Planning'
+import { Pricing } from './pages/Pricing'
+import { PublicSite } from './pages/PublicSite'
+import { Rooms } from './pages/Rooms'
+import { Staff } from './pages/Staff'
+import { Stats } from './pages/Stats'
+import { WebsiteEditor } from './pages/WebsiteEditor'
+
+function Gate() {
+  const { t } = useTranslation()
+  const { session, authLoading, property, dataLoading, properties, isAdmin, adminChecked } = useApp()
+  const location = useLocation()
+
+  if (authLoading || (session && dataLoading && !properties.length)) {
+    return <div className="flex min-h-screen items-center justify-center text-stone-400">{t('common.loading')}</div>
+  }
+  if (!session) {
+    // visiteur : landing page sur « / », connexion / inscription sinon
+    if (location.pathname === '/') return <Landing />
+    return <Login initialMode={location.pathname === '/signup' ? 'signUp' : 'signIn'} />
+  }
+  if (!property) return <Onboarding />
+
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Dashboard />} />
+        <Route path="planning" element={<Planning />} />
+        <Route path="cash" element={<Cash />} />
+        <Route path="housekeeping" element={<Housekeeping />} />
+        <Route path="stats" element={<Stats />} />
+        <Route path="accounting" element={<Accounting />} />
+        <Route path="staff" element={<Staff />} />
+        <Route path="pricing" element={<Pricing />} />
+        <Route path="website" element={<WebsiteEditor />} />
+        <Route path="billing" element={<Navigate to="/settings?tab=subscription" replace />} />
+        <Route path="settings" element={<Settings />} />
+        <Route path="support" element={<Support />} />
+        <Route path="admin" element={!adminChecked ? null : isAdmin ? <Admin /> : <Navigate to="/" replace />} />
+        <Route path="reservations" element={<Reservations />} />
+        <Route path="rooms" element={<Rooms />} />
+        <Route path="messages" element={<Messages />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  )
+}
+
+function SetupMissing() {
+  const { t } = useTranslation()
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-brand-50 p-4">
+      <div className="card max-w-md space-y-2">
+        <div className="text-2xl font-bold text-brand-600">RiadDesk</div>
+        <h1 className="font-semibold">{t('setup.title')}</h1>
+        <p className="text-sm text-stone-600">{t('setup.body')}</p>
+      </div>
+    </div>
+  )
+}
+
+export default function App() {
+  if (!supabaseConfigured) return <SetupMissing />
+  return (
+    <BrowserRouter>
+      <Routes>
+        {/* Site public de réservation : sans connexion */}
+        <Route path="/site/:slug" element={<PublicSite />} />
+        {/* Web app ménage (QR code) : sans connexion */}
+        <Route path="/menage/:token" element={<HousekeepingApp />} />
+        <Route path="/landing" element={<Landing />} />
+        <Route
+          path="*"
+          element={
+            <AppProvider>
+              <Gate />
+            </AppProvider>
+          }
+        />
+      </Routes>
+    </BrowserRouter>
+  )
+}

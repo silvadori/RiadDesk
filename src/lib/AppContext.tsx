@@ -1,0 +1,149 @@
+import type { Session } from '@supabase/supabase-js'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { supabase } from './supabase'
+import type { Property, Room, Subscription } from './types'
+
+interface AppState {
+  session: Session | null
+  authLoading: boolean
+  properties: Property[]
+  property: Property | null
+  setPropertyId: (id: string) => void
+  rooms: Room[]
+  reloadProperties: () => Promise<void>
+  reloadRooms: () => Promise<void>
+  dataLoading: boolean
+  subscription: Subscription | null
+  isPro: boolean
+  /** Jours d'essai Pro restants (aujourd'hui inclus), null hors essai */
+  trialDaysLeft: number | null
+  /** L'essai gratuit est terminé et le riad est revenu au Gratuit */
+  trialEnded: boolean
+  isAdmin: boolean
+  adminChecked: boolean
+  reloadSubscription: () => Promise<void>
+}
+
+const AppContext = createContext<AppState | null>(null)
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<Session | null>(null)
+  const [authLoading, setAuthLoading] = useState(true)
+  const [properties, setProperties] = useState<Property[]>([])
+  const [propertyId, setPropertyIdState] = useState<string | null>(localStorage.getItem('propertyId'))
+  const [rooms, setRooms] = useState<Room[]>([])
+  const [dataLoading, setDataLoading] = useState(false)
+  const [subscription, setSubscription] = useState<Subscription | null>(null)
+  const [isAdmin, setIsAdmin] = useState(false)
+  // id de l'utilisateur pour lequel la vérification admin a été faite
+  const [adminCheckedFor, setAdminCheckedFor] = useState<string | null>(null)
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session)
+      setAuthLoading(false)
+    })
+    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  const reloadProperties = useCallback(async () => {
+    setDataLoading(true)
+    const { data } = await supabase.from('properties').select('*').order('created_at')
+    setProperties(data ?? [])
+    setDataLoading(false)
+  }, [])
+
+  useEffect(() => {
+    if (session) reloadProperties()
+    else setProperties([])
+  }, [session, reloadProperties])
+
+  const property = properties.find((p) => p.id === propertyId) ?? properties[0] ?? null
+
+  const reloadRooms = useCallback(async () => {
+    if (!property) return setRooms([])
+    const { data } = await supabase
+      .from('rooms')
+      .select('*')
+      .eq('property_id', property.id)
+      .order('position')
+      .order('name')
+    setRooms(data ?? [])
+  }, [property?.id])
+
+  useEffect(() => {
+    reloadRooms()
+  }, [reloadRooms])
+
+  const reloadSubscription = useCallback(async () => {
+    if (!property) return setSubscription(null)
+    const { data } = await supabase.from('subscriptions').select('*').eq('property_id', property.id).maybeSingle()
+    setSubscription(data)
+  }, [property?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    reloadSubscription()
+  }, [reloadSubscription])
+
+  useEffect(() => {
+    if (!session) return setIsAdmin(false)
+    const uid = session.user.id
+    supabase
+      .from('platform_admins')
+      .select('user_id')
+      .eq('user_id', uid)
+      .maybeSingle()
+      .then(({ data }) => {
+        setIsAdmin(!!data)
+        setAdminCheckedFor(uid)
+      })
+  }, [session])
+
+  const adminChecked = !!session && adminCheckedFor === session.user.id
+  const today = new Date().toISOString().slice(0, 10)
+  const s = subscription
+  const inPeriod = !!s && (!s.current_period_end || s.current_period_end >= today)
+  const isPro = !!s && s.plan === 'pro' && (s.status === 'active' || (s.is_trial && s.status === 'pending_payment')) && inPeriod
+  const trialDaysLeft =
+    s?.is_trial && isPro && s.current_period_end
+      ? Math.round((new Date(s.current_period_end).getTime() - new Date(today).getTime()) / 86400000) + 1
+      : null
+  const trialEnded = !!s?.is_trial && !inPeriod && s.status !== 'pending_payment'
+
+  const setPropertyId = (id: string) => {
+    localStorage.setItem('propertyId', id)
+    setPropertyIdState(id)
+  }
+
+  return (
+    <AppContext.Provider
+      value={{
+        session,
+        authLoading,
+        properties,
+        property,
+        setPropertyId,
+        rooms,
+        reloadProperties,
+        reloadRooms,
+        dataLoading,
+        subscription,
+        isPro,
+        trialDaysLeft,
+        trialEnded,
+        isAdmin,
+        adminChecked,
+        reloadSubscription,
+      }}
+    >
+      {children}
+    </AppContext.Provider>
+  )
+}
+
+export function useApp() {
+  const ctx = useContext(AppContext)
+  if (!ctx) throw new Error('useApp must be used inside AppProvider')
+  return ctx
+}
