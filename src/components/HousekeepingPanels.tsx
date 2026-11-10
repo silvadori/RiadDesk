@@ -2,6 +2,7 @@ import { format } from 'date-fns'
 import QRCode from 'qrcode'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link, useNavigate } from 'react-router-dom'
 import { useApp } from '../lib/AppContext'
 import { supabase } from '../lib/supabase'
 import { confirmDialog } from '../lib/dialog'
@@ -155,7 +156,9 @@ export function HousekeepingLog({ day, refreshKey }: { day: string; refreshKey: 
   const [tasks, setTasks] = useState<TaskRow[]>([])
   const [photos, setPhotos] = useState<PhotoRow[]>([])
   const [issues, setIssues] = useState<PhotoRow[]>([])
+  const [ticketOf, setTicketOf] = useState<Record<string, string>>({})
   const [zoom, setZoom] = useState<string | null>(null)
+  const navigate = useNavigate()
 
   // liens temporaires vers les photos et les messages vocaux (fichiers privés)
   const sign = async (rows: PhotoRow[]) => {
@@ -177,11 +180,34 @@ export function HousekeepingLog({ day, refreshKey }: { day: string; refreshKey: 
     ])
     setPhotos(await sign(ph.data ?? []))
     setIssues(await sign(open.data ?? []))
+    // tickets de maintenance créés depuis ces réclamations
+    const ids2 = (open.data ?? []).map((p) => p.id)
+    const { data: tk2 } = ids2.length ? await supabase.from('maintenance_tickets').select('id, hk_photo_id').in('hk_photo_id', ids2) : { data: [] }
+    setTicketOf(Object.fromEntries((tk2 ?? []).map((x) => [x.hk_photo_id, x.id])))
   }, [property, day])
 
   useEffect(() => {
     load()
   }, [load, refreshKey])
+
+  /** Réclamation non technique (tache, manquant) : ticket créé à la demande */
+  async function toTicket(p: PhotoRow) {
+    if (!property) return
+    const { data } = await supabase
+      .from('maintenance_tickets')
+      .insert({
+        property_id: property.id,
+        room_id: p.hk_tasks?.room_id ?? tasks.find((x) => x.id === p.task_id)?.room_id ?? null,
+        category: p.category === 'leak' || p.category === 'electric' || p.category === 'broken' ? p.category : 'other',
+        title: `${t(`hkapp.${p.category ?? 'other'}`)}${p.note ? ` — ${p.note.slice(0, 100)}` : ''}`,
+        description: p.note,
+        reported_by: p.author_name,
+        hk_photo_id: p.id,
+      })
+      .select('id')
+      .single()
+    if (data) navigate(`/maintenance?ticket=${data.id}`)
+  }
 
   async function resolve(id: string) {
     await supabase.from('hk_photos').update({ resolved: true }).eq('id', id)
@@ -267,9 +293,20 @@ export function HousekeepingLog({ day, refreshKey }: { day: string; refreshKey: 
                   <div className="text-xs text-stone-400">
                     {p.author_name} · {format(new Date(p.created_at), 'dd/MM HH:mm')}
                   </div>
-                  <button className="mt-1 text-xs text-zellige-700 hover:underline" onClick={() => resolve(p.id)}>
-                    ✓ {t('hk.resolve')}
-                  </button>
+                  <div className="mt-1 flex flex-wrap gap-3 text-xs">
+                    {ticketOf[p.id] ? (
+                      <Link className="font-medium text-brand-600 hover:underline" to={`/maintenance?ticket=${ticketOf[p.id]}`}>
+                        🔧 {t('maint.seeTicket')}
+                      </Link>
+                    ) : (
+                      <button className="font-medium text-brand-600 hover:underline" onClick={() => toTicket(p)}>
+                        🔧 {t('maint.createTicket')}
+                      </button>
+                    )}
+                    <button className="text-zellige-700 hover:underline" onClick={() => resolve(p.id)}>
+                      ✓ {t('hk.resolve')}
+                    </button>
+                  </div>
                 </div>
               </li>
             ))}

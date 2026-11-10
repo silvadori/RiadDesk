@@ -28,6 +28,7 @@ const sections: { key: string; items: Item[] }[] = [
     items: [
       { to: '/cash', key: 'cash', icon: 'M3 7h18v10H3zM7 12h.01M17 12h.01M12 14.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z' },
       { to: '/housekeeping', key: 'housekeeping', icon: 'M5 21h14M12 3v10M8 13h8l1 8H7l1-8z' },
+      { to: '/maintenance', key: 'maintenance', icon: 'M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5z' },
       { to: '/accounting', key: 'accounting', icon: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6' },
       { to: '/staff', key: 'staff', icon: 'M16 19v-1a4 4 0 00-8 0v1M12 11a3 3 0 100-6 3 3 0 000 6zM20 19v-1a3 3 0 00-2-2.8M17 5.2a3 3 0 010 5.6' },
       { to: '/rooms', key: 'rooms', icon: 'M3 18v-6a2 2 0 012-2h14a2 2 0 012 2v6M3 18h18M3 14h18M7 10V7a1 1 0 011-1h3a1 1 0 011 1v3' },

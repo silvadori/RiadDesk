@@ -173,7 +173,7 @@ export function Planning() {
     const newOut = addDays(newIn, nights)
     if (m.roomId === m.r.room_id && iso(newIn) === m.r.check_in) return
     const room = rooms.find((x) => x.id === m.roomId)?.name ?? ''
-    const label = m.r.status === 'blocked' ? t('planning.closed') : m.r.guest_name || t(`source.${m.r.source}`)
+    const label = m.r.status === 'blocked' ? m.r.notes || t('planning.closed') : m.r.guest_name || t(`source.${m.r.source}`)
     const ok = await confirmDialog(
       t('planning.moveConfirm', {
         guest: label,
@@ -421,7 +421,7 @@ export function Planning() {
                       } ${r.status === 'pending' ? 'opacity-60' : ''} ${startsHere ? '' : 'rounded-s-none'} ${endsHere ? '' : 'rounded-e-none'}`}
                       title={`${r.guest_name} · ${t(`source.${r.source}`)}`}
                     >
-                      {blocked ? t('planning.closed') : r.guest_name || t(`source.${r.source}`)}
+                      {blocked ? r.notes || t('planning.closed') : r.guest_name || t(`source.${r.source}`)}
                     </button>
                   )
                 })}
