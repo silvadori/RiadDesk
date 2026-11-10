@@ -14,6 +14,9 @@ import { Support } from './pages/Support'
 import { Admin } from './pages/Admin'
 import { Login } from './pages/Login'
 import { Messages } from './pages/Messages'
+import { Guidebook } from './pages/Guidebook'
+import { Services } from './pages/Services'
+import { GuidebookPublic } from './pages/GuidebookPublic'
 import { Onboarding } from './pages/Onboarding'
 import { Reservations } from './pages/Reservations'
 import { Planning } from './pages/Planning'
@@ -58,6 +61,8 @@ function Gate() {
         <Route path="reservations" element={<Reservations />} />
         <Route path="rooms" element={<Rooms />} />
         <Route path="messages" element={<Messages />} />
+        <Route path="guidebook" element={<Guidebook />} />
+        <Route path="services" element={<Services />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
@@ -86,6 +91,7 @@ export default function App() {
         <Route path="/site/:slug" element={<PublicSite />} />
         {/* Web app ménage (QR code) : sans connexion */}
         <Route path="/menage/:token" element={<HousekeepingApp />} />
+        <Route path="/livret/:token" element={<GuidebookPublic />} />
         <Route path="/landing" element={<Landing />} />
         <Route
           path="*"

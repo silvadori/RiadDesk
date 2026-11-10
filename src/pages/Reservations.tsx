@@ -7,7 +7,9 @@ import { useApp } from '../lib/AppContext'
 import { supabase } from '../lib/supabase'
 import { SOURCE_COLORS, type Reservation } from '../lib/types'
 
-type Filter = 'upcoming' | 'past' | 'all'
+type Filter = 'arrivals' | 'departures' | 'inhouse' | 'upcoming' | 'past' | 'all'
+const TODAY_VIEWS: Filter[] = ['arrivals', 'departures', 'inhouse']
+const LIST_VIEWS: Filter[] = ['upcoming', 'past', 'all']
 
 export function Reservations() {
   const { t } = useTranslation()
@@ -22,7 +24,11 @@ export function Reservations() {
     setLoading(true)
     const today = format(new Date(), 'yyyy-MM-dd')
     let q = supabase.from('reservations').select('*').eq('property_id', property.id).neq('status', 'blocked')
-    if (filter === 'upcoming') q = q.gte('check_out', today).order('check_in')
+    // vues rapides du jour
+    if (filter === 'arrivals') q = q.eq('check_in', today).neq('status', 'cancelled').order('room_id')
+    else if (filter === 'departures') q = q.eq('check_out', today).neq('status', 'cancelled').order('room_id')
+    else if (filter === 'inhouse') q = q.lte('check_in', today).gt('check_out', today).neq('status', 'cancelled').order('check_out')
+    else if (filter === 'upcoming') q = q.gte('check_out', today).order('check_in')
     else if (filter === 'past') q = q.lt('check_out', today).order('check_in', { ascending: false })
     else q = q.order('check_in', { ascending: false })
     const { data } = await q.limit(200)
@@ -40,11 +46,20 @@ export function Reservations() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="me-auto text-2xl font-semibold">{t('nav.reservations')}</h1>
-        {(['upcoming', 'past', 'all'] as Filter[]).map((f) => (
-          <button key={f} className={filter === f ? 'btn-primary' : 'btn-ghost'} onClick={() => setFilter(f)}>
-            {t(`reservation.${f}`)}
-          </button>
-        ))}
+        <div className="flex rounded-xl border border-sand-200 bg-white p-1">
+          {TODAY_VIEWS.map((f) => (
+            <button key={f} onClick={() => setFilter(f)} className={`rounded-lg px-3 py-1.5 text-sm ${filter === f ? 'bg-brand-500 text-white' : 'text-stone-600 hover:text-ink'}`}>
+              {t(`reservation.view_${f}`)}
+            </button>
+          ))}
+        </div>
+        <div className="flex rounded-xl border border-sand-200 bg-white p-1">
+          {LIST_VIEWS.map((f) => (
+            <button key={f} onClick={() => setFilter(f)} className={`rounded-lg px-3 py-1.5 text-sm ${filter === f ? 'bg-ink text-sand-100' : 'text-stone-600 hover:text-ink'}`}>
+              {t(`reservation.${f}`)}
+            </button>
+          ))}
+        </div>
         <button className="btn-primary" onClick={() => setEditing({})} disabled={!rooms.length}>
           + {t('calendar.newReservation')}
         </button>

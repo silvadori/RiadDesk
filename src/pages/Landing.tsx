@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { Logo, Wordmark } from '../components/Layout'
 import { usePricing } from '../lib/billing'
+import { supabase } from '../lib/supabase'
 
 type Lang = 'fr' | 'en' | 'ar'
 
@@ -82,16 +83,45 @@ const COPY = {
     features: [
       { icon: 'link', title: 'Booking.com & Expedia', text: 'Vos calendriers se mettent à jour entre RiadDesk et les plateformes : une réservation bloque la chambre partout.', pro: true },
       { icon: 'message', title: 'WhatsApp, naturellement', text: 'Confirmation, arrivée, rappel et avis : vos messages prêts en français, anglais ou arabe.' },
-      { icon: 'qr', title: 'Le ménage par QR code', text: 'L’équipe scanne, photographie et signale. Le responsable valide chaque chambre.' },
+      { icon: 'qr', title: 'Le ménage par QR code', text: 'La femme de ménage prévue au planning scanne, commence, signale les problèmes. Le responsable valide chaque chambre.' },
       { icon: 'wallet', title: 'Caisse & factures', text: 'Espèces, TPE, dépenses avec justificatif, factures avec TVA et taxe de séjour.' },
       { icon: 'globe', title: 'Votre site de réservation', text: 'Votre propre site, sans commission. Les demandes arrivent dans votre planning.', pro: true },
       { icon: 'trending', title: 'Des tarifs bien ajustés', text: 'Week-end, dernière minute, saisons : vos prix suivent vos règles.', pro: true },
       { icon: 'chart', title: 'Comptabilité & Zoho Books', text: 'Rapprochement bancaire et CMI, factures et dépenses envoyées à Zoho Books.', pro: true },
       { icon: 'bell', title: 'Les nouvelles, sans attendre', text: 'Demandes, réclamations, chambres prêtes : alerte dans l’app, sur le bureau, même navigateur fermé.' },
-      { icon: 'users', title: 'Équipe & RH', text: 'Plannings, congés, jours fériés et paie marocaine calculée.' },
+      { icon: 'users', title: 'Équipe & RH', text: 'Shifts de jour et de nuit, repos, congés et paie marocaine calculée. Vous savez qui est en service.' },
       { icon: 'sheet', title: 'Google Sheet synchronisé', text: 'Gardez votre feuille : ajouts, modifications et couleurs passent dans les deux sens.', pro: true },
       { icon: 'help', title: 'Une aide toujours là', text: 'Guides pas à pas et support depuis l’app, en français et en arabe.' },
     ] as Feature[],
+    stats: [
+      { value: '0 %', label: 'de commission sur vos réservations directes' },
+      { value: '3', label: 'langues : français, arabe et anglais' },
+      { value: '15 j', label: 'de Pro offerts, sans carte bancaire' },
+      { value: 'MAD', label: 'payé en dirhams, par virement ou CashPlus' },
+    ],
+    demo: 'Parler à un hôtelier',
+    demoMsg: 'Bonjour, j’aimerais une démo de RiadDesk pour mon riad.',
+    modulesKicker: 'Dans le détail',
+    modulesTitle: 'Chaque outil, ',
+    modulesAccent: 'pensé pour le riad.',
+    modules: [
+      { key: 'planning', kicker: 'Planning & canaux', title: 'Zéro double réservation, zéro calendrier à recopier', text: 'Toutes vos chambres sur un seul planning. Les calendriers Booking.com et Expedia se mettent à jour avec RiadDesk, et votre Google Sheet reste synchronisé dans les deux sens.', points: ['Deux séjours sur la même nuit refusés automatiquement', 'Booking.com et Expedia reliés à chaque chambre (Pro)', 'Google Sheet synchronisé : ajouts, modifications et couleurs', 'Arrivées et départs du jour en tête du tableau de bord'] },
+      { key: 'site', kicker: 'Site & réservation directe', title: 'Votre propre site, vos propres marges', text: 'Un site de réservation à votre nom, avec vos chambres, vos photos et vos prix. Les demandes arrivent directement dans votre planning, et vous êtes prévenu immédiatement.', points: ['0 % de commission sur les réservations directes', 'Prix calculés selon vos règles de pricing dynamique', 'Demandes notifiées sur le bureau et le téléphone', 'Disponible en français, anglais et arabe'] },
+      { key: 'hk', kicker: 'Ménage par QR code', title: 'Votre équipe de ménage, sans papier', text: 'La femme de ménage scanne le QR code, choisit son prénom (seules celles prévues au planning du jour apparaissent), commence la chambre et signale les problèmes en photo. Le responsable valide chaque chambre avec son code PIN.', points: ['Seules les femmes de ménage prévues aujourd’hui peuvent travailler', 'Réclamations avec photo (fuite, casse, manquant…)', 'Validation par le responsable avec PIN', 'Suivi en direct : à faire, en cours, terminée, validée'] },
+      { key: 'money', kicker: 'Caisse & comptabilité', title: 'Votre argent, enfin au clair', text: 'Caisse, dépenses avec justificatif, factures avec TVA et taxe de séjour, rapprochement bancaire et Zoho Books : chaque dirham est suivi, du ticket au résultat du mois.', points: ['Caisse et dépenses avec photo du ticket', 'Factures conformes envoyées à Zoho Books (Pro)', 'Rapprochement bancaire et CMI', 'Chiffre d’affaires, dépenses et résultat du mois'] },
+      { key: 'team', kicker: 'Équipe & planning des shifts', title: 'Qui travaille aujourd’hui ? La réponse en un coup d’œil', text: 'Réception de jour, réception de nuit, équipe de ménage : chaque employé a son shift, ses horaires et son jour de repos. Le planning de la semaine montre qui travaille, qui est en repos ou en congé, et qui est en service maintenant.', points: ['Shifts de jour, de nuit (qui passe minuit) ou horaires normaux', 'Repos hebdomadaire, congés et jours fériés dans le même calendrier', 'Échange ou repos ponctuel en un clic', 'L’équipe du jour sur le tableau de bord, et paie marocaine calculée'] },
+    ],
+    mocks: { site: 'Réserver', night: 'nuit', commission: '0 % commission', hkTitle: 'Ménage du jour', teamTitle: 'Planning de l’équipe', teamOnDuty: 'En service', teamRest: 'Repos', teamDays: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven'], teamRoles: ['Réception · jour', 'Réception · nuit', 'Ménage'], hkStates: ['Validée', 'Terminée', 'En cours', 'À faire'], revenue: 'Chiffre d’affaires', expenses: 'Dépenses', result: 'Résultat', zoho: 'Zoho Books synchronisé', payroll: 'Paie de novembre' },
+    story: {
+      kicker: 'Construit par des hôteliers',
+      title: 'Né dans un riad ',
+      accent: 'de Marrakech.',
+      text: 'RiadDesk a été conçu au quotidien avec le Riad Dar El Assafir, à Marrakech : son planning Google Sheet, son équipe de ménage, sa caisse et ses voyageurs. Chaque écran a été pensé pour de vraies arrivées et de vraies saisons, puis ouvert aux autres maisons.',
+      points: ['Conçu avec un riad en activité', 'Support en français et en arabe, depuis le Maroc', 'Vos remarques deviennent les prochaines fonctionnalités'],
+      cardKicker: 'Le riad pilote',
+      cardName: 'Riad Dar El Assafir',
+      cardFacts: ['Marrakech', '8 chambres', 'Planning Google Sheet synchronisé', 'Équipe de ménage sur QR code'],
+    },
     madeHere: { title: 'Créé ici.', accent: 'Pour les riads d’ici.', meta: 'Maroc · 2026' },
     notif: {
       kicker: 'Une journée plus fluide',
@@ -129,7 +159,7 @@ const COPY = {
     perYear: 'MAD / an',
     free: { tag: 'Pour commencer', name: 'Gratuit', desc: 'Les essentiels pour mettre de l’ordre.', cta: 'Créer mon espace', note: 'Sans carte bancaire' },
     pro: { tag: 'Pour tout le quotidien', name: 'Pro', desc: 'Vos canaux connectés, plus de confort.', cta: 'Choisir Pro', badge: 'Le préféré des riads', equiv: '≈ {{n}} MAD / mois', note: '15 jours d’essai offerts à l’inscription', trial: '15 jours offerts' },
-    freeFeatures: ['Jusqu’à {{n}} chambres', 'Planning et réservations', 'Messages WhatsApp FR / AR / EN', 'Ménage par QR code', 'Caisse, dépenses et factures', 'Équipe, plannings et paie', 'Notifications, même navigateur fermé'],
+    freeFeatures: ['Jusqu’à {{n}} chambres', 'Planning et réservations', 'Messages WhatsApp FR / AR / EN', 'Ménage par QR code', 'Caisse, dépenses et factures', 'Équipe : shifts jour / nuit, repos et paie', 'Notifications, même navigateur fermé'],
     proFeatures: ['Tout le pack Gratuit', 'Chambres illimitées', 'Connexions Booking.com et Expedia', 'Site de réservation directe', 'Pricing dynamique', 'Zoho Books et rapprochement bancaire', 'Synchronisation Google Sheets', 'Accompagnement prioritaire'],
     pricingQuestion: 'Une question sur votre formule ?',
     pricingQuestionLink: 'On vous répond ici',
@@ -187,16 +217,45 @@ const COPY = {
     features: [
       { icon: 'link', title: 'Booking.com & Expedia', text: 'Your calendars stay in sync between RiadDesk and the platforms: a booking blocks the room everywhere.', pro: true },
       { icon: 'message', title: 'WhatsApp, naturally', text: 'Confirmation, arrival, reminder and review: messages ready in French, English or Arabic.' },
-      { icon: 'qr', title: 'Housekeeping by QR code', text: 'The team scans, takes photos and reports. The supervisor approves each room.' },
+      { icon: 'qr', title: 'Housekeeping by QR code', text: 'The housekeeper on today’s schedule scans, starts and reports issues. The supervisor approves each room.' },
       { icon: 'wallet', title: 'Cash desk & invoices', text: 'Cash, card, expenses with receipts, invoices with VAT and tourist tax.' },
       { icon: 'globe', title: 'Your booking website', text: 'Your own site, no commission. Requests land in your planning.', pro: true },
       { icon: 'trending', title: 'Well-tuned prices', text: 'Weekends, last minute, seasons: your prices follow your rules.', pro: true },
       { icon: 'chart', title: 'Accounting & Zoho Books', text: 'Bank and CMI reconciliation, invoices and expenses sent to Zoho Books.', pro: true },
       { icon: 'bell', title: 'News, without waiting', text: 'Requests, reports, rooms ready: alerts in the app, on your desktop, even with the browser closed.' },
-      { icon: 'users', title: 'Team & HR', text: 'Schedules, leave, public holidays and Moroccan payroll calculated.' },
+      { icon: 'users', title: 'Team & HR', text: 'Day and night shifts, rest days, leave and Moroccan payroll. You always know who is on duty.' },
       { icon: 'sheet', title: 'Synced Google Sheet', text: 'Keep your sheet: additions, changes and colours flow both ways.', pro: true },
       { icon: 'help', title: 'Help, always there', text: 'Step-by-step guides and support from the app, in French and Arabic.' },
     ] as Feature[],
+    stats: [
+      { value: '0 %', label: 'commission on your direct bookings' },
+      { value: '3', label: 'languages: French, Arabic and English' },
+      { value: '15 d', label: 'of Pro for free, no credit card' },
+      { value: 'MAD', label: 'paid in dirhams, by transfer or CashPlus' },
+    ],
+    demo: 'Talk to a hotelier',
+    demoMsg: 'Hello, I would like a RiadDesk demo for my riad.',
+    modulesKicker: 'In detail',
+    modulesTitle: 'Every tool, ',
+    modulesAccent: 'built for riads.',
+    modules: [
+      { key: 'planning', kicker: 'Planning & channels', title: 'No double bookings, no calendars to copy', text: 'All your rooms on one planning. Booking.com and Expedia calendars stay in sync with RiadDesk, and your Google Sheet stays synced both ways.', points: ['Two stays on the same night rejected automatically', 'Booking.com and Expedia linked to each room (Pro)', 'Google Sheet synced: additions, changes and colours', 'Today’s arrivals and departures at the top of the dashboard'] },
+      { key: 'site', kicker: 'Website & direct booking', title: 'Your own website, your own margins', text: 'A booking website in your name, with your rooms, photos and prices. Requests land straight in your planning and you are notified instantly.', points: ['0 % commission on direct bookings', 'Prices follow your dynamic pricing rules', 'Requests notified on desktop and phone', 'Available in French, English and Arabic'] },
+      { key: 'hk', kicker: 'Housekeeping by QR code', title: 'Your housekeeping team, paper-free', text: 'The housekeeper scans the QR code, picks her name (only those scheduled today appear), starts the room and reports issues with a photo. The supervisor approves each room with a PIN.', points: ['Only housekeepers scheduled today can work', 'Issue reports with photo (leak, breakage, missing…)', 'Supervisor approval with PIN', 'Live tracking: to do, in progress, done, approved'] },
+      { key: 'money', kicker: 'Cash & accounting', title: 'Your money, finally clear', text: 'Cash desk, expenses with receipts, invoices with VAT and tourist tax, bank reconciliation and Zoho Books: every dirham is tracked, from receipt to monthly result.', points: ['Cash and expenses with receipt photos', 'Compliant invoices sent to Zoho Books (Pro)', 'Bank and CMI reconciliation', 'Monthly revenue, expenses and result'] },
+      { key: 'team', kicker: 'Team & shift schedule', title: 'Who is working today? See it at a glance', text: 'Day reception, night reception, housekeeping team: each employee has a shift, hours and a weekly rest day. The weekly schedule shows who works, who is off or on leave, and who is on duty right now.', points: ['Day, night (past midnight) or regular-hours shifts', 'Weekly rest, leave and public holidays in one calendar', 'One-off swap or rest day in one click', 'Today’s team on the dashboard, plus Moroccan payroll'] },
+    ],
+    mocks: { site: 'Book', night: 'night', commission: '0 % commission', hkTitle: 'Today’s housekeeping', teamTitle: 'Team schedule', teamOnDuty: 'On duty', teamRest: 'Rest', teamDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], teamRoles: ['Reception · day', 'Reception · night', 'Housekeeping'], hkStates: ['Approved', 'Done', 'In progress', 'To do'], revenue: 'Revenue', expenses: 'Expenses', result: 'Result', zoho: 'Zoho Books synced', payroll: 'November payroll' },
+    story: {
+      kicker: 'Built by hoteliers',
+      title: 'Born in a riad ',
+      accent: 'in Marrakech.',
+      text: 'RiadDesk was built day after day with Riad Dar El Assafir in Marrakech: its Google Sheet planning, its housekeeping team, its cash desk and its guests. Every screen was designed for real arrivals and real seasons, then opened to other houses.',
+      points: ['Built with a working riad', 'Support in French and Arabic, from Morocco', 'Your feedback becomes the next features'],
+      cardKicker: 'The pilot riad',
+      cardName: 'Riad Dar El Assafir',
+      cardFacts: ['Marrakech', '8 rooms', 'Google Sheet planning synced', 'Housekeeping team on QR code'],
+    },
     madeHere: { title: 'Made here.', accent: 'For riads from here.', meta: 'Morocco · 2026' },
     notif: {
       kicker: 'A smoother day',
@@ -234,7 +293,7 @@ const COPY = {
     perYear: 'MAD / year',
     free: { tag: 'To get started', name: 'Free', desc: 'The essentials to get organised.', cta: 'Create my space', note: 'No credit card' },
     pro: { tag: 'For every day', name: 'Pro', desc: 'Your channels connected, more comfort.', cta: 'Choose Pro', badge: 'Riads’ favourite', equiv: '≈ {{n}} MAD / month', note: '15-day free trial when you sign up', trial: '15 days free' },
-    freeFeatures: ['Up to {{n}} rooms', 'Planning and reservations', 'WhatsApp messages FR / AR / EN', 'Housekeeping by QR code', 'Cash desk, expenses and invoices', 'Team, schedules and payroll', 'Notifications, even with the browser closed'],
+    freeFeatures: ['Up to {{n}} rooms', 'Planning and reservations', 'WhatsApp messages FR / AR / EN', 'Housekeeping by QR code', 'Cash desk, expenses and invoices', 'Team: day / night shifts, rest days and payroll', 'Notifications, even with the browser closed'],
     proFeatures: ['Everything in Free', 'Unlimited rooms', 'Booking.com and Expedia connections', 'Direct booking website', 'Dynamic pricing', 'Zoho Books and bank reconciliation', 'Google Sheets sync', 'Priority support'],
     pricingQuestion: 'A question about your plan?',
     pricingQuestionLink: 'We answer here',
@@ -292,16 +351,45 @@ const COPY = {
     features: [
       { icon: 'link', title: 'Booking.com و Expedia', text: 'تقاويمك متزامنة بين RiadDesk والمنصات: كل حجز يغلق الغرفة في كل مكان.', pro: true },
       { icon: 'message', title: 'واتساب، بكل بساطة', text: 'تأكيد، وصول، تذكير وتقييم: رسائل جاهزة بالعربية والفرنسية والإنجليزية.' },
-      { icon: 'qr', title: 'التنظيف برمز QR', text: 'الفريق يمسح ويصور ويبلغ. المسؤول يصادق على كل غرفة.' },
+      { icon: 'qr', title: 'التنظيف برمز QR', text: 'عاملة التنظيف المبرمجة اليوم تمسح الرمز، تبدأ وتبلغ عن المشاكل. المسؤول يصادق على كل غرفة.' },
       { icon: 'wallet', title: 'الصندوق والفواتير', text: 'نقدا، بالبطاقة، مصاريف مع الوصل، فواتير مع الضريبة وضريبة الإقامة.' },
       { icon: 'globe', title: 'موقع حجزك', text: 'موقعك الخاص بدون عمولة. الطلبات تصل إلى تخطيطك.', pro: true },
       { icon: 'trending', title: 'أسعار مضبوطة', text: 'نهاية الأسبوع، اللحظة الأخيرة، المواسم: أسعارك تتبع قواعدك.', pro: true },
       { icon: 'chart', title: 'المحاسبة و Zoho Books', text: 'مطابقة البنك و CMI، الفواتير والمصاريف ترسل إلى Zoho Books.', pro: true },
       { icon: 'bell', title: 'الأخبار، بدون انتظار', text: 'طلبات، شكايات، غرف جاهزة: تنبيه في التطبيق، على المكتب، وحتى والمتصفح مغلق.' },
-      { icon: 'users', title: 'الفريق والموارد البشرية', text: 'الجداول، العطل، الأعياد والأجور المغربية محسوبة.' },
+      { icon: 'users', title: 'الفريق والموارد البشرية', text: 'نوبات النهار والليل، الراحة، العطل والأجور المغربية. تعرف دائما من في الخدمة.' },
       { icon: 'sheet', title: 'Google Sheet متزامن', text: 'احتفظ بورقتك: الإضافات والتعديلات والألوان تنتقل في الاتجاهين.', pro: true },
       { icon: 'help', title: 'مساعدة دائما', text: 'أدلة خطوة بخطوة ودعم من التطبيق بالعربية والفرنسية.' },
     ] as Feature[],
+    stats: [
+      { value: '0 %', label: 'عمولة على حجوزاتك المباشرة' },
+      { value: '3', label: 'لغات: العربية والفرنسية والإنجليزية' },
+      { value: '15 يوما', label: 'من Pro مجانا، بدون بطاقة بنكية' },
+      { value: 'درهم', label: 'الأداء بالدرهم، بتحويل أو CashPlus' },
+    ],
+    demo: 'تحدث مع صاحب رياض',
+    demoMsg: 'مرحبا، أود عرضا تجريبيا لـ RiadDesk لرياضي.',
+    modulesKicker: 'بالتفصيل',
+    modulesTitle: 'كل أداة ',
+    modulesAccent: 'مصممة للرياض.',
+    modules: [
+      { key: 'planning', kicker: 'التخطيط والقنوات', title: 'بدون حجز مزدوج وبدون نسخ التقاويم', text: 'كل غرفك في تخطيط واحد. تقاويم Booking.com و Expedia تتحدث مع RiadDesk، وتبقى ورقة Google Sheet متزامنة في الاتجاهين.', points: ['رفض أي حجزين في نفس الليلة تلقائيا', 'ربط Booking.com و Expedia بكل غرفة (Pro)', 'Google Sheet متزامن: الإضافات والتعديلات والألوان', 'وصول ومغادرة اليوم في أعلى لوحة القيادة'] },
+      { key: 'site', kicker: 'الموقع والحجز المباشر', title: 'موقعك الخاص، وأرباحك كاملة', text: 'موقع حجز باسمك مع غرفك وصورك وأسعارك. تصل الطلبات مباشرة إلى تخطيطك ويتم تنبيهك فورا.', points: ['0 % عمولة على الحجوزات المباشرة', 'أسعار حسب قواعد التسعير الديناميكي', 'تنبيه بالطلبات على الحاسوب والهاتف', 'متوفر بالعربية والفرنسية والإنجليزية'] },
+      { key: 'hk', kicker: 'التنظيف برمز QR', title: 'فريق التنظيف بدون أوراق', text: 'تمسح عاملة التنظيف رمز QR، تختار اسمها (تظهر فقط المبرمجات اليوم)، تبدأ الغرفة وتبلغ عن المشاكل بصورة. يصادق المسؤول على كل غرفة برمزه السري.', points: ['فقط عاملات التنظيف المبرمجات اليوم يمكنهن العمل', 'شكايات بصورة (تسرب، كسر، نقص…)', 'مصادقة المسؤول برمز سري', 'متابعة مباشرة: للقيام، جارية، منتهية، مصادق عليها'] },
+      { key: 'money', kicker: 'الصندوق والمحاسبة', title: 'مالك، بوضوح أخيرا', text: 'الصندوق، المصاريف مع الوصل، الفواتير مع الضريبة وضريبة الإقامة، مطابقة البنك و Zoho Books: كل درهم متتبع من الوصل إلى نتيجة الشهر.', points: ['الصندوق والمصاريف مع صورة الوصل', 'فواتير مطابقة ترسل إلى Zoho Books (Pro)', 'مطابقة البنك و CMI', 'رقم المعاملات والمصاريف ونتيجة الشهر'] },
+      { key: 'team', kicker: 'الفريق وجدول النوبات', title: 'من يعمل اليوم؟ الجواب بنظرة واحدة', text: 'استقبال النهار، استقبال الليل، فريق التنظيف: لكل موظف نوبته وتوقيته ويوم راحته. يبين جدول الأسبوع من يعمل ومن في راحة أو عطلة ومن في الخدمة الآن.', points: ['نوبات النهار والليل (بعد منتصف الليل) أو توقيت عادي', 'الراحة الأسبوعية والعطل والأعياد في تقويم واحد', 'تبديل أو راحة استثنائية بنقرة', 'فريق اليوم في لوحة القيادة، مع الأجور المغربية'] },
+    ],
+    mocks: { site: 'احجز', night: 'ليلة', commission: '0 % عمولة', hkTitle: 'تنظيف اليوم', teamTitle: 'جدول الفريق', teamOnDuty: 'في الخدمة', teamRest: 'راحة', teamDays: ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'], teamRoles: ['استقبال · نهار', 'استقبال · ليل', 'تنظيف'], hkStates: ['مصادق عليها', 'منتهية', 'جارية', 'للقيام'], revenue: 'رقم المعاملات', expenses: 'المصاريف', result: 'النتيجة', zoho: 'Zoho Books متزامن', payroll: 'أجور نونبر' },
+    story: {
+      kicker: 'بناه أصحاب رياضات',
+      title: 'ولد في رياض ',
+      accent: 'بمراكش.',
+      text: 'صمم RiadDesk يوما بعد يوم مع رياض دار العصافير بمراكش: تخطيطه على Google Sheet، فريق التنظيف، الصندوق والضيوف. كل شاشة صممت لوصول حقيقي ومواسم حقيقية، ثم فتحت لباقي الدور.',
+      points: ['مصمم مع رياض يشتغل فعليا', 'دعم بالعربية والفرنسية من المغرب', 'ملاحظاتك تصبح المزايا القادمة'],
+      cardKicker: 'الرياض النموذجي',
+      cardName: 'Riad Dar El Assafir',
+      cardFacts: ['مراكش', '8 غرف', 'تخطيط Google Sheet متزامن', 'فريق التنظيف برمز QR'],
+    },
     madeHere: { title: 'صنع هنا.', accent: 'لرياضات هنا.', meta: 'المغرب · 2026' },
     notif: {
       kicker: 'يوم أكثر سلاسة',
@@ -339,7 +427,7 @@ const COPY = {
     perYear: 'درهم / سنة',
     free: { tag: 'للبداية', name: 'مجاني', desc: 'الأساسيات لتنظيم عملك.', cta: 'إنشاء فضائي', note: 'بدون بطاقة بنكية' },
     pro: { tag: 'لكل يوم', name: 'Pro', desc: 'قنواتك مربوطة، راحة أكبر.', cta: 'اختيار Pro', badge: 'المفضل لدى الرياضات', equiv: '≈ {{n}} درهم / شهر', note: 'تجربة مجانية 15 يوما عند التسجيل', trial: '15 يوما مجانا' },
-    freeFeatures: ['حتى {{n}} غرف', 'التخطيط والحجوزات', 'رسائل واتساب بثلاث لغات', 'التنظيف برمز QR', 'الصندوق والمصاريف والفواتير', 'الفريق والجداول والأجور', 'إشعارات حتى والمتصفح مغلق'],
+    freeFeatures: ['حتى {{n}} غرف', 'التخطيط والحجوزات', 'رسائل واتساب بثلاث لغات', 'التنظيف برمز QR', 'الصندوق والمصاريف والفواتير', 'الفريق: نوبات النهار والليل، الراحة والأجور', 'إشعارات حتى والمتصفح مغلق'],
     proFeatures: ['كل ما في المجاني', 'غرف غير محدودة', 'ربط Booking.com و Expedia', 'موقع حجز مباشر', 'تسعير ديناميكي', 'Zoho Books ومطابقة البنك', 'مزامنة Google Sheets', 'مرافقة ذات أولوية'],
     pricingQuestion: 'سؤال حول باقتك؟',
     pricingQuestionLink: 'نجيبك هنا',
@@ -449,6 +537,176 @@ function PlanningCard({ c }: { c: Copy }) {
   )
 }
 
+/** Contact du support (public) pour le bouton « Parler à un hôtelier » */
+function useDemoLink(message: string) {
+  const [contact, setContact] = useState<{ whatsapp?: string; email?: string } | null>(null)
+  useEffect(() => {
+    supabase
+      .from('platform_settings')
+      .select('value')
+      .eq('key', 'support')
+      .maybeSingle()
+      .then(({ data }) => setContact((data?.value as { whatsapp?: string; email?: string }) ?? null))
+  }, [])
+  const wa = contact?.whatsapp?.replace(/\D/g, '')
+  if (wa) return `https://wa.me/${wa}?text=${encodeURIComponent(message)}`
+  if (contact?.email) return `mailto:${contact.email}?subject=${encodeURIComponent('Démo RiadDesk')}&body=${encodeURIComponent(message)}`
+  return null
+}
+
+function SiteMock({ c }: { c: Copy }) {
+  return (
+    <div className="mx-auto w-full max-w-sm overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-2xl shadow-ink/10">
+      <div className="relative h-40">
+        <img src="/riad-courtyard.jpg" alt="" className="h-full w-full object-cover" loading="lazy" />
+        <span className="absolute start-3 top-3 rounded-md bg-white/90 px-2 py-1 text-[11px] font-semibold text-zellige-700">{c.mocks.commission}</span>
+      </div>
+      <div className="space-y-3 p-4">
+        <div className="flex items-baseline justify-between gap-2">
+          <div className="font-display text-lg font-medium text-ink">Suite Martinet</div>
+          <div className="text-sm text-stone-500">
+            <span className="font-display text-xl font-medium text-ink">900</span> MAD / {c.mocks.night}
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-2 text-xs" dir="ltr">
+          <div className="rounded-lg border border-sand-200 px-3 py-2">14/12/2026</div>
+          <div className="rounded-lg border border-sand-200 px-3 py-2">17/12/2026</div>
+        </div>
+        <div className="rounded-lg bg-ink py-2.5 text-center text-sm font-medium text-sand-100">{c.mocks.site} · 2 700 MAD</div>
+      </div>
+    </div>
+  )
+}
+
+function HousekeepingMock({ c }: { c: Copy }) {
+  const rows = [
+    ['App. Hirondelle', 0, 'bg-zellige-50 text-zellige-700'],
+    ['Suite Martinet', 1, 'bg-sand-100 text-ink'],
+    ['Suite Bruant', 2, 'bg-ochre-500/20 text-ink'],
+    ['Sup. Alouette', 3, 'bg-brand-50 text-brand-600'],
+  ] as const
+  return (
+    <div className="mx-auto w-64 rounded-[2.2rem] border-8 border-ink bg-sand-50 p-4 shadow-2xl shadow-ink/20">
+      <div className="mx-auto mb-4 h-1.5 w-16 rounded-full bg-ink/20" />
+      <div className="flex items-center gap-2">
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-ink text-sand-100">
+          <Icon name="qr" className="h-4 w-4" />
+        </span>
+        <div className="text-sm font-semibold text-ink">{c.mocks.hkTitle}</div>
+      </div>
+      <div className="mt-4 space-y-2">
+        {rows.map(([room, state, cls]) => (
+          <div key={room} className="flex items-center justify-between rounded-xl bg-white px-3 py-2.5 text-xs shadow-sm">
+            <span className="font-medium text-ink">{room}</span>
+            <span className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${cls}`}>
+              {state === 0 && '✓ '}
+              {c.mocks.hkStates[state]}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 flex gap-2">
+        {['bg-sand-200', 'bg-brand-100', 'bg-zellige-50'].map((bg) => (
+          <div key={bg} className={`h-12 flex-1 rounded-lg ${bg}`} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function TeamMock({ c }: { c: Copy }) {
+  // 3 employés × 5 jours : ☀ jour, 🌙 nuit, 🕘 normal, null = repos
+  const rows: { name: string; role: number; cells: (null | 'day' | 'night' | 'normal')[]; duty?: boolean }[] = [
+    { name: 'Omar', role: 0, cells: ['day', 'day', 'day', 'day', null] },
+    { name: 'Reda', role: 1, cells: ['night', null, 'night', 'night', 'night'], duty: true },
+    { name: 'Fatima', role: 2, cells: ['normal', 'normal', 'normal', null, 'normal'] },
+  ]
+  const style = { day: 'bg-ochre-500/20 text-ink', night: 'bg-ink text-sand-100', normal: 'bg-zellige-50 text-zellige-700' }
+  const label = { day: '☀ 08–20', night: '🌙 20–08', normal: '09–17' }
+  return (
+    <div className="mx-auto w-full max-w-md rounded-2xl border border-sand-200 bg-white p-4 shadow-2xl shadow-ink/10">
+      <div className="mb-3 flex items-center gap-2">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-sand-100">
+          <Icon name="users" className="h-4 w-4" />
+        </span>
+        <div className="text-sm font-semibold text-ink">{c.mocks.teamTitle}</div>
+      </div>
+      <div className="grid grid-cols-[84px_repeat(5,1fr)] gap-1 text-[10px]">
+        <span />
+        {c.mocks.teamDays.map((d, i) => (
+          <span key={d} className={`rounded py-1 text-center font-medium ${i === 0 ? 'bg-brand-50 text-brand-700' : 'text-stone-500'}`}>
+            {d}
+          </span>
+        ))}
+        {rows.map((r) => (
+          <div key={r.name} className="contents">
+            <div className="py-1">
+              <div className="flex items-center gap-1 text-xs font-semibold text-ink">
+                {r.duty && <span className="h-1.5 w-1.5 rounded-full bg-zellige-500" />}
+                {r.name}
+              </div>
+              <div className="truncate text-[9px] text-stone-400">{c.mocks.teamRoles[r.role]}</div>
+            </div>
+            {r.cells.map((k, i) => (
+              <span
+                key={i}
+                className={`flex items-center justify-center rounded-md py-2 text-center font-medium ${k ? style[k] : 'bg-sand-100 text-stone-500'}`}
+                dir="ltr"
+              >
+                {k ? label[k] : c.mocks.teamRest}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 flex items-center gap-2 rounded-xl bg-zellige-50 px-3 py-2 text-xs text-zellige-700">
+        <span className="h-2 w-2 rounded-full bg-zellige-500" />
+        Reda · {c.mocks.teamOnDuty} · 20:00 → 08:00
+      </div>
+    </div>
+  )
+}
+
+function FinanceMock({ c }: { c: Copy }) {
+  const bars = [40, 55, 48, 70, 62, 85]
+  return (
+    <div className="mx-auto w-full max-w-sm space-y-3 rounded-2xl border border-sand-200 bg-white p-5 shadow-2xl shadow-ink/10">
+      <div className="grid grid-cols-3 gap-2 text-center">
+        {[
+          [c.mocks.revenue, '86 400', 'text-ink'],
+          [c.mocks.expenses, '21 750', 'text-brand-600'],
+          [c.mocks.result, '64 650', 'text-zellige-700'],
+        ].map(([label, value, cls]) => (
+          <div key={label} className="rounded-xl bg-sand-50 px-2 py-3">
+            <div className="text-[10px] tracking-wide text-stone-500 uppercase">{label}</div>
+            <div className={`mt-1 font-display text-lg font-medium ${cls}`} dir="ltr">
+              {value}
+            </div>
+            <div className="text-[10px] text-stone-400">MAD</div>
+          </div>
+        ))}
+      </div>
+      <div className="flex h-24 items-end gap-2 rounded-xl bg-sand-50 px-3 pt-3" dir="ltr">
+        {bars.map((h, i) => (
+          <div key={i} className={`flex-1 rounded-t-md ${i === bars.length - 1 ? 'bg-brand-500' : 'bg-ink/80'}`} style={{ height: `${h}%` }} />
+        ))}
+      </div>
+      <div className="flex items-center gap-2 rounded-xl border border-sand-200 px-3 py-2 text-xs text-ink">
+        <span className="h-2 w-2 rounded-full bg-zellige-500" />
+        {c.mocks.zoho}
+        <Icon name="check" className="ms-auto h-4 w-4 text-zellige-500" />
+      </div>
+      <div className="flex items-center gap-2 rounded-xl border border-sand-200 px-3 py-2 text-xs text-ink">
+        <Icon name="users" className="h-4 w-4 text-stone-500" />
+        {c.mocks.payroll}
+        <span className="ms-auto font-semibold" dir="ltr">
+          5 400 MAD
+        </span>
+      </div>
+    </div>
+  )
+}
+
 const ICON_TINTS = ['bg-sand-100 text-ink', 'bg-brand-50 text-brand-600', 'bg-zellige-50 text-zellige-700']
 const num = (n: number) => String(n).padStart(2, '0')
 
@@ -461,6 +719,7 @@ export function Landing() {
   const [yearly, setYearly] = useState(false)
   const [openFaq, setOpenFaq] = useState<number | null>(0)
   const proPrice = yearly ? pricing.pro_yearly_mad : pricing.pro_monthly_mad
+  const demoLink = useDemoLink(c.demoMsg)
 
   return (
     <div className="min-h-screen bg-sand-100 text-ink-soft">
@@ -509,6 +768,12 @@ export function Landing() {
               {c.hero.cta}
               <Icon name="arrowRight" className="h-4 w-4" />
             </Link>
+            {demoLink && (
+              <a href={demoLink} target="_blank" rel="noreferrer" className="btn rounded-lg border border-ink/20 bg-white px-5 py-3.5 text-base text-ink hover:bg-sand-50">
+                <Icon name="message" className="h-4 w-4 text-[#1f8f4e]" />
+                {c.demo}
+              </a>
+            )}
             <a href="#features" className="inline-flex items-center gap-2 text-sm font-medium text-ink hover:text-brand-600">
               {c.hero.cta2}
               <Icon name="arrowDown" className="h-4 w-4" />
@@ -565,6 +830,18 @@ export function Landing() {
             <Icon name="sheet" className="h-5 w-5" />
             Sheets
           </span>
+        </div>
+      </section>
+
+      {/* Chiffres clés */}
+      <section className="mx-auto max-w-6xl px-5">
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-sand-200 bg-sand-200 lg:grid-cols-4">
+          {c.stats.map((st) => (
+            <div key={st.label} className="bg-sand-50 px-6 py-7">
+              <div className="font-display text-4xl font-medium text-brand-500">{st.value}</div>
+              <div className="mt-2 text-sm leading-snug text-ink-soft">{st.label}</div>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -645,6 +922,47 @@ export function Landing() {
         </div>
       </section>
 
+      {/* Modules en détail : visuel et texte en alternance */}
+      <section className="mx-auto max-w-6xl px-5 pb-10">
+        <div className="max-w-2xl">
+          <Kicker>{c.modulesKicker}</Kicker>
+          <h2 className="mt-4 font-display text-4xl leading-tight font-medium text-ink md:text-5xl">
+            {c.modulesTitle}
+            <span className="text-brand-500">{c.modulesAccent}</span>
+          </h2>
+        </div>
+        <div className="mt-14 space-y-20">
+          {c.modules.map((m, i) => (
+            <div key={m.key} className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+              <div className={`rounded-3xl bg-gradient-to-br from-sand-200/80 via-sand-100 to-brand-50 p-6 sm:p-10 ${i % 2 ? 'lg:order-2' : ''}`}>
+                {m.key === 'planning' && <PlanningCard c={c} />}
+                {m.key === 'site' && <SiteMock c={c} />}
+                {m.key === 'hk' && <HousekeepingMock c={c} />}
+                {m.key === 'money' && <FinanceMock c={c} />}
+                {m.key === 'team' && <TeamMock c={c} />}
+              </div>
+              <div>
+                <div className="text-[11px] font-semibold tracking-[0.14em] text-brand-600 uppercase">
+                  {num(i + 1)} · {m.kicker}
+                </div>
+                <h3 className="mt-3 font-display text-3xl leading-tight font-medium text-ink">{m.title}</h3>
+                <p className="mt-4 leading-relaxed text-stone-500">{m.text}</p>
+                <ul className="mt-6 space-y-3">
+                  {m.points.map((pt) => (
+                    <li key={pt} className="flex gap-3 text-sm text-ink-soft">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-zellige-50 text-zellige-700">
+                        <Icon name="check" className="h-3 w-3" />
+                      </span>
+                      {pt}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Notifications */}
       <section className="border-y border-sand-200 bg-sand-50">
         <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 py-20 lg:grid-cols-[1fr_1.05fr]">
@@ -718,6 +1036,50 @@ export function Landing() {
                 <p className="mt-2 max-w-60 text-sm text-sand-200/70">{s.text}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Histoire : construit par des hôteliers */}
+      <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-[1.1fr_1fr]">
+        <div>
+          <Kicker>{c.story.kicker}</Kicker>
+          <h2 className="mt-4 font-display text-4xl leading-tight font-medium text-ink md:text-5xl">
+            {c.story.title}
+            <span className="text-brand-500">{c.story.accent}</span>
+          </h2>
+          <p className="mt-5 max-w-xl leading-relaxed text-stone-500">{c.story.text}</p>
+          <ul className="mt-6 space-y-3">
+            {c.story.points.map((pt) => (
+              <li key={pt} className="flex gap-3 text-sm text-ink-soft">
+                <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />
+                {pt}
+              </li>
+            ))}
+          </ul>
+          {demoLink && (
+            <a href={demoLink} target="_blank" rel="noreferrer" className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-ink hover:text-brand-600">
+              <Icon name="message" className="h-4 w-4 text-[#1f8f4e]" />
+              {c.demo}
+              <Icon name="arrowRight" className="h-4 w-4" />
+            </a>
+          )}
+        </div>
+        <div className="relative">
+          <div className="aspect-[4/3] overflow-hidden rounded-2xl rounded-ss-[4rem] shadow-xl shadow-ink/10">
+            <img src="/riad-courtyard.jpg" alt="" className="h-full w-full object-cover object-left" loading="lazy" />
+          </div>
+          <div className="absolute end-4 -bottom-8 w-64 rounded-2xl border border-sand-200 bg-white p-5 shadow-xl ltr:translate-x-2 rtl:-translate-x-2">
+            <div className="text-[10px] font-semibold tracking-[0.14em] text-brand-600 uppercase">{c.story.cardKicker}</div>
+            <div className="mt-1 font-display text-lg font-medium text-ink">{c.story.cardName}</div>
+            <ul className="mt-3 space-y-1.5 text-xs text-ink-soft">
+              {c.story.cardFacts.map((f) => (
+                <li key={f} className="flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-zellige-500" />
+                  {f}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
@@ -922,6 +1284,11 @@ export function Landing() {
               {c.hero.cta}
               <Icon name="arrowRight" className="h-4 w-4" />
             </Link>
+            {demoLink && (
+              <a href={demoLink} target="_blank" rel="noreferrer" className="btn rounded-lg border border-white/40 px-5 py-3.5 text-base text-white hover:bg-white/10">
+                {c.demo}
+              </a>
+            )}
             <a href="#pricing" className="text-sm font-medium text-white/90 hover:text-white">
               {c.finalCta2}
             </a>

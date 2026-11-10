@@ -25,7 +25,9 @@
     "sectionGrow": "Croissance",
     "billing": "Abonnement",
     "admin": "Administration",
-    "support": "Aide & support"
+    "support": "Aide & support",
+    "guidebook": "Livret d’accueil",
+    "services": "Extras & services"
   },
   "auth": {
     "title": "Connexion",
@@ -35,7 +37,9 @@
     "signUp": "Créer un compte",
     "switchToSignUp": "Pas de compte ? Créer un compte",
     "switchToSignIn": "Déjà un compte ? Se connecter",
-    "checkEmail": "Vérifiez votre e-mail pour confirmer le compte."
+    "checkEmail": "Vérifiez votre e-mail pour confirmer le compte.",
+    "firstName": "Prénom",
+    "lastName": "Nom"
   },
   "setup": {
     "title": "Configuration Supabase manquante",
@@ -89,7 +93,10 @@
     "upcoming": "À venir",
     "past": "Passées",
     "all": "Toutes",
-    "sendMessage": "Envoyer un message"
+    "sendMessage": "Envoyer un message",
+    "view_arrivals": "Arrivées du jour",
+    "view_departures": "Départs du jour",
+    "view_inhouse": "En séjour"
   },
   "source": {
     "direct": "Direct",
@@ -117,7 +124,7 @@
   },
   "messages": {
     "title": "Modèles de messages",
-    "variables": "Variables : {guest_name}, {check_in}, {check_out}, {property_name}, {room_name}",
+    "variables": "Variables : {guest_name}, {check_in}, {check_out}, {property_name}, {room_name}, {livret} (lien du livret d’accueil)",
     "send": "Envoyer via WhatsApp",
     "pickReservation": "Choisir une réservation",
     "preview": "Aperçu"
@@ -163,12 +170,13 @@
     "free": "Libre",
     "occupied": "Occupée",
     "cashToday": "Encaissé aujourd'hui",
-    "nextArrival": "Prochaine arrivée"
+    "nextArrival": "Prochaine arrivée",
+    "bookedUntil": "Réservé jusqu’au"
   },
   "planning": {
     "days": "Vue sur 14 jours",
     "stays": "{{count}} séjour(s)",
-    "hint": "Cliquez ou glissez sur les nuits d'une chambre · Échap pour annuler",
+    "hint": "Cliquez ou glissez sur les nuits pour réserver · Glissez un séjour pour le déplacer · Échap pour annuler",
     "selection": "{{count}} nuit(s) · {{room}}",
     "book": "Nouvelle réservation",
     "close": "Fermer à la vente",
@@ -177,7 +185,14 @@
     "apply": "Appliquer",
     "perNight": "/ nuit",
     "occupancy": "Occupation",
-    "closed": "Fermé à la vente"
+    "closed": "Fermé à la vente",
+    "view_7": "7 jours",
+    "view_14": "14 jours",
+    "view_month": "Mois",
+    "moveConfirm_one": "Déplacer « {{guest}} » vers {{room}}, du {{from}} au {{to}} ({{count}} nuit) ?\n\nLe montant de la réservation n’est pas modifié.",
+    "moveConfirm_other": "Déplacer « {{guest}} » vers {{room}}, du {{from}} au {{to}} ({{count}} nuits) ?\n\nLe montant de la réservation n’est pas modifié.",
+    "moveOk": "Déplacer",
+    "moveConfirm": "Déplacer « {{guest}} » vers {{room}}, du {{from}} au {{to}} ({{count}} nuits) ?\n\nLe montant de la réservation n’est pas modifié."
   },
   "cash": {
     "title": "Caisse",
@@ -262,7 +277,8 @@
     "issues": "Réclamations ouvertes",
     "resolve": "Marquer résolue",
     "noIssues": "Aucune réclamation ouverte.",
-    "noLog": "Aucune activité aujourd'hui."
+    "noLog": "Aucune activité aujourd'hui.",
+    "ctrlVoice": "Contrôle du responsable"
   },
   "stats": {
     "title": "Statistiques",
@@ -277,7 +293,11 @@
     "bySource": "Par source",
     "room": "Chambre",
     "total": "Total",
-    "noData": "Pas encore de réservations sur cette année."
+    "noData": "Pas encore de réservations sur cette année.",
+    "bookings_one": "{{count}} résa",
+    "bookings_other": "{{count}} résas",
+    "bookings": "{{count}} résas",
+    "bookingsLabel": "réservations"
   },
   "acc": {
     "title": "Comptabilité",
@@ -469,9 +489,21 @@
     "rejectedBy": "À refaire ({{name}}) : {{note}}",
     "photos": "{{clean}} photo(s) · {{issues}} réclamation(s)",
     "back": "← Chambres",
-    "needName": "Indiquez votre prénom d'abord",
+    "needName": "Choisissez d’abord votre prénom",
     "waitingCheck": "En attente de contrôle",
-    "others": "Autres chambres"
+    "others": "Autres chambres",
+    "whoAreYou": "Qui êtes-vous ?",
+    "teamHelp": "Seules les femmes de ménage prévues au planning d’aujourd’hui peuvent travailler sur les chambres.",
+    "nobodyToday": "Aucune femme de ménage n’est prévue au planning aujourd’hui. Demandez au responsable (Équipe & RH, équipe « Ménage »).",
+    "notOnDuty": "Vous n’êtes pas prévue au planning ménage aujourd’hui. Demandez au responsable.",
+    "issuesCount_one": "{{count}} réclamation",
+    "issuesCount_other": "{{count}} réclamations",
+    "issuesCount": "{{count}} réclamations",
+    "describe": "Décrivez le problème (à la voix ou par écrit)",
+    "addPhoto": "Ajouter une photo",
+    "removePhoto": "Retirer la photo",
+    "needPhotoOrVoice": "Ajoutez une photo ou un message vocal",
+    "ctrlMediaHelp": "Problème ? Décrivez-le à la voix 🎤 ou photographiez-le 📷 (jusqu’à 6 photos)."
   },
   "zoho": {
     "setupIntro": "Pour connecter Zoho Books, il faut d'abord créer une application chez Zoho (une seule fois) :",
@@ -877,7 +909,14 @@
     "reopenPh": "Demande clôturée : écrivez pour la rouvrir…"
   },
   "sidebar": {
-    "movements": "{{arrivals}} arrivée(s) · {{departures}} départ(s) aujourd’hui"
+    "movements": "{{arrivals}} arrivée(s) · {{departures}} départ(s) aujourd’hui",
+    "arrivals_one": "arrivée",
+    "arrivals_other": "arrivées",
+    "arrivals": "arrivées",
+    "departures_one": "départ",
+    "departures_other": "départs",
+    "departures": "départs",
+    "today": "aujourd’hui"
   },
   "notif": {
     "title": "Notifications",
@@ -966,6 +1005,12 @@
     "push_test": {
       "title": "Test RiadDesk",
       "body": "Les notifications arrivent même navigateur fermé."
+    },
+    "service_request": {
+      "label": "Demandes de services",
+      "help": "Un voyageur réserve un service depuis le livret d’accueil.",
+      "title": "Nouvelle demande : {{service}}",
+      "body": "{{guest}} · {{persons}} pers. · {{date}}"
     }
   },
   "desktop": {
@@ -1008,5 +1053,149 @@
     "daysLeft": "{{count}} jours restants",
     "adminChip": "Essai Pro · {{count}} jours",
     "adminCount": "{{count}} en essai"
+  },
+  "shift": {
+    "title": "Planning de l'équipe",
+    "help": "Shifts, repos et congés de la semaine. Cliquez sur un jour pour le modifier (échange, repos, horaires).",
+    "thisWeek": "Cette semaine",
+    "employee": "Employé",
+    "holiday": "Férié",
+    "rest": "Repos",
+    "leave": "Congé / absence",
+    "onDuty": "En service maintenant",
+    "clickHint": "Bordure pointillée = changement ponctuel",
+    "works": "Travaille",
+    "start": "Début",
+    "end": "Fin",
+    "note": "Note",
+    "notePh": "Ex. : remplace Reda, échange avec Omar…",
+    "backToUsual": "Revenir au planning habituel",
+    "kind_day": "Shift de jour",
+    "kind_night": "Shift de nuit",
+    "kind_normal": "Horaires normaux",
+    "team": "Équipe",
+    "usualShift": "Shift habituel",
+    "formTitle": "Planning et horaires",
+    "team_reception": "Réception",
+    "team_housekeeping": "Ménage",
+    "team_kitchen": "Cuisine",
+    "team_maintenance": "Maintenance",
+    "team_other": "Autre",
+    "empty": "Ajoutez vos employés pour voir le planning de l'équipe.",
+    "today": "L'équipe aujourd'hui",
+    "off": "Absents aujourd’hui",
+    "nobody": "Personne n'est prévu aujourd'hui.",
+    "seeAll": "Voir le planning"
+  },
+  "voice": {
+    "record": "Décrire à la voix",
+    "stop": "Arrêter",
+    "recorded": "Message vocal · {{duration}}",
+    "delete": "Supprimer le message vocal",
+    "denied": "Micro refusé : autorisez le micro pour ce site dans les réglages du téléphone.",
+    "unsupported": "L’enregistrement vocal n’est pas disponible sur ce téléphone.",
+    "listen": "Message vocal",
+    "open": "Ouvrir le message vocal (si vous n’entendez rien)"
+  },
+  "guide": {
+    "title": "Livret d’accueil",
+    "subtitle": "Une page à envoyer à vos voyageurs avant leur arrivée : Wi-Fi, horaires, accès, règles et bonnes adresses.",
+    "saved": "Livret enregistré.",
+    "textsIn": "Textes en :",
+    "welcome": "Mot de bienvenue",
+    "wifi": "Wi-Fi",
+    "wifiName": "Nom du réseau",
+    "wifiPassword": "Mot de passe",
+    "hours": "Horaires",
+    "checkin": "Arrivée",
+    "checkout": "Départ",
+    "breakfast": "Petit-déjeuner",
+    "access": "Accès au riad",
+    "address": "Adresse",
+    "mapUrl": "Lien Google Maps",
+    "mapHelp": "Dans Google Maps : Partager → Copier le lien.",
+    "howToGet": "Comment venir",
+    "rules": "Règles de la maison",
+    "places": "Nos bonnes adresses",
+    "addPlace": "Ajouter une adresse",
+    "noPlaces": "Ajoutez vos restaurants, cafés, hammams et visites préférés.",
+    "placeName": "Nom",
+    "placeNote": "Pourquoi on l’aime (dans la langue choisie)",
+    "kind_restaurant": "Restaurant",
+    "kind_cafe": "Café",
+    "kind_hammam": "Hammam",
+    "kind_souk": "Souk / boutique",
+    "kind_visit": "À visiter",
+    "kind_other": "Autre",
+    "share": "Partager",
+    "published": "Livret en ligne",
+    "unpublished": "Livret hors ligne",
+    "preview": "Voir",
+    "howToShare": "Ajoutez {livret} dans vos messages WhatsApp (Messages → Arrivée) : chaque voyageur reçoit un lien à son prénom, dans sa langue. Vous pouvez aussi imprimer le QR code pour la réception ou les chambres.",
+    "publicTitle": "Livret d’accueil",
+    "hello": "Bienvenue !",
+    "helloGuest": "Bienvenue {{name}} !",
+    "from": "à partir de {{time}}",
+    "until": "jusqu’à {{time}}",
+    "openMap": "Ouvrir l’itinéraire",
+    "map": "Plan",
+    "contactUs": "Nous écrire sur WhatsApp",
+    "waHello": "Bonjour, j’ai une question sur mon séjour",
+    "notFound": "Ce livret n’est pas disponible.",
+    "services": "Nos services",
+    "servicesHelp": "Réservez en un clic, nous vous confirmons sur WhatsApp.",
+    "perPerson": "/ personne",
+    "book": "Réserver",
+    "yourName": "Votre nom",
+    "date": "Date",
+    "time": "Heure",
+    "persons": "Personnes",
+    "phone": "Téléphone / WhatsApp",
+    "note": "Précisions (vol, allergies…)",
+    "sendOrder": "Envoyer la demande · {{total}} MAD",
+    "payOnSite": "Paiement sur place, au riad.",
+    "orderSent": "Demande envoyée ! Nous vous confirmons rapidement.",
+    "orderError": "Envoi impossible, réessayez ou écrivez-nous sur WhatsApp."
+  },
+  "services": {
+    "title": "Extras & services",
+    "subtitle": "Transferts, dîners, hammam, excursions… réservés par vos voyageurs depuis le livret d’accueil.",
+    "tab_requests": "Demandes",
+    "tab_catalog": "Catalogue",
+    "requestsHelp": "Les demandes arrivent ici et en notification",
+    "sold": "{{amount}} de services vendus",
+    "noRequests": "Aucune demande pour l’instant. Ajoutez {livret} dans vos messages pour que vos voyageurs découvrent vos services.",
+    "persons_one": "{{count}} personne",
+    "persons_other": "{{count}} personnes",
+    "persons": "{{count}} personnes",
+    "noDate": "Date à convenir",
+    "noReservation": "Pas de réservation liée : le montant ne sera pas ajouté automatiquement à une facture.",
+    "confirm": "Confirmer",
+    "decline": "Refuser",
+    "markDone": "Effectué",
+    "billed": "Ajouté aux extras de la réservation",
+    "confirmed": "Demande confirmée.",
+    "confirmedBilled": "Demande confirmée et ajoutée aux extras de la réservation.",
+    "declineConfirm": "Refuser « {{service}} » pour {{guest}} ?",
+    "waConfirm": "Bonjour {{guest}}, c’est confirmé pour « {{service}} ». À bientôt !",
+    "status_pending": "À traiter",
+    "status_confirmed": "Confirmée",
+    "status_declined": "Refusée",
+    "status_done": "Effectuée",
+    "add": "Ajouter un service",
+    "catalogHelp": "Les services actifs apparaissent dans le livret d’accueil, dans la langue du voyageur.",
+    "name": "Nom du service",
+    "description": "Description",
+    "perPerson": "Prix par personne",
+    "active": "Visible dans le livret",
+    "saved": "Service enregistré.",
+    "deleteConfirm": "Supprimer le service « {{name}} » ?",
+    "kind_transfer": "Transfert",
+    "kind_dinner": "Dîner",
+    "kind_hammam": "Hammam / spa",
+    "kind_excursion": "Excursion",
+    "kind_cooking": "Cours de cuisine",
+    "kind_breakfast": "Petit-déjeuner",
+    "kind_other": "Autre"
   }
 }

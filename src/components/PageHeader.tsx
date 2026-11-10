@@ -20,7 +20,7 @@ export function Kpi({ label, value, hint, tone = 'default' }: { label: string; v
   }[tone]
   return (
     <div className={`rounded-2xl border p-5 ${styles}`}>
-      <div className={`eyebrow ${tone === 'dark' ? 'text-stone-400' : ''}`}>{label}</div>
+      <div className={`text-[13px] font-bold tracking-[0.08em] uppercase ${tone === 'dark' ? 'text-sand-100' : 'text-ink'}`}>{label}</div>
       <div className={`mt-2 font-display text-3xl font-semibold tabular-nums ${tone === 'danger' ? 'text-red-700' : ''}`}>{value}</div>
       {hint && <div className={`mt-1 text-xs ${tone === 'dark' ? 'text-stone-400' : 'text-stone-500'}`}>{hint}</div>}
     </div>

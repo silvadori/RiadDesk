@@ -20,6 +20,7 @@ const sections: { key: string; items: Item[] }[] = [
       { to: '/planning', key: 'planning', icon: 'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z' },
       { to: '/reservations', key: 'reservations', icon: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01' },
       { to: '/messages', key: 'messages', icon: 'M4 5h16v11H8l-4 4V5z' },
+      { to: '/guidebook', key: 'guidebook', icon: 'M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5zM4 19a2 2 0 002 2h13M9 7h6M9 11h6' },
     ],
   },
   {
@@ -35,6 +36,7 @@ const sections: { key: string; items: Item[] }[] = [
   {
     key: 'sectionGrow',
     items: [
+      { to: '/services', key: 'services', icon: 'M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z' },
       { to: '/pricing', key: 'pricing', pro: true, icon: 'M3 17l6-6 4 4 8-8M15 7h6v6' },
       { to: '/website', key: 'website', pro: true, icon: 'M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z' },
       { to: '/stats', key: 'stats', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },

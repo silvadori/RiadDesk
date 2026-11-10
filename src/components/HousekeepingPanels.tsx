@@ -133,14 +133,16 @@ interface TaskRow {
 interface PhotoRow {
   id: string
   task_id: string
-  kind: 'clean' | 'issue'
+  kind: 'clean' | 'issue' | 'inspection'
   category: string | null
   note: string | null
-  path: string
+  path: string | null
+  audio_path: string | null
   author_name: string | null
   resolved: boolean
   created_at: string
   url?: string
+  audioUrl?: string
   hk_tasks?: { room_id: string } | null
 }
 
@@ -155,10 +157,13 @@ export function HousekeepingLog({ day, refreshKey }: { day: string; refreshKey: 
   const [issues, setIssues] = useState<PhotoRow[]>([])
   const [zoom, setZoom] = useState<string | null>(null)
 
+  // liens temporaires vers les photos et les messages vocaux (fichiers privés)
   const sign = async (rows: PhotoRow[]) => {
-    if (!rows.length) return rows
-    const { data } = await supabase.storage.from('hk-photos').createSignedUrls(rows.map((r) => r.path), 3600)
-    return rows.map((r, i) => ({ ...r, url: data?.[i]?.signedUrl ?? undefined }))
+    const paths = rows.flatMap((r) => [r.path, r.audio_path]).filter((x): x is string => !!x)
+    if (!paths.length) return rows
+    const { data } = await supabase.storage.from('hk-photos').createSignedUrls(paths, 3600)
+    const urls = new Map((data ?? []).map((d) => [d.path, d.signedUrl]))
+    return rows.map((r) => ({ ...r, url: (r.path && urls.get(r.path)) || undefined, audioUrl: (r.audio_path && urls.get(r.audio_path)) || undefined }))
   }
 
   const load = useCallback(async () => {
@@ -185,9 +190,11 @@ export function HousekeepingLog({ day, refreshKey }: { day: string; refreshKey: 
 
   const roomOf = (p: PhotoRow) => rooms.find((r) => r.id === (p.hk_tasks?.room_id ?? tasks.find((x) => x.id === p.task_id)?.room_id))?.name
   const thumb = (p: PhotoRow) =>
-    p.url ? (
+    !p.url && p.audioUrl ? (
+      <span key={p.id} className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-red-50 text-xl ring-2 ring-red-400">🎤</span>
+    ) : p.url ? (
       <button key={p.id} onClick={() => setZoom(p.url!)} className="shrink-0">
-        <img src={p.url} alt="" className={`h-14 w-14 rounded-lg object-cover ring-2 ${p.kind === 'issue' ? 'ring-red-400' : 'ring-transparent'}`} />
+        <img src={p.url} alt="" className={`h-14 w-14 rounded-lg object-cover ring-2 ${p.kind === 'issue' ? 'ring-red-400' : p.kind === 'inspection' ? 'ring-ink' : 'ring-transparent'}`} />
       </button>
     ) : null
 
@@ -214,7 +221,18 @@ export function HousekeepingLog({ day, refreshKey }: { day: string; refreshKey: 
                       {tk.supervisor_note && ` — « ${tk.supervisor_note} »`}
                     </span>
                   </div>
-                  <div className="flex gap-2 overflow-x-auto">{photos.filter((p) => p.task_id === tk.id).map(thumb)}</div>
+                  <div className="flex gap-2 overflow-x-auto">{photos.filter((p) => p.task_id === tk.id && p.url).map(thumb)}</div>
+                  {/* messages vocaux de la chambre : réclamation (femme de ménage) ou contrôle (responsable) */}
+                  {photos
+                    .filter((p) => p.task_id === tk.id && p.audioUrl)
+                    .map((p) => (
+                      <div key={`a-${p.id}`} className="max-w-md">
+                        <div className={`text-xs font-medium ${p.kind === 'inspection' ? 'text-ink' : 'text-red-700'}`}>
+                          🎤 {p.kind === 'inspection' ? t('hk.ctrlVoice') : t('voice.listen')} · {p.author_name} · {format(new Date(p.created_at), 'HH:mm')}
+                        </div>
+                        <audio src={p.audioUrl} controls preload="metadata" className="mt-1 h-9 w-full" />
+                      </div>
+                    ))}
                 </li>
               ))}
           </ul>
@@ -237,6 +255,15 @@ export function HousekeepingLog({ day, refreshKey }: { day: string; refreshKey: 
                     {t(`hkapp.${p.category ?? 'other'}`)} · {roomOf(p) ?? ''}
                   </div>
                   {p.note && <div className="text-stone-700">{p.note}</div>}
+                  {p.audioUrl && (
+                    <div className="mt-1.5">
+                      <div className="text-xs font-medium text-red-700">🎤 {t('voice.listen')}</div>
+                      <audio src={p.audioUrl} controls preload="metadata" className="mt-1 h-9 w-full" />
+                      <a href={p.audioUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs text-brand-600 hover:underline">
+                        ↗ {t('voice.open')}
+                      </a>
+                    </div>
+                  )}
                   <div className="text-xs text-stone-400">
                     {p.author_name} · {format(new Date(p.created_at), 'dd/MM HH:mm')}
                   </div>

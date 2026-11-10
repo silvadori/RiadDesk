@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { useApp } from '../lib/AppContext'
+import { guidebookUrl } from '../lib/guidebook'
 import { fillTemplate, whatsappLink } from '../lib/messages'
 import { supabase } from '../lib/supabase'
 import { LANGS, TEMPLATE_KINDS, type Lang, type MessageTemplate, type Reservation, type TemplateKind } from '../lib/types'
@@ -17,6 +18,7 @@ export function Messages() {
   const [lang, setLang] = useState<Lang>(property?.default_language ?? 'fr')
   const [draft, setDraft] = useState('')
   const [saved, setSaved] = useState(false)
+  const [guideToken, setGuideToken] = useState<string | null>(null)
   const reservationId = params.get('reservation') ?? ''
 
   const load = useCallback(async () => {
@@ -34,6 +36,8 @@ export function Messages() {
         .limit(100),
     ])
     setTemplates(tpl.data ?? [])
+    const g = await supabase.from('guidebooks').select('token, published').eq('property_id', property.id).maybeSingle()
+    setGuideToken(g.data?.published ? g.data.token : null)
     setReservations(res.data ?? [])
   }, [property])
 
@@ -55,8 +59,9 @@ export function Messages() {
 
   const preview = useMemo(() => {
     if (!reservation || !property) return draft
-    return fillTemplate(draft, reservation, property, rooms.find((r) => r.id === reservation.room_id))
-  }, [draft, reservation, property, rooms])
+    const guidebook = guideToken ? guidebookUrl(guideToken, { name: reservation.guest_name, lang: reservation.language, reservation: reservation.id }) : undefined
+    return fillTemplate(draft, reservation, property, rooms.find((r) => r.id === reservation.room_id), { guidebook })
+  }, [draft, reservation, property, rooms, guideToken])
 
   async function save() {
     if (!property) return

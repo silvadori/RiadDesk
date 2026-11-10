@@ -86,7 +86,7 @@ export function Billing({ embedded = false }: { embedded?: boolean }) {
       {/* Pack actuel */}
       <section className={`flex flex-wrap items-center gap-4 rounded-2xl p-6 ${isPro ? 'bg-ink text-white' : 'card'}`}>
         <div className="flex-1">
-          <div className={`eyebrow ${isPro ? 'text-stone-400' : ''}`}>{t('billing.current')}</div>
+          <div className={`text-[13px] font-bold tracking-[0.08em] uppercase ${isPro ? 'text-sand-100' : 'text-ink'}`}>{t('billing.current')}</div>
           <div className="mt-1 font-display text-3xl font-semibold">
             {isPro ? 'Pro' : t('billing.free')}
             {onTrial && <span className="ms-3 rounded-md bg-brand-500 px-2 py-1 align-middle text-xs font-semibold text-white">{t('trial.badge')}</span>}

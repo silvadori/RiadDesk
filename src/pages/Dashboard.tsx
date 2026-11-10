@@ -2,7 +2,8 @@ import { format } from 'date-fns'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { Kpi, PageHeader } from '../components/PageHeader'
+import { Kpi } from '../components/PageHeader'
+import { TeamToday } from '../components/TeamToday'
 import { useApp } from '../lib/AppContext'
 import { dateLocale, mad, todayIso } from '../lib/dates'
 import { supabase } from '../lib/supabase'
@@ -18,6 +19,7 @@ interface Data {
   templatesEdited: boolean
   reservations: number
   cashToday: number
+  lastCheckout: string | null
 }
 
 export function Dashboard() {
@@ -38,7 +40,9 @@ export function Dashboard() {
       supabase.from('message_templates').select('updated_at').eq('property_id', pid),
       supabase.from('reservations').select('id', { count: 'exact', head: true }).eq('property_id', pid).neq('status', 'blocked'),
       supabase.from('cash_movements').select('amount_mad').eq('property_id', pid).eq('kind', 'income').eq('occurred_on', today),
-    ]).then(([around, upcoming, feeds, tpl, all, cash]) => {
+      // dernière date réservée du planning (fin de la dernière réservation à venir)
+      supabase.from('reservations').select('check_out').eq('property_id', pid).in('status', active).gt('check_in', today).order('check_out', { ascending: false }).limit(1),
+    ]).then(([around, upcoming, feeds, tpl, all, cash, last]) => {
       const rows = around.data ?? []
       const created = (tpl.data ?? []).map((x) => x.updated_at).sort()
       setData({
@@ -51,13 +55,18 @@ export function Dashboard() {
         templatesEdited: created.length > 0 && created[0] !== created[created.length - 1],
         reservations: all.count ?? 0,
         cashToday: (cash.data ?? []).reduce((s, x) => s + Number(x.amount_mad), 0),
+        lastCheckout: (last.data?.[0]?.check_out as string | undefined) ?? null,
       })
     })
   }, [property, rooms, today])
 
   const roomName = (id: string) => rooms.find((r) => r.id === id)?.name ?? '—'
   const occupiedIds = new Set(data?.inHouse.map((r) => r.room_id))
-  const firstName = (session?.user.email ?? '').split('@')[0]
+  // « Bonjour … » : prénom du gérant du riad, sinon celui du compte, sinon l'e-mail
+  const firstName =
+    property?.manager_first_name?.trim() ||
+    (session?.user.user_metadata?.first_name as string | undefined)?.trim() ||
+    (session?.user.email ?? '').split('@')[0]
 
   const steps = [
     { done: true, title: t('dashboard.step1'), to: '' },
@@ -67,18 +76,30 @@ export function Dashboard() {
     { done: (data?.reservations ?? 0) > 0, title: t('dashboard.step5'), sub: t('dashboard.step5b'), to: '/planning' },
   ]
   const done = steps.filter((s) => s.done).length
+  const now = new Date()
+  const locale = dateLocale(i18n.language)
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={`${t('dashboard.hello')} ${firstName}`}
-        subtitle={`${property?.name} · ${format(new Date(), 'EEEE d MMMM', { locale: dateLocale(i18n.language) })}`}
-        actions={
-          <Link to="/planning" className="btn-primary">
-            + {t('planning.book')}
-          </Link>
-        }
-      />
+      {/* En-tête : salutation + date du jour en grand (type éphéméride) */}
+      <div className="flex flex-wrap items-center gap-4">
+        <div className="flex w-20 shrink-0 flex-col overflow-hidden rounded-2xl border border-sand-200 bg-white text-center shadow-sm">
+          <div className="bg-brand-500 py-1 text-[11px] font-semibold tracking-[0.14em] text-white uppercase">{format(now, 'MMM', { locale })}</div>
+          <div className="pt-1.5 font-display text-4xl leading-none font-semibold text-ink tabular-nums">{format(now, 'd')}</div>
+          <div className="pt-1 pb-2 text-[11px] font-medium text-stone-500 capitalize">{format(now, 'EEEE', { locale })}</div>
+        </div>
+        <div className="me-auto">
+          <h1 className="font-display text-3xl font-semibold tracking-tight">{`${t('dashboard.hello')} ${firstName}`}</h1>
+          <div className="mt-1 text-base text-ink-soft">
+            <span className="inline-block font-semibold first-letter:uppercase">{format(now, 'EEEE d MMMM yyyy', { locale })}</span>
+            <span className="text-stone-400"> · </span>
+            <span className="text-stone-500">{property?.name}</span>
+          </div>
+        </div>
+        <Link to="/planning" className="btn-primary">
+          + {t('planning.book')}
+        </Link>
+      </div>
 
       {!hideChecklist && done < steps.length && (
         <section className="card overflow-hidden p-0">
@@ -127,7 +148,18 @@ export function Dashboard() {
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Kpi tone="dark" label={t('dashboard.inHouse')} value={data?.inHouse.length ?? '–'} hint={`${data?.arrivals.length ?? 0} ${t('reservation.checkIn').toLowerCase()} · ${data?.departures.length ?? 0} ${t('reservation.checkOut').toLowerCase()}`} />
-        <Kpi label={t('dashboard.upcoming')} value={data?.upcoming ?? '–'} hint={data?.next ? `${t('dashboard.nextArrival')} : ${format(new Date(data.next.check_in), 'dd/MM')}` : undefined} />
+        <Kpi label={t('dashboard.upcoming')} value={data?.upcoming ?? '–'} hint={
+            data?.next ? (
+              <>
+                {t('dashboard.nextArrival')} : {format(new Date(data.next.check_in), 'dd/MM')}
+                {data.lastCheckout && (
+                  <span className="mt-0.5 block">
+                    {t('dashboard.bookedUntil')} <span className="font-semibold text-ink">{format(new Date(data.lastCheckout), 'd MMM yyyy', { locale })}</span>
+                  </span>
+                )}
+              </>
+            ) : undefined
+          } />
         <Kpi label={t('dashboard.rooms')} value={rooms.length} hint={`${rooms.length - occupiedIds.size} ${t('dashboard.free').toLowerCase()}`} />
         <Kpi label={t('dashboard.cashToday')} value={mad(data?.cashToday ?? 0)} />
       </div>
@@ -135,7 +167,7 @@ export function Dashboard() {
       <div className="grid gap-4 lg:grid-cols-2">
         {(['arrivals', 'departures'] as const).map((k) => (
           <section key={k} className="card">
-            <div className="eyebrow mb-3">{t(`dashboard.${k}`)}</div>
+            <div className="section-title mb-3">{t(`dashboard.${k}`)}</div>
             {!data || data[k].length === 0 ? (
               <p className="text-sm text-stone-400">{t('dashboard.noMovement')}</p>
             ) : (
@@ -157,8 +189,10 @@ export function Dashboard() {
         ))}
       </div>
 
+      <TeamToday />
+
       <section>
-        <div className="eyebrow mb-3">{t('dashboard.roomsToday')}</div>
+        <div className="section-title mb-3">{t('dashboard.roomsToday')}</div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {rooms.map((room) => {
             const stay = data?.inHouse.find((r) => r.room_id === room.id)

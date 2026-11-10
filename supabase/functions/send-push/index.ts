@@ -39,6 +39,7 @@ const T: Record<Lang, Record<string, [string, string]>> = {
     support_new: ['Nouvelle demande de support', '« {subject} » — {email}'],
     payment_proof: ['Reçu de paiement à valider', '{property} · {reference} · {amount} MAD'],
     push_test: ['Test RiadDesk', 'Les notifications arrivent même navigateur fermé.'],
+    service_request: ['Nouvelle demande : {service}', '{guest} · {persons} pers. · {date}'],
   },
   en: {
     booking_request: ['New booking request', '{guest} · {room} · {check_in} → {check_out}'],
@@ -53,6 +54,7 @@ const T: Record<Lang, Record<string, [string, string]>> = {
     support_new: ['New support request', '“{subject}” — {email}'],
     payment_proof: ['Payment receipt to approve', '{property} · {reference} · {amount} MAD'],
     push_test: ['RiadDesk test', 'Notifications arrive even with the browser closed.'],
+    service_request: ['New request: {service}', '{guest} · {persons} pax · {date}'],
   },
   ar: {
     booking_request: ['طلب حجز جديد', '{guest} · {room} · {check_in} ← {check_out}'],
@@ -67,6 +69,7 @@ const T: Record<Lang, Record<string, [string, string]>> = {
     support_new: ['طلب دعم جديد', '«{subject}» — {email}'],
     payment_proof: ['وصل أداء للتحقق', '{property} · {reference} · {amount} درهم'],
     push_test: ['تجربة RiadDesk', 'تصل الإشعارات حتى والمتصفح مغلق.'],
+    service_request: ['طلب جديد: {service}', '{guest} · {persons} أشخاص · {date}'],
   },
 }
 const CATEGORY: Record<Lang, Record<string, string>> = {

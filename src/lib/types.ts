@@ -79,6 +79,15 @@ export const SOURCE_COLORS: Record<BookingSource, string> = {
   other: 'bg-stone-500',
 }
 
+/** Mêmes couleurs, en valeur (graphiques SVG) */
+export const SOURCE_HEX: Record<BookingSource, string> = {
+  direct: '#059669',
+  booking: '#003b95',
+  expedia: '#f59e0b',
+  agency: '#7c3aed',
+  other: '#78716c',
+}
+
 export const SOURCE_CHIPS: Record<BookingSource, string> = {
   direct: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
   booking: 'bg-blue-50 text-[#003b95] ring-blue-200',
@@ -196,6 +205,10 @@ export interface Staff {
   contract_end: string | null
   trial_end: string | null
   rest_day: number
+  team: 'reception' | 'housekeeping' | 'kitchen' | 'maintenance' | 'other'
+  shift: 'day' | 'night' | 'normal'
+  shift_start: string
+  shift_end: string
   meal_allowance_mad: number
   meal_included: boolean
   notes: string | null

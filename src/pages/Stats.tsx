@@ -5,7 +5,7 @@ import { Kpi, PageHeader } from '../components/PageHeader'
 import { useApp } from '../lib/AppContext'
 import { dateLocale, mad } from '../lib/dates'
 import { supabase } from '../lib/supabase'
-import { SOURCE_COLORS, SOURCES, type BookingSource, type Reservation } from '../lib/types'
+import { SOURCE_HEX, SOURCES, type BookingSource, type Reservation } from '../lib/types'
 
 export function Stats() {
   const { t, i18n } = useTranslation()
@@ -30,7 +30,9 @@ export function Stats() {
     const months = Array.from({ length: 12 }, (_, m) => ({ m, nights: 0, revenue: 0 }))
     const byRoom: Record<string, number[]> = Object.fromEntries(rooms.map((r) => [r.id, Array(12).fill(0)]))
     const bySource: Record<string, number> = {}
+    const countBySource: Record<string, number> = {}
     for (const r of rows) {
+      countBySource[r.source] = (countBySource[r.source] ?? 0) + 1
       const ci = parseISO(r.check_in)
       const co = parseISO(r.check_out)
       const total = differenceInCalendarDays(co, ci)
@@ -50,7 +52,7 @@ export function Stats() {
     const nights = months.reduce((s, x) => s + x.nights, 0)
     const revenue = months.reduce((s, x) => s + x.revenue, 0)
     const cap = months.reduce((s, x) => s + capacity(x.m), 0)
-    return { months, byRoom, bySource, capacity, nights, revenue, cap }
+    return { months, byRoom, bySource, countBySource, capacity, nights, revenue, cap }
   }, [rows, rooms, year])
 
   const occ = stats.cap ? Math.round((stats.nights / stats.cap) * 100) : 0
@@ -153,22 +155,66 @@ export function Stats() {
           <div className="eyebrow mb-4">
             {t('stats.revenue')} · {t('stats.bySource')}
           </div>
-          <div className="mb-4 flex h-3 overflow-hidden rounded-full bg-sand-100">
-            {SOURCES.map((s) => (
-              <div key={s} className={SOURCE_COLORS[s]} style={{ width: `${totalSource ? ((stats.bySource[s] ?? 0) / totalSource) * 100 : 0}%` }} />
-            ))}
+          <div className="flex flex-wrap items-center gap-6">
+            <SourcePie values={SOURCES.map((s) => ({ key: s, value: stats.bySource[s] ?? 0 }))} total={totalSource} count={stats.countBySource} />
+            <ul className="min-w-56 flex-1 space-y-3">
+              {SOURCES.filter((s) => (stats.bySource[s] ?? 0) > 0 || (stats.countBySource[s] ?? 0) > 0).map((s: BookingSource) => (
+                <li key={s} className="flex items-center gap-2.5 text-sm">
+                  <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: SOURCE_HEX[s] }} />
+                  <span className="flex-1">
+                    {t(`source.${s}`)}
+                    <span className="ms-1.5 text-xs text-stone-400">· {t('stats.bookings', { count: stats.countBySource[s] ?? 0 })}</span>
+                  </span>
+                  <span className="w-12 text-end font-bold tabular-nums">{totalSource ? Math.round(((stats.bySource[s] ?? 0) / totalSource) * 100) : 0} %</span>
+                  <span className="w-28 text-end text-stone-500 tabular-nums">{mad(stats.bySource[s] ?? 0)}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="space-y-2">
-            {SOURCES.map((s: BookingSource) => (
-              <li key={s} className="flex items-center gap-2 text-sm">
-                <span className={`h-2.5 w-2.5 rounded-full ${SOURCE_COLORS[s]}`} />
-                <span className="flex-1">{t(`source.${s}`)}</span>
-                <span className="text-stone-500 tabular-nums">{totalSource ? Math.round(((stats.bySource[s] ?? 0) / totalSource) * 100) : 0} %</span>
-                <span className="w-28 text-end font-medium tabular-nums">{mad(stats.bySource[s] ?? 0)}</span>
-              </li>
-            ))}
-          </ul>
         </section>
+      </div>
+    </div>
+  )
+}
+
+/** Camembert (anneau) du chiffre d'affaires par source, total au centre */
+function SourcePie({ values, total, count }: { values: { key: BookingSource; value: number }[]; total: number; count: Record<string, number> }) {
+  const { t } = useTranslation()
+  const R = 54
+  const C = 2 * Math.PI * R
+  const bookings = Object.values(count).reduce((a, b) => a + b, 0)
+  let offset = 0
+  return (
+    <div className="relative h-40 w-40 shrink-0">
+      <svg viewBox="0 0 140 140" className="h-full w-full -rotate-90">
+        <circle cx="70" cy="70" r={R} fill="none" stroke="var(--color-sand-100)" strokeWidth="22" />
+        {total > 0 &&
+          values
+            .filter((v) => v.value > 0)
+            .map((v) => {
+              const len = (v.value / total) * C
+              const seg = (
+                <circle
+                  key={v.key}
+                  cx="70"
+                  cy="70"
+                  r={R}
+                  fill="none"
+                  stroke={SOURCE_HEX[v.key]}
+                  strokeWidth="22"
+                  strokeDasharray={`${Math.max(0, len - 1.5)} ${C}`}
+                  strokeDashoffset={-offset}
+                >
+                  <title>{`${t(`source.${v.key}`)} · ${Math.round((v.value / total) * 100)} %`}</title>
+                </circle>
+              )
+              offset += len
+              return seg
+            })}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <div className="font-display text-2xl font-semibold text-ink tabular-nums">{bookings}</div>
+        <div className="text-[11px] text-stone-500">{t('stats.bookingsLabel')}</div>
       </div>
     </div>
   )

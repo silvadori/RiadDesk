@@ -1,9 +1,10 @@
 import { format, parseISO } from 'date-fns'
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { Logo } from '../components/Layout'
+import { VoiceRecorder, type VoiceNote } from '../components/VoiceRecorder'
 import { dateLocale } from '../lib/dates'
 import { compressImage } from '../lib/image'
 import { supabase } from '../lib/supabase'
@@ -34,6 +35,8 @@ interface Board {
   property: string
   date: string
   has_pin: boolean
+  /** équipe qui travaille aujourd'hui (null = aucun employé enregistré : prénom libre) */
+  team: string[] | null
   rooms: Room[]
 }
 
@@ -75,6 +78,11 @@ export function HousekeepingApp() {
     localStorage.setItem('hkName', name)
   }, [name])
 
+  // prénom mémorisé d'un autre jour : il doit faire partie de l'équipe d'aujourd'hui
+  useEffect(() => {
+    if (board?.team && name && !board.team.includes(name)) setName('')
+  }, [board, name])
+
   if (board === undefined) return <div className="flex min-h-screen items-center justify-center text-stone-400">{t('common.loading')}</div>
   if (board === null)
     return (
@@ -102,10 +110,35 @@ export function HousekeepingApp() {
       </header>
 
       <div className="mx-auto max-w-lg space-y-4 p-4">
-        <label className="block rounded-2xl bg-white p-4 shadow-sm">
-          <span className="label">{t('hkapp.yourName')}</span>
-          <input className="input text-base" placeholder={t('hkapp.namePh')} value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" />
-        </label>
+        {board.team === null ? (
+          <label className="block rounded-2xl bg-white p-4 shadow-sm">
+            <span className="label">{t('hkapp.yourName')}</span>
+            <input className="input text-base" placeholder={t('hkapp.namePh')} value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" />
+          </label>
+        ) : (
+          // anti-triche : seul un membre de l'équipe prévu au planning aujourd'hui peut travailler
+          <div className="rounded-2xl bg-white p-4 shadow-sm">
+            <div className="label">{t('hkapp.whoAreYou')}</div>
+            {board.team.length === 0 ? (
+              <p className="rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-700">{t('hkapp.nobodyToday')}</p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {board.team.map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setName(n)}
+                    className={`rounded-xl px-4 py-2.5 text-base font-medium ring-1 ring-inset ${name === n ? 'bg-ink text-sand-100 ring-ink' : 'bg-sand-50 text-ink ring-sand-200'}`}
+                  >
+                    {name === n && '✓ '}
+                    {n}
+                  </button>
+                ))}
+              </div>
+            )}
+            <p className="mt-2 text-xs text-stone-500">{t('hkapp.teamHelp')}</p>
+          </div>
+        )}
 
         {open ? (
           <RoomDetail room={open} board={board} token={token} name={name} onBack={() => setOpenId(null)} onChanged={load} />
@@ -159,53 +192,67 @@ function RoomDetail({ room, board, token, name, onBack, onChanged }: { room: Roo
   const [issueOpen, setIssueOpen] = useState(false)
   const [category, setCategory] = useState<(typeof ISSUES)[number]>('leak')
   const [note, setNote] = useState('')
+  // réclamation : photo et/ou message vocal
+  const [photo, setPhoto] = useState<File | null>(null)
+  const [voice, setVoice] = useState<VoiceNote | null>(null)
   const [supName, setSupName] = useState(localStorage.getItem('hkSupervisor') ?? '')
   const [pin, setPin] = useState('')
   const [supNote, setSupNote] = useState('')
+  // contrôle : message vocal et photos du responsable
+  const [supVoiceOpen, setSupVoiceOpen] = useState(false)
+  const [supVoice, setSupVoice] = useState<VoiceNote | null>(null)
+  const [supPhotos, setSupPhotos] = useState<File[]>([])
 
   const task = room.task
   const started = !!task?.started_at && task.result !== 'rejected'
   const finished = !!task?.finished_at
-  const nameOk = name.trim().length >= 2
+  const nameOk = board.team === null ? name.trim().length >= 2 : board.team.includes(name)
 
   async function run(key: string, fn: () => Promise<{ error: { message: string } | null }>) {
     setBusy(key)
     setMsg(null)
     const { error } = await fn()
     setBusy(null)
-    if (error) setMsg(error.message)
+    if (error) setMsg(/not on duty/i.test(error.message) ? t('hkapp.notOnDuty') : error.message)
     await onChanged()
     return !error
   }
 
-  async function upload(file: File, kind: 'clean' | 'issue') {
+  async function sendIssue() {
     if (!nameOk) return setMsg(t('hkapp.needName'))
-    setBusy(kind)
+    if (!photo && !voice) return setMsg(t('hkapp.needPhotoOrVoice'))
+    setBusy('issue')
     setMsg(null)
-    const blob = await compressImage(file)
-    const path = `${board.property_id}/${token}/${room.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`
-    const up = await supabase.storage.from('hk-photos').upload(path, blob, { contentType: 'image/jpeg' })
-    if (up.error) {
-      setBusy(null)
-      return setMsg(up.error.message)
+    const base = `${board.property_id}/${token}/${room.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    let photoPath: string | null = null
+    let audioPath: string | null = null
+    if (photo) {
+      photoPath = `${base}.jpg`
+      const up = await supabase.storage.from('hk-photos').upload(photoPath, await compressImage(photo), { contentType: 'image/jpeg' })
+      if (up.error) return setBusy(null), setMsg(up.error.message)
     }
-    const ok = await run(kind, async () =>
-      supabase.rpc('hk_add_photo', {
+    if (voice) {
+      audioPath = `${base}.${voice.ext}`
+      const up = await supabase.storage.from('hk-photos').upload(audioPath, voice.blob, { contentType: voice.type })
+      if (up.error) return setBusy(null), setMsg(up.error.message)
+    }
+    const ok = await run('issue', async () =>
+      supabase.rpc('hk_report_issue', {
         p_token: token,
         p_room: room.id,
-        p_path: path,
-        p_kind: kind,
-        p_category: kind === 'issue' ? category : null,
-        p_note: kind === 'issue' ? note : null,
+        p_photo_path: photoPath,
+        p_audio_path: audioPath,
+        p_category: category,
+        p_note: note,
         p_name: name,
       }),
     )
     if (ok) {
       setMsg(t('hkapp.sent'))
-      if (kind === 'issue') {
-        setIssueOpen(false)
-        setNote('')
-      }
+      setIssueOpen(false)
+      setNote('')
+      setPhoto(null)
+      setVoice(null)
     }
   }
 
@@ -217,20 +264,43 @@ function RoomDetail({ room, board, token, name, onBack, onChanged }: { room: Roo
       setBusy(null)
       return setMsg(t(data === 'locked' ? 'hkapp.locked' : data === 'no_pin' ? 'hkapp.noPin' : 'hkapp.wrongPin'))
     }
-    await run(ok ? 'approve' : 'reject', async () =>
-      supabase.rpc('hk_inspect', { p_token: token, p_room: room.id, p_supervisor: supName, p_pin: pin, p_ok: ok, p_note: supNote }),
+    // envoi des médias du contrôle, puis validation / refus
+    const base = `${board.property_id}/${token}/${room.id}-ctrl-${Date.now()}`
+    const photoPaths: string[] = []
+    for (const [i, f] of supPhotos.entries()) {
+      const path = `${base}-${i}.jpg`
+      const up = await supabase.storage.from('hk-photos').upload(path, await compressImage(f), { contentType: 'image/jpeg' })
+      if (up.error) return setBusy(null), setMsg(up.error.message)
+      photoPaths.push(path)
+    }
+    let audioPath: string | null = null
+    if (supVoice) {
+      audioPath = `${base}.${supVoice.ext}`
+      const up = await supabase.storage.from('hk-photos').upload(audioPath, supVoice.blob, { contentType: supVoice.type })
+      if (up.error) return setBusy(null), setMsg(up.error.message)
+    }
+    const done = await run(ok ? 'approve' : 'reject', async () =>
+      supabase.rpc('hk_inspect', {
+        p_token: token,
+        p_room: room.id,
+        p_supervisor: supName,
+        p_pin: pin,
+        p_ok: ok,
+        p_note: supNote,
+        p_photo_paths: photoPaths,
+        p_audio_path: audioPath,
+      }),
     )
     setPin('')
-    setSupNote('')
+    if (done) {
+      setSupNote('')
+      setSupVoice(null)
+      setSupVoiceOpen(false)
+      setSupPhotos([])
+    }
   }
 
   const big = 'btn w-full py-4 text-base'
-  const photoBtn = (kind: 'clean' | 'issue', label: string, cls: string) => (
-    <label className={`${big} ${cls} cursor-pointer`}>
-      📷 {busy === kind ? t('hkapp.uploading') : label}
-      <input type="file" accept="image/*" capture="environment" className="hidden" disabled={!!busy} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0], kind)} />
-    </label>
-  )
 
   return (
     <div className="space-y-4">
@@ -249,7 +319,7 @@ function RoomDetail({ room, board, token, name, onBack, onChanged }: { room: Roo
           <ul className="mt-3 space-y-1 text-sm text-stone-600">
             {task.started_at && task.cleaner && <li>🧹 {t('hkapp.startedBy', { name: task.cleaner, time: hhmm(task.started_at) })}</li>}
             {task.finished_at && <li>✅ {t('hkapp.finishedAt', { time: hhmm(task.finished_at) })}</li>}
-            {(task.clean_photos > 0 || task.issues > 0) && <li>📷 {t('hkapp.photos', { clean: task.clean_photos, issues: task.issues })}</li>}
+            {task.issues > 0 && <li>⚠️ {t('hkapp.issuesCount', { count: task.issues })}</li>}
             {task.result === 'approved' && <li className="font-medium text-emerald-700">✔ {t('hkapp.approvedBy', { name: task.supervisor, time: hhmm(task.inspected_at) })}</li>}
             {task.result === 'rejected' && <li className="font-medium text-red-700">✖ {t('hkapp.rejectedBy', { name: task.supervisor, note: task.note ?? '' })}</li>}
           </ul>
@@ -270,15 +340,25 @@ function RoomDetail({ room, board, token, name, onBack, onChanged }: { room: Roo
       )}
       {started && !finished && (
         <div className="space-y-3">
-          {photoBtn('clean', t('hkapp.photoClean'), 'bg-white text-ink shadow-sm')}
           <button className={`${big} bg-white text-red-700 shadow-sm`} onClick={() => setIssueOpen(!issueOpen)}>
             ⚠️ {t('hkapp.reportIssue')}
           </button>
-          {issueOpen && <IssueForm category={category} setCategory={setCategory} note={note} setNote={setNote} photoBtn={photoBtn} />}
+          {issueOpen && <IssueForm
+              category={category}
+              setCategory={setCategory}
+              note={note}
+              setNote={setNote}
+              photo={photo}
+              setPhoto={setPhoto}
+              voice={voice}
+              setVoice={setVoice}
+              busy={busy === 'issue'}
+              onSend={sendIssue}
+            />}
           <button
             className={`${big} bg-zellige-500 text-white`}
             disabled={!!busy}
-            onClick={() => run('finish', async () => supabase.rpc('hk_finish', { p_token: token, p_room: room.id, p_name: name }))}
+            onClick={() => (nameOk ? run('finish', async () => supabase.rpc('hk_finish', { p_token: token, p_room: room.id, p_name: name })) : setMsg(t('hkapp.needName')))}
           >
             ✓ {t('hkapp.finish')}
           </button>
@@ -290,7 +370,18 @@ function RoomDetail({ room, board, token, name, onBack, onChanged }: { room: Roo
           <button className={`${big} bg-white text-red-700 shadow-sm`} onClick={() => setIssueOpen(!issueOpen)}>
             ⚠️ {t('hkapp.reportIssue')}
           </button>
-          {issueOpen && <IssueForm category={category} setCategory={setCategory} note={note} setNote={setNote} photoBtn={photoBtn} />}
+          {issueOpen && <IssueForm
+              category={category}
+              setCategory={setCategory}
+              note={note}
+              setNote={setNote}
+              photo={photo}
+              setPhoto={setPhoto}
+              voice={voice}
+              setVoice={setVoice}
+              busy={busy === 'issue'}
+              onSend={sendIssue}
+            />}
         </div>
       )}
 
@@ -306,6 +397,40 @@ function RoomDetail({ room, board, token, name, onBack, onChanged }: { room: Roo
               <input className="input text-base" placeholder={t('hkapp.supervisorName')} value={supName} onChange={(e) => setSupName(e.target.value)} />
               <input className="input text-base tracking-[0.4em]" type="password" inputMode="numeric" autoComplete="off" placeholder={t('hkapp.pin')} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 8))} />
               <textarea className="input text-base" rows={2} placeholder={t('hkapp.rejectNote')} value={supNote} onChange={(e) => setSupNote(e.target.value)} />
+              {/* décrire un problème à la voix, ou le photographier */}
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  aria-label={t('voice.record')}
+                  title={t('voice.record')}
+                  onClick={() => setSupVoiceOpen(!supVoiceOpen)}
+                  className={`flex h-14 w-14 items-center justify-center rounded-full text-2xl ring-1 transition ring-inset ${supVoiceOpen || supVoice ? 'bg-red-600 text-white ring-red-600' : 'bg-sand-50 ring-sand-200'}`}
+                >
+                  🎤
+                </button>
+                <label
+                  aria-label={t('hkapp.addPhoto')}
+                  title={t('hkapp.addPhoto')}
+                  className={`flex h-14 w-14 cursor-pointer items-center justify-center rounded-full text-2xl ring-1 ring-inset ${supPhotos.length ? 'bg-ink text-white ring-ink' : 'bg-sand-50 ring-sand-200'} ${supPhotos.length >= 6 ? 'pointer-events-none opacity-40' : ''}`}
+                >
+                  📷
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files ?? [])
+                      setSupPhotos((cur) => [...cur, ...files].slice(0, 6))
+                      e.target.value = ''
+                    }}
+                  />
+                </label>
+                <span className="text-xs text-stone-500">{t('hkapp.ctrlMediaHelp')}</span>
+              </div>
+              {(supVoiceOpen || supVoice) && <VoiceRecorder value={supVoice} onChange={setSupVoice} disabled={!!busy} />}
+              {supPhotos.length > 0 && <PhotoStrip files={supPhotos} onRemove={(i) => setSupPhotos((cur) => cur.filter((_, j) => j !== i))} />}
               <div className="grid grid-cols-2 gap-2">
                 <button className={`${big} bg-red-600 text-white`} disabled={!!busy || supName.trim().length < 2 || pin.length < 4} onClick={() => inspect(false)}>
                   {t('hkapp.reject')}
@@ -327,15 +452,27 @@ function IssueForm({
   setCategory,
   note,
   setNote,
-  photoBtn,
+  photo,
+  setPhoto,
+  voice,
+  setVoice,
+  busy,
+  onSend,
 }: {
   category: (typeof ISSUES)[number]
   setCategory: (c: (typeof ISSUES)[number]) => void
   note: string
   setNote: (s: string) => void
-  photoBtn: (kind: 'clean' | 'issue', label: string, cls: string) => ReactNode
+  photo: File | null
+  setPhoto: (f: File | null) => void
+  voice: VoiceNote | null
+  setVoice: (v: VoiceNote | null) => void
+  busy: boolean
+  onSend: () => void
 }) {
   const { t } = useTranslation()
+  const preview = photo ? URL.createObjectURL(photo) : null
+  useEffect(() => () => (preview ? URL.revokeObjectURL(preview) : undefined), [preview])
   return (
     <div className="space-y-3 rounded-2xl bg-red-50 p-4">
       <div className="label">{t('hkapp.issueType')}</div>
@@ -346,8 +483,47 @@ function IssueForm({
           </button>
         ))}
       </div>
+
+      {/* décrire le problème : à la voix (le plus simple) ou par écrit */}
+      <div className="label">{t('hkapp.describe')}</div>
+      <VoiceRecorder value={voice} onChange={setVoice} disabled={busy} />
       <textarea className="input text-base" rows={2} maxLength={500} placeholder={t('hkapp.issueNote')} value={note} onChange={(e) => setNote(e.target.value)} />
-      {photoBtn('issue', t('hkapp.sendIssue'), 'bg-red-600 text-white')}
+
+      {photo && preview ? (
+        <div className="flex items-center gap-3 rounded-xl bg-white p-2">
+          <img src={preview} alt="" className="h-16 w-16 rounded-lg object-cover" />
+          <button type="button" className="text-sm text-red-700 underline" onClick={() => setPhoto(null)} disabled={busy}>
+            🗑 {t('hkapp.removePhoto')}
+          </button>
+        </div>
+      ) : (
+        <label className="btn w-full cursor-pointer bg-white py-4 text-base text-ink shadow-sm">
+          📷 {t('hkapp.addPhoto')}
+          <input type="file" accept="image/*" capture="environment" className="hidden" disabled={busy} onChange={(e) => e.target.files?.[0] && setPhoto(e.target.files[0])} />
+        </label>
+      )}
+
+      <button type="button" className="btn w-full bg-red-600 py-4 text-base text-white" disabled={busy || (!photo && !voice)} onClick={onSend}>
+        {busy ? t('hkapp.uploading') : t('hkapp.sendIssue')}
+      </button>
+    </div>
+  )
+}
+
+/** Vignettes des photos choisies, avec suppression */
+function PhotoStrip({ files, onRemove }: { files: File[]; onRemove: (i: number) => void }) {
+  const urls = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files])
+  useEffect(() => () => urls.forEach((u) => URL.revokeObjectURL(u)), [urls])
+  return (
+    <div className="flex flex-wrap gap-2">
+      {urls.map((u, i) => (
+        <div key={u} className="relative">
+          <img src={u} alt="" className="h-16 w-16 rounded-lg object-cover" />
+          <button type="button" onClick={() => onRemove(i)} className="absolute -end-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-xs text-white" aria-label="×">
+            ×
+          </button>
+        </div>
+      ))}
     </div>
   )
 }

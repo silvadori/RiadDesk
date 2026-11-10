@@ -1,4 +1,4 @@
-import { addDays, differenceInCalendarDays, eachDayOfInterval, format, isSameDay, isWeekend, parseISO } from 'date-fns'
+import { addDays, addMonths, differenceInCalendarDays, eachDayOfInterval, endOfMonth, format, isSameDay, isWeekend, parseISO, startOfMonth } from 'date-fns'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -9,12 +9,25 @@ import { SheetSyncModal } from '../components/SheetSyncModal'
 import { useApp } from '../lib/AppContext'
 import { dateLocale, iso } from '../lib/dates'
 import { friendlyError } from '../lib/errors'
+import { confirmDialog } from '../lib/dialog'
 import { supabase } from '../lib/supabase'
 import { SOURCE_CHIPS, SOURCE_COLORS, SOURCES, type Reservation, type RoomRate } from '../lib/types'
 
-const DAYS = 14
-const COL = 76
 const LABEL = 200
+type View = '7' | '14' | 'month'
+const VIEWS: View[] = ['7', '14', 'month']
+/** largeur d'une nuit selon la vue */
+const COLS: Record<View, number> = { '7': 120, '14': 76, month: 46 }
+
+/** Déplacement d'un séjour par glisser-déposer */
+interface Move {
+  r: Reservation
+  /** décalage entre le jour saisi et le jour d'arrivée */
+  grab: number
+  roomId: string
+  i: number
+  moved: boolean
+}
 
 interface Selection {
   roomId: string
@@ -41,10 +54,42 @@ export function Planning() {
   const [editing, setEditing] = useState<ReservationDraft | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [view, setViewState] = useState<View>(() => (VIEWS.includes(localStorage.getItem('planningView') as View) ? (localStorage.getItem('planningView') as View) : '14'))
+  const [move, setMove] = useState<Move | null>(null)
+  const moveRef = useRef<Move | null>(null)
+  moveRef.current = move
+  const finishRef = useRef<(m: Move) => void>(() => undefined)
 
   const locale = dateLocale(i18n.language)
-  const days = useMemo(() => eachDayOfInterval({ start, end: addDays(start, DAYS - 1) }), [start])
+  const days = useMemo(
+    () => eachDayOfInterval({ start, end: view === 'month' ? endOfMonth(start) : addDays(start, Number(view) - 1) }),
+    [start, view],
+  )
+  const DAYS = days.length
+  // largeur d'une nuit : minimum selon la vue, étirée pour remplir toute la largeur disponible
+  const gridRef = useRef<HTMLDivElement>(null)
+  const [gridWidth, setGridWidth] = useState(0)
+  useEffect(() => {
+    const el = gridRef.current
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => setGridWidth(Math.floor(e.contentRect.width)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [rooms.length]) // la grille n'existe qu'une fois les chambres chargées
+  const COL = Math.max(COLS[view], Math.floor((gridWidth - LABEL) / DAYS))
   const end = addDays(start, DAYS)
+
+  function setView(v: View) {
+    localStorage.setItem('planningView', v)
+    setViewState(v)
+    if (v === 'month') return setStart(startOfMonth(start))
+    // retour en 7 / 14 jours depuis le mois : on repart d'aujourd'hui si on regardait le mois en cours
+    if (view === 'month') {
+      const today = new Date()
+      today.setHours(0, 0, 0, 0)
+      if (today >= start && today <= endOfMonth(start)) setStart(today)
+    }
+  }
 
   const load = useCallback(async () => {
     if (!property) return
@@ -65,7 +110,7 @@ export function Planning() {
     ])
     setReservations(res.data ?? [])
     setRates(rt.data ?? [])
-  }, [property, rooms, start]) // end dérive de start
+  }, [property, rooms, start, DAYS]) // end dérive de start et de la vue
 
   useEffect(() => {
     load()
@@ -77,6 +122,7 @@ export function Planning() {
         setSel(null)
         setMenuOpen(false)
         dragging.current = false
+        setMove(null)
       }
     }
     const onUp = () => {
@@ -84,6 +130,7 @@ export function Planning() {
         dragging.current = false
         setMenuOpen(true)
       }
+      if (moveRef.current) finishRef.current(moveRef.current)
     }
     window.addEventListener('keydown', onKey)
     window.addEventListener('mouseup', onUp)
@@ -91,7 +138,7 @@ export function Planning() {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('mouseup', onUp)
     }
-  }, [])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const priceFor = (roomId: string, day: Date) => {
     const r = rates.find((x) => x.room_id === roomId && x.date === iso(day))
@@ -116,6 +163,38 @@ export function Planning() {
   function extendSel(roomId: string, i: number) {
     if (dragging.current) setSel((cur) => (cur && cur.roomId === roomId ? { ...cur, end: i } : cur))
   }
+
+  /** Relâchement : clic simple = ouvrir la réservation ; déplacement = confirmer puis enregistrer */
+  async function finishMove(m: Move) {
+    setMove(null)
+    if (!m.moved) return setEditing(m.r)
+    const nights = differenceInCalendarDays(parseISO(m.r.check_out), parseISO(m.r.check_in))
+    const newIn = addDays(start, m.i - m.grab)
+    const newOut = addDays(newIn, nights)
+    if (m.roomId === m.r.room_id && iso(newIn) === m.r.check_in) return
+    const room = rooms.find((x) => x.id === m.roomId)?.name ?? ''
+    const label = m.r.status === 'blocked' ? t('planning.closed') : m.r.guest_name || t(`source.${m.r.source}`)
+    const ok = await confirmDialog(
+      t('planning.moveConfirm', {
+        guest: label,
+        room,
+        from: format(newIn, 'EEEE d MMM', { locale }),
+        to: format(newOut, 'EEEE d MMM', { locale }),
+        count: nights,
+      }),
+      { okLabel: t('planning.moveOk') },
+    )
+    if (!ok) return
+    const { error } = await supabase
+      .from('reservations')
+      .update({ room_id: m.roomId, check_in: iso(newIn), check_out: iso(newOut) })
+      .eq('id', m.r.id)
+    if (error) return setError(friendlyError(error))
+    setError(null)
+    load()
+  }
+
+  finishRef.current = finishMove
 
   async function closeToSale() {
     if (!property || !sel || !range) return
@@ -164,7 +243,11 @@ export function Planning() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title={`${format(start, 'd MMM', { locale })} → ${format(addDays(start, DAYS - 1), 'd MMM yyyy', { locale })}`}
+        title={
+          view === 'month'
+            ? format(start, 'MMMM yyyy', { locale }).replace(/^./, (c) => c.toUpperCase())
+            : `${format(start, 'd MMM', { locale })} → ${format(addDays(start, DAYS - 1), 'd MMM yyyy', { locale })}`
+        }
         subtitle={`${property?.name} · ${t('planning.stays', { count: stays })}`}
         actions={
           <div className="flex gap-2">
@@ -180,26 +263,33 @@ export function Planning() {
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex overflow-hidden rounded-xl border border-sand-200 bg-white" dir="ltr">
-          <button className={navBtn} onClick={() => setStart(addDays(start, rtl ? DAYS : -DAYS))}>
+          <button className={navBtn} onClick={() => setStart(view === 'month' ? addMonths(start, rtl ? 1 : -1) : addDays(start, rtl ? DAYS : -DAYS))}>
             «
           </button>
-          <button className={`${navBtn} border-s border-sand-200`} onClick={() => setStart(addDays(start, rtl ? 7 : -7))}>
-            ‹ 7 j
-          </button>
+          {view !== 'month' && (
+            <button className={`${navBtn} border-s border-sand-200`} onClick={() => setStart(addDays(start, rtl ? 7 : -7))}>
+              ‹ 7 j
+            </button>
+          )}
           <button
             className={`${navBtn} border-s border-sand-200 font-medium text-ink`}
             onClick={() => {
               const d = new Date()
               d.setHours(0, 0, 0, 0)
-              setStart(d)
+              setStart(view === 'month' ? startOfMonth(d) : d)
             }}
           >
             {t('calendar.today')}
           </button>
-          <button className={`${navBtn} border-s border-sand-200`} onClick={() => setStart(addDays(start, rtl ? -7 : 7))}>
-            7 j ›
-          </button>
-          <button className={`${navBtn} border-s border-sand-200`} onClick={() => setStart(addDays(start, rtl ? -DAYS : DAYS))}>
+          {view !== 'month' && (
+            <button className={`${navBtn} border-s border-sand-200`} onClick={() => setStart(addDays(start, rtl ? -7 : 7))}>
+              7 j ›
+            </button>
+          )}
+          <button
+            className={`${navBtn} border-s border-sand-200`}
+            onClick={() => setStart(view === 'month' ? addMonths(start, rtl ? -1 : 1) : addDays(start, rtl ? -DAYS : DAYS))}
+          >
             »
           </button>
         </div>
@@ -207,12 +297,23 @@ export function Planning() {
           type="date"
           className="input w-auto"
           value={iso(start)}
-          onChange={(e) => e.target.value && setStart(parseISO(e.target.value))}
+          onChange={(e) => e.target.value && setStart(view === 'month' ? startOfMonth(parseISO(e.target.value)) : parseISO(e.target.value))}
         />
-        <span className="ms-auto text-xs text-stone-500">{t('planning.days')}</span>
+        {/* choix de la vue */}
+        <div className="ms-auto flex rounded-xl border border-sand-200 bg-white p-1">
+          {VIEWS.map((v) => (
+            <button
+              key={v}
+              onClick={() => setView(v)}
+              className={`rounded-lg px-3 py-1.5 text-sm ${view === v ? 'bg-ink text-sand-100' : 'text-stone-600 hover:text-ink'}`}
+            >
+              {t(`planning.view_${v}`)}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-sand-200 bg-white select-none" dir="ltr">
+      <div ref={gridRef} className="overflow-x-auto rounded-2xl border border-sand-200 bg-white select-none" dir="ltr">
         <div style={{ width: LABEL + DAYS * COL }}>
           {/* En-tête des jours */}
           <div className="flex border-b border-sand-200">
@@ -227,7 +328,7 @@ export function Planning() {
                   style={{ width: COL }}
                   className={`shrink-0 border-s border-sand-100 py-2 text-center ${isWeekend(d) ? 'bg-sand-50' : ''}`}
                 >
-                  <div className="text-[10px] font-medium tracking-wider text-stone-400 uppercase">{format(d, 'EEE', { locale })}</div>
+                  <div className="text-[10px] font-medium tracking-wider text-stone-400 uppercase">{format(d, view === 'month' ? 'EEEEE' : 'EEE', { locale })}</div>
                   <div
                     className={`mx-auto mt-0.5 flex h-7 w-7 items-center justify-center rounded-full text-sm font-semibold ${
                       today ? 'bg-brand-500 text-white' : ''
@@ -263,7 +364,10 @@ export function Planning() {
                       e.preventDefault()
                       startSel(room.id, i)
                     }}
-                    onMouseEnter={() => extendSel(room.id, i)}
+                    onMouseEnter={() => {
+                      extendSel(room.id, i)
+                      if (moveRef.current) setMove((m) => (m && (m.roomId !== room.id || m.i !== i) ? { ...m, roomId: room.id, i, moved: true } : m))
+                    }}
                     onMouseUp={() => {
                       if (dragging.current) {
                         dragging.current = false
@@ -274,9 +378,11 @@ export function Planning() {
                       inSel ? 'bg-brand-100' : isWeekend(d) ? 'bg-sand-50 hover:bg-brand-50' : 'hover:bg-brand-50'
                     }`}
                   >
-                    <span className={`absolute right-1.5 bottom-1 text-[10px] tabular-nums ${p.custom ? 'font-semibold text-brand-600' : 'text-stone-400'}`}>
-                      {p.value}
-                    </span>
+                    {COL >= 60 && (
+                      <span className={`absolute right-1.5 bottom-1 text-[10px] tabular-nums ${p.custom ? 'font-semibold text-brand-600' : 'text-stone-400'}`}>
+                        {p.value}
+                      </span>
+                    )}
                   </div>
                 )
               })}
@@ -298,10 +404,17 @@ export function Planning() {
                   return (
                     <button
                       key={r.id}
-                      onMouseDown={(ev) => ev.stopPropagation()}
-                      onClick={() => setEditing(r)}
+                      onMouseDown={(ev) => {
+                        ev.stopPropagation()
+                        ev.preventDefault()
+                        // jour saisi sous le curseur, pour garder le même point d'accroche pendant le déplacement
+                        const row = (ev.currentTarget.parentElement as HTMLElement).getBoundingClientRect()
+                        const i = Math.max(0, Math.min(DAYS - 1, Math.floor((ev.clientX - row.left - LABEL) / COL)))
+                        setMove({ r, grab: i - differenceInCalendarDays(ci, start), roomId: r.room_id, i, moved: false })
+                      }}
+                      onKeyDown={(ev) => ev.key === 'Enter' && setEditing(r)}
                       style={{ left, width }}
-                      className={`absolute top-2.5 z-10 h-8 truncate rounded-lg px-2.5 text-start text-xs font-medium shadow-sm transition hover:brightness-110 ${
+                      className={`absolute top-2.5 z-10 h-8 cursor-grab truncate rounded-lg px-2.5 text-start text-xs font-medium shadow-sm transition hover:brightness-110 ${move ? 'pointer-events-none' : ''} ${move?.r.id === r.id && move.moved ? 'opacity-30' : ''} ${
                         blocked
                           ? 'bg-[repeating-linear-gradient(135deg,#e7dccb,#e7dccb_6px,#f3ede3_6px,#f3ede3_12px)] text-stone-600'
                           : `${SOURCE_COLORS[r.source]} text-white`
@@ -312,6 +425,22 @@ export function Planning() {
                     </button>
                   )
                 })}
+
+              {/* aperçu de l'emplacement pendant le déplacement */}
+              {move?.moved && move.roomId === room.id && (() => {
+                const nights = differenceInCalendarDays(parseISO(move.r.check_out), parseISO(move.r.check_in))
+                const s0 = move.i - move.grab
+                const left = LABEL + Math.max(0, s0) * COL + (s0 >= 0 ? COL / 2 : 0)
+                const right = Math.min(LABEL + (s0 + nights) * COL + COL / 2, LABEL + DAYS * COL)
+                return right - left > 4 ? (
+                  <div
+                    style={{ left, width: right - left - 3 }}
+                    className="pointer-events-none absolute top-2.5 z-30 flex h-8 items-center truncate rounded-lg border-2 border-dashed border-brand-500 bg-brand-50/80 px-2.5 text-xs font-semibold text-brand-700"
+                  >
+                    {format(addDays(start, s0), 'd MMM', { locale })} → {format(addDays(start, s0 + nights), 'd MMM', { locale })}
+                  </div>
+                ) : null
+              })()}
             </div>
           ))}
 

@@ -133,7 +133,7 @@ export function Cash() {
 
       <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-ink p-6 text-white">
         <div className="flex-1">
-          <div className="eyebrow text-stone-400">{t('cash.float')}</div>
+          <div className="text-[13px] font-bold tracking-[0.08em] uppercase text-sand-100">{t('cash.float')}</div>
           <div className="mt-1 font-display text-4xl font-semibold tabular-nums">{mad(balance)}</div>
           <div className="mt-1 text-xs text-stone-400">
             {t('cash.floatDetail', { float: Math.round(floatSum), income: Math.round(incomeSum), expense: Math.round(expenseSum) })}

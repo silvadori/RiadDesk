@@ -44,9 +44,18 @@ export function StaysCard() {
     <Link to="/" className="block rounded-2xl bg-gradient-to-br from-ink to-[oklch(28%_0.03_170)] p-4 text-white shadow-sm transition hover:brightness-110">
       <div className="text-[11px] font-semibold tracking-[0.12em] text-stone-300 uppercase">🛏️ {t('dashboard.inHouse')}</div>
       <div className="mt-1.5 font-display text-3xl leading-none font-semibold tabular-nums">{stats?.inHouse ?? '–'}</div>
-      <div className="mt-2 text-xs text-stone-400">
-        {t('sidebar.movements', { arrivals: stats?.arrivals ?? 0, departures: stats?.departures ?? 0 })}
+      {/* arrivées / départs du jour : chiffres en blanc, bien lisibles */}
+      <div className="mt-3 flex items-end gap-4 text-sm text-stone-300">
+        <span className="flex items-baseline gap-1.5">
+          <span className="font-display text-xl leading-none font-semibold text-white tabular-nums">{stats?.arrivals ?? 0}</span>
+          {t('sidebar.arrivals', { count: stats?.arrivals ?? 0 })}
+        </span>
+        <span className="flex items-baseline gap-1.5">
+          <span className="font-display text-xl leading-none font-semibold text-white tabular-nums">{stats?.departures ?? 0}</span>
+          {t('sidebar.departures', { count: stats?.departures ?? 0 })}
+        </span>
       </div>
+      <div className="mt-1 text-xs text-stone-400">{t('sidebar.today')}</div>
     </Link>
   )
 }

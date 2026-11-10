@@ -103,7 +103,7 @@ export function PublicSite() {
             <LanguageSwitcher />
           </div>
           <div className="mt-auto max-w-2xl pb-24">
-            <div className="eyebrow text-white/70">{info.city}</div>
+            <div className="text-[13px] font-bold tracking-[0.08em] uppercase text-white/80">{info.city}</div>
             <h1 className="mt-2 font-display text-5xl leading-tight font-semibold md:text-6xl">{info.title || info.name}</h1>
             {info.tagline && <p className="mt-3 text-lg text-white/85">{info.tagline}</p>}
           </div>

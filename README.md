@@ -49,7 +49,7 @@ Stack : React 19 + Vite + TypeScript + Tailwind v4, Supabase (Auth, Postgres + R
 ## Web app Ménage (QR code)
 
 - Dans Ménage : QR code à imprimer (lien secret `/menage/<jeton>`, régénérable) et code PIN du responsable.
-- Sur téléphone, sans compte : prénom → choix de la chambre → Commencer → photos « chambre propre » ou réclamation (fuite, casse, manquant, tache, électricité, autre) → Terminer.
+- Sur téléphone, sans compte : choix de son prénom parmi les femmes de ménage prévues au planning du jour (vérifié côté serveur) → choix de la chambre → Commencer → réclamation éventuelle avec photo (fuite, casse, manquant, tache, électricité, autre) → Terminer.
 - Le responsable valide (« Contrôlée ») ou refuse (« À refaire » + remarque) avec son nom et le PIN ; 5 erreurs de PIN = blocage 15 min.
 - L'admin voit le suivi du jour (qui, heures, photos, contrôle) et les réclamations ouvertes à marquer « résolues ».
 

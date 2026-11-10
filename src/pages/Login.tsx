@@ -17,6 +17,8 @@ export function Login({ initialMode = 'signIn' }: { initialMode?: 'signIn' | 'si
     const billing = params.get('billing')
     if (billing === 'monthly' || billing === 'yearly') localStorage.setItem('wantedBilling', billing)
   }, [plan, params])
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -32,7 +34,14 @@ export function Login({ initialMode = 'signIn' }: { initialMode?: 'signIn' | 'si
       const { error } = await supabase.auth.signInWithPassword({ email, password })
       if (error) setError(error.message)
     } else {
-      const { data, error } = await supabase.auth.signUp({ email, password })
+      const first = firstName.trim()
+      const last = lastName.trim()
+      // prénom et nom : profil du compte, puis gérant du riad à sa création
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { first_name: first, last_name: last, full_name: `${first} ${last}`.trim() } },
+      })
       if (error) setError(error.message)
       else if (!data.session) setInfo(t('auth.checkEmail'))
     }
@@ -57,6 +66,18 @@ export function Login({ initialMode = 'signIn' }: { initialMode?: 'signIn' | 'si
               <span className="font-semibold">{t('trial.badge')} ·</span>
               {t('trial.signupNote')}
             </p>
+          )}
+          {mode === 'signUp' && (
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="label">{t('auth.firstName')}</label>
+                <input className="input" required maxLength={80} autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+              </div>
+              <div>
+                <label className="label">{t('auth.lastName')}</label>
+                <input className="input" required maxLength={80} autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+              </div>
+            </div>
           )}
           <div>
             <label className="label">{t('auth.email')}</label>

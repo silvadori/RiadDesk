@@ -1,5 +1,6 @@
 import { formatDistanceToNow, parseISO } from 'date-fns'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../lib/AppContext'
@@ -26,6 +27,7 @@ export const NOTIF_TYPES = [
   'sync_error',
   'support_reply',
   'pro_activated',
+  'service_request',
 ] as const
 export const ADMIN_NOTIF_TYPES = ['support_new', 'payment_proof'] as const
 
@@ -39,6 +41,7 @@ const ICON: Record<string, string> = {
   sync_error: '🔌',
   support_reply: '💬',
   pro_activated: '⭐',
+  service_request: '✨',
   support_new: '📨',
   payment_proof: '🧾',
   push_test: '🔔',
@@ -49,7 +52,7 @@ export function useNotifText() {
   const { t } = useTranslation()
   return (n: Pick<Notif, 'type' | 'data'>) => {
     const d = n.data ?? {}
-    const fmt = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? `${v.slice(8, 10)}/${v.slice(5, 7)}` : v ?? '')
+    const fmt = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? `${v.slice(8, 10)}/${v.slice(5, 7)}` : (v ?? ''))
     const params = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, fmt(v)]))
     if (n.type === 'hk_issue' && d.category) params.category = t(`hkapp.${d.category}`)
     if (n.type === 'sync_error') params.source = d.source === 'zoho' ? 'Zoho Books' : 'Google Sheet'
@@ -83,6 +86,7 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false)
   const [toasts, setToasts] = useState<Notif[]>([])
   const panel = useRef<HTMLDivElement>(null)
+  const popup = useRef<HTMLDivElement>(null)
   const uid = session?.user.id
   const unread = items.filter((n) => !n.read_at).length
 
@@ -133,7 +137,7 @@ export function NotificationBell() {
   // fermer le panneau au clic extérieur
   useEffect(() => {
     if (!open) return
-    const onDown = (e: MouseEvent) => !panel.current?.contains(e.target as Node) && setOpen(false)
+    const onDown = (e: MouseEvent) => !panel.current?.contains(e.target as Node) && !popup.current?.contains(e.target as Node) && setOpen(false)
     window.addEventListener('mousedown', onDown)
     return () => window.removeEventListener('mousedown', onDown)
   }, [open])
@@ -178,66 +182,83 @@ export function NotificationBell() {
         )}
       </button>
 
-      {open && (
-        <div className="fixed start-4 top-16 z-50 w-[min(380px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-2xl md:start-[17rem] md:top-4">
-          <div className="flex items-center gap-2 border-b border-sand-100 px-4 py-3">
-            <div className="font-display text-lg font-semibold">{t('notif.title')}</div>
-            {unread > 0 && <span className="chip bg-brand-50 text-brand-700 ring-brand-100">{unread}</span>}
-            <button className="ms-auto text-xs text-stone-500 hover:text-ink" onClick={markAll} disabled={!unread}>
-              {t('notif.markAll')}
-            </button>
-          </div>
-          <ul className="max-h-[60vh] divide-y divide-sand-100 overflow-y-auto">
-            {items.length === 0 && <li className="p-8 text-center text-sm text-stone-400">{t('notif.empty')}</li>}
-            {items.map((n) => {
-              const { title, body } = text(n)
-              return (
-                <li key={n.id}>
-                  <button onClick={() => openNotif(n)} className={`flex w-full gap-3 px-4 py-3 text-start transition hover:bg-sand-50 ${n.read_at ? '' : 'bg-brand-50/40'}`}>
-                    <span className="mt-0.5 text-lg">{ICON[n.type] ?? '🔔'}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className={`block text-sm ${n.read_at ? 'text-stone-700' : 'font-semibold'}`}>{title}</span>
-                      <span className="block truncate text-xs text-stone-500">{body}</span>
-                      <span className="mt-0.5 block text-[11px] text-stone-400">{formatDistanceToNow(parseISO(n.created_at), { addSuffix: true, locale })}</span>
-                    </span>
-                    {!n.read_at && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-brand-500" />}
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-          <div className="flex items-center justify-between border-t border-sand-100 px-4 py-2.5 text-xs">
-            <button className="text-stone-500 hover:text-ink" onClick={clearRead}>
-              {t('notif.clearRead')}
-            </button>
-            <button
-              className="text-brand-600 hover:underline"
-              onClick={() => {
-                setOpen(false)
-                navigate('/settings?tab=notifications')
-              }}
-            >
-              {t('notif.preferences')}
-            </button>
-          </div>
-        </div>
-      )}
+      {open &&
+        createPortal(
+          <div
+            ref={popup}
+            className="fixed start-4 top-16 z-[70] w-[min(380px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-sand-200 bg-white shadow-2xl md:start-[17rem] md:top-4"
+          >
+            <div className="flex items-center gap-2 border-b border-sand-100 px-4 py-3">
+              <div className="font-display text-lg font-semibold">{t('notif.title')}</div>
+              {unread > 0 && <span className="chip bg-brand-50 text-brand-700 ring-brand-100">{unread}</span>}
+              <button className="ms-auto text-xs text-stone-500 hover:text-ink" onClick={markAll} disabled={!unread}>
+                {t('notif.markAll')}
+              </button>
+            </div>
+            <ul className="max-h-[60vh] divide-y divide-sand-100 overflow-y-auto">
+              {items.length === 0 && <li className="p-8 text-center text-sm text-stone-400">{t('notif.empty')}</li>}
+              {items.map((n) => {
+                const { title, body } = text(n)
+                return (
+                  <li key={n.id}>
+                    <button
+                      onClick={() => openNotif(n)}
+                      className={`flex w-full gap-3 px-4 py-3 text-start transition hover:bg-sand-50 ${n.read_at ? '' : 'bg-brand-50/40'}`}
+                    >
+                      <span className="mt-0.5 text-lg">{ICON[n.type] ?? '🔔'}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className={`block text-sm ${n.read_at ? 'text-stone-700' : 'font-semibold'}`}>{title}</span>
+                        <span className="block truncate text-xs text-stone-500">{body}</span>
+                        <span className="mt-0.5 block text-[11px] text-stone-400">
+                          {formatDistanceToNow(parseISO(n.created_at), { addSuffix: true, locale })}
+                        </span>
+                      </span>
+                      {!n.read_at && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-brand-500" />}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+            <div className="flex items-center justify-between border-t border-sand-100 px-4 py-2.5 text-xs">
+              <button className="text-stone-500 hover:text-ink" onClick={clearRead}>
+                {t('notif.clearRead')}
+              </button>
+              <button
+                className="text-brand-600 hover:underline"
+                onClick={() => {
+                  setOpen(false)
+                  navigate('/settings?tab=notifications')
+                }}
+              >
+                {t('notif.preferences')}
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )}
 
       {/* Alertes en temps réel */}
-      <div className="fixed end-4 bottom-4 z-50 flex w-[min(360px,calc(100vw-2rem))] flex-col gap-2">
-        {toasts.map((n) => {
-          const { title, body } = text(n)
-          return (
-            <button key={n.id} onClick={() => openNotif(n)} className="flex gap-3 rounded-2xl bg-ink p-4 text-start text-white shadow-2xl ring-1 ring-white/10">
-              <span className="text-lg">{ICON[n.type] ?? '🔔'}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold">{title}</span>
-                <span className="block text-xs text-stone-300">{body}</span>
-              </span>
-            </button>
-          )
-        })}
-      </div>
+      {createPortal(
+        <div className="fixed end-4 bottom-4 z-[70] flex w-[min(360px,calc(100vw-2rem))] flex-col gap-2">
+          {toasts.map((n) => {
+            const { title, body } = text(n)
+            return (
+              <button
+                key={n.id}
+                onClick={() => openNotif(n)}
+                className="flex gap-3 rounded-2xl bg-ink p-4 text-start text-white shadow-2xl ring-1 ring-white/10"
+              >
+                <span className="text-lg">{ICON[n.type] ?? '🔔'}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold">{title}</span>
+                  <span className="block text-xs text-stone-300">{body}</span>
+                </span>
+              </button>
+            )
+          })}
+        </div>,
+        document.body,
+      )}
     </div>
   )
 }

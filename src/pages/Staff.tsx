@@ -11,6 +11,8 @@ import { cpBalance, leaveWorkingDays, monthsOfService, payLine, type PayLeave } 
 import { supabase } from '../lib/supabase'
 import type { ContractType, HolidayRow, Staff as StaffT, StaffLeave } from '../lib/types'
 import { confirmDialog, promptDialog } from '../lib/dialog'
+import { TeamSchedule } from '../components/TeamSchedule'
+import { SHIFT_DEFAULTS, SHIFTS, TEAMS, hhmm, type ShiftKind } from '../lib/schedule'
 
 const KINDS: StaffLeave['kind'][] = ['paid', 'special', 'sick', 'unjustified', 'unpaid', 'other']
 const CONTRACTS: ContractType[] = ['cdi', 'cdd', 'seasonal', 'internship', 'other']
@@ -142,7 +144,7 @@ export function Staff() {
         title={t('hr.title')}
         subtitle={t('hr2.subtitle')}
         actions={
-          <button className="btn-primary" onClick={() => setEditing({ active: true, hired_on: today, contract_type: 'cdi', rest_day: 0, meal_included: true, meal_allowance_mad: 0 })}>
+          <button className="btn-primary" onClick={() => setEditing({ active: true, hired_on: today, contract_type: 'cdi', rest_day: 0, meal_included: true, meal_allowance_mad: 0, team: 'other', shift: 'normal', shift_start: '09:00', shift_end: '17:00' })}>
             + {t('hr2.newEmployee')}
           </button>
         }
@@ -158,6 +160,9 @@ export function Staff() {
           hint={soon.length ? soon.map((x) => `${displayName(x.s)} · ${t(`hr2.end_${x.kind}`)} ${format(parseISO(x.date), 'dd/MM')}`).join(' — ') : t('hr2.nothingExpiring')}
         />
       </div>
+
+      {/* Planning de l'équipe (shifts jour / nuit, repos, congés) */}
+      <TeamSchedule staff={staff} leaves={leaves} holidays={holidaySet} />
 
       {/* Salaires du mois */}
       <section className="card overflow-hidden p-0">
@@ -425,6 +430,10 @@ function StaffForm({ initial, onClose, onSaved }: { initial: Partial<StaffT>; on
       contract_end: s.contract_type === 'cdi' ? null : s.contract_end || null,
       trial_end: s.trial_end || null,
       rest_day: s.rest_day ?? 0,
+      team: s.team ?? 'other',
+      shift: s.shift ?? 'normal',
+      shift_start: s.shift_start || SHIFT_DEFAULTS[s.shift ?? 'normal'][0],
+      shift_end: s.shift_end || SHIFT_DEFAULTS[s.shift ?? 'normal'][1],
       monthly_salary_mad: num(s.monthly_salary_mad),
       meal_allowance_mad: num(s.meal_allowance_mad) ?? 0,
       meal_included: s.meal_included ?? true,
@@ -489,6 +498,37 @@ function StaffForm({ initial, onClose, onSaved }: { initial: Partial<StaffT>; on
             ))}
           </select>,
         )}
+        <div className="eyebrow border-t border-sand-100 pt-4 sm:col-span-2">{t('shift.formTitle')}</div>
+        {field(
+          t('shift.team'),
+          <select className="input" value={s.team ?? 'other'} onChange={(e) => set('team', e.target.value as StaffT['team'])}>
+            {TEAMS.map((k) => (
+              <option key={k} value={k}>
+                {t(`shift.team_${k}`)}
+              </option>
+            ))}
+          </select>,
+        )}
+        {field(
+          t('shift.usualShift'),
+          <select
+            className="input"
+            value={s.shift ?? 'normal'}
+            onChange={(e) => {
+              const k = e.target.value as ShiftKind
+              setS({ ...s, shift: k, shift_start: SHIFT_DEFAULTS[k][0], shift_end: SHIFT_DEFAULTS[k][1] })
+            }}
+          >
+            {SHIFTS.map((k) => (
+              <option key={k} value={k}>
+                {t(`shift.kind_${k}`)}
+              </option>
+            ))}
+          </select>,
+        )}
+        {field(t('shift.start'), <input className="input" type="time" required value={hhmm(s.shift_start) || '09:00'} onChange={(e) => set('shift_start', e.target.value)} />)}
+        {field(t('shift.end'), <input className="input" type="time" required value={hhmm(s.shift_end) || '17:00'} onChange={(e) => set('shift_end', e.target.value)} />)}
+
         {field(t('hr2.netSalary'), <input className="input" type="number" min={0} value={s.monthly_salary_mad ?? ''} onChange={(e) => set('monthly_salary_mad', e.target.value === '' ? null : Number(e.target.value))} />)}
         <div>
           {field(
