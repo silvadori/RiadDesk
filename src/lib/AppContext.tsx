@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js'
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import type { Job, Module } from './access'
 import { supabase } from './supabase'
 import type { Property, Room, Subscription } from './types'
 
@@ -22,6 +23,14 @@ interface AppState {
   isAdmin: boolean
   adminChecked: boolean
   reloadSubscription: () => Promise<void>
+  /** Propriétaire du riad courant (tous les droits, utilisateurs, réglages, abonnement) */
+  isOwner: boolean
+  /** Rôle du collaborateur (null pour le propriétaire) */
+  job: Job | null
+  /** Accès à un module du riad courant */
+  can: (m: Module) => boolean
+  /** Droits du riad courant chargés */
+  accessReady: boolean
 }
 
 const AppContext = createContext<AppState | null>(null)
@@ -37,6 +46,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false)
   // id de l'utilisateur pour lequel la vérification admin a été faite
   const [adminCheckedFor, setAdminCheckedFor] = useState<string | null>(null)
+  const [member, setMember] = useState<{ property_id: string; role: string; job: Job | null; permissions: Module[] } | null>(null)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -85,6 +95,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     reloadSubscription()
   }, [reloadSubscription])
+
+  // droits de l'utilisateur sur le riad courant
+  useEffect(() => {
+    if (!property || !session) return setMember(null)
+    supabase
+      .from('property_members')
+      .select('property_id, role, job, permissions')
+      .eq('property_id', property.id)
+      .eq('user_id', session.user.id)
+      .maybeSingle()
+      .then(({ data }) => setMember(data as typeof member))
+  }, [property?.id, session?.user.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const accessReady = !!member && member.property_id === property?.id
+  const isOwner = accessReady && member!.role === 'owner'
+  const can = (m: Module) => isOwner || (accessReady && member!.permissions.includes(m))
 
   useEffect(() => {
     if (!session) return setIsAdmin(false)
@@ -135,6 +161,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         isAdmin,
         adminChecked,
         reloadSubscription,
+        isOwner,
+        job: isOwner ? null : (member?.job ?? null),
+        can,
+        accessReady,
       }}
     >
       {children}

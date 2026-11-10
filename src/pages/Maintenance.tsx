@@ -267,7 +267,7 @@ function TicketModal({
   onSaved: () => void
 }) {
   const { t, i18n } = useTranslation()
-  const { property } = useApp()
+  const { property, can } = useApp()
   const locale = dateLocale(i18n.language)
   const [f, setF] = useState<Partial<Ticket>>(initial)
   const [origin, setOrigin] = useState<{ url?: string; audio?: string; note?: string | null; author?: string } | null>(null)
@@ -328,7 +328,7 @@ function TicketModal({
     }
     let cashId = f.cash_movement_id ?? null
     // clôture : dépense en caisse (une seule fois)
-    if (closing && recordCash && row.cost_mad && !cashId) {
+    if (closing && recordCash && can('cash') && row.cost_mad && !cashId) {
       const { data, error } = await supabase
         .from('cash_movements')
         .insert({
@@ -549,7 +549,7 @@ function TicketModal({
         {/* Clôture : dépense en caisse et libération de la chambre */}
         {closing && (
           <div className="space-y-2 rounded-xl bg-zellige-50 p-3 text-sm">
-            {!f.cash_movement_id && (
+            {!f.cash_movement_id && can('cash') && (
               <label className="flex items-center gap-2">
                 <input type="checkbox" checked={recordCash} onChange={(e) => setRecordCash(e.target.checked)} />
                 {t('maint.recordCash')}

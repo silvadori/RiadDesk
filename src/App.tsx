@@ -20,6 +20,7 @@ import { GuidebookPublic } from './pages/GuidebookPublic'
 import { ReviewPublic } from './pages/ReviewPublic'
 import { Reviews } from './pages/Reviews'
 import { Maintenance } from './pages/Maintenance'
+import { Invitation } from './pages/Invitation'
 import { Onboarding } from './pages/Onboarding'
 import { Reservations } from './pages/Reservations'
 import { Planning } from './pages/Planning'
@@ -43,6 +44,9 @@ function Gate() {
     if (location.pathname === '/') return <Landing />
     return <Login initialMode={location.pathname === '/signup' ? 'signUp' : 'signIn'} />
   }
+  // invitation en attente (après connexion ou création du compte)
+  const pendingInvite = localStorage.getItem('pendingInvite')
+  if (pendingInvite) return <Navigate to={`/invitation/${pendingInvite}`} replace />
   if (!property) return <Onboarding />
 
   return (
@@ -99,6 +103,14 @@ export default function App() {
         <Route path="/livret/:token" element={<GuidebookPublic />} />
         <Route path="/avis/:token" element={<ReviewPublic />} />
         <Route path="/landing" element={<Landing />} />
+        <Route
+          path="/invitation/:token"
+          element={
+            <AppProvider>
+              <Invitation />
+            </AppProvider>
+          }
+        />
         <Route
           path="*"
           element={

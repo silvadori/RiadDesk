@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { homePath, PATH_MODULE } from '../lib/access'
 import { useApp } from '../lib/AppContext'
 import { supabase } from '../lib/supabase'
 import { disablePush } from '../lib/desktopNotify'
@@ -87,7 +88,11 @@ const userInitials = (name: string) =>
 
 export function Layout() {
   const { t } = useTranslation()
-  const { property, properties, setPropertyId, session, isPro, isAdmin } = useApp()
+  const { property, properties, setPropertyId, session, isPro, isAdmin, isOwner, job, can, accessReady } = useApp()
+  const location = useLocation()
+  // pages autorisées selon le rôle du collaborateur
+  const visibleSections = sections.map((s) => ({ ...s, items: s.items.filter((l) => !PATH_MODULE[l.to] || can(PATH_MODULE[l.to])) })).filter((s) => s.items.length)
+  const required = PATH_MODULE[location.pathname]
   const email = session?.user.email ?? ''
   const displayUser = (session?.user.user_metadata?.full_name as string | undefined)?.trim() || email.split('@')[0]
   const [cookiesOpen, setCookiesOpen] = useState(false)
@@ -118,12 +123,14 @@ export function Layout() {
           <NotificationBell />
         </div>
 
-        <div className="hidden md:block">
-          <StaysCard />
-        </div>
+        {can('planning') && (
+          <div className="hidden md:block">
+            <StaysCard />
+          </div>
+        )}
 
         <nav className="flex gap-4 overflow-x-auto md:flex-col md:overflow-visible">
-          {sections.map((s) => (
+          {visibleSections.map((s) => (
             <div key={s.key} className="flex gap-1 md:flex-col">
               <div className="eyebrow hidden px-3 pb-1 md:block">{t(`nav.${s.key}`)}</div>
               {s.items.map((l) => (
@@ -170,8 +177,8 @@ export function Layout() {
           </div>
 
           <div className="hidden space-y-4 md:block">
-            <TrialBadge />
-            <OtaStatus />
+            {isOwner && <TrialBadge />}
+            {isOwner && <OtaStatus />}
             <div className="border-t border-sand-200 pt-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zellige-500 text-sm font-semibold text-white uppercase">
@@ -180,6 +187,7 @@ export function Layout() {
                 <div className="min-w-0">
                   <div className="truncate font-medium">{displayUser}</div>
                   <div className="truncate text-xs text-stone-500">{email}</div>
+                  {accessReady && <div className="truncate text-xs font-medium text-zellige-700">{isOwner ? t('team.job_owner') : t(`team.job_${job ?? 'custom'}`)}</div>}
                 </div>
               </div>
               <div className="mt-3 flex flex-col items-start gap-1.5 text-xs">
@@ -204,7 +212,8 @@ export function Layout() {
       <main className="min-w-0 flex-1 p-4 md:p-8">
         <div className="mx-auto max-w-7xl">
           <DesktopPrompt />
-          <Outlet />
+          {/* page non autorisée pour ce rôle : renvoi vers sa page d'accueil */}
+          {required && !accessReady ? null : required && !can(required) ? <Navigate to={homePath(can)} replace /> : <Outlet />}
         </div>
       </main>
     </div>

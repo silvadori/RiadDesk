@@ -19,7 +19,8 @@ export function Login({ initialMode = 'signIn' }: { initialMode?: 'signIn' | 'si
   }, [plan, params])
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
-  const [email, setEmail] = useState('')
+  // invitation d'un collaborateur : e-mail prérempli
+  const [email, setEmail] = useState(localStorage.getItem('pendingInviteEmail') ?? '')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)

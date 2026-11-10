@@ -6,27 +6,59 @@ import { useApp } from '../lib/AppContext'
 import { supabase } from '../lib/supabase'
 import { LANGS, type Lang } from '../lib/types'
 import { Billing } from './Billing'
+import { TeamAccess } from '../components/TeamAccess'
+import { confirmDialog } from '../lib/dialog'
 import { ADMIN_NOTIF_TYPES, NOTIF_TYPES } from '../components/Notifications'
 import { desktopEnabled, desktopPermission, disablePush, enablePush, getPushSubscription, pushSupported, requestDesktopPermission, showDesktop, type DesktopPermission } from '../lib/desktopNotify'
 
-const TABS = ['profile', 'riad', 'notifications', 'subscription'] as const
+const TABS = ['profile', 'riad', 'team', 'notifications', 'subscription'] as const
+/** Onglets réservés au propriétaire du riad */
+const OWNER_TABS: Tab[] = ['riad', 'team', 'subscription']
 type Tab = (typeof TABS)[number]
 
 export function Settings() {
   const { t } = useTranslation()
   const [params, setParams] = useSearchParams()
-  const tab = (TABS.includes(params.get('tab') as Tab) ? params.get('tab') : 'profile') as Tab
+  const { isOwner, accessReady } = useApp()
+  const tabs = TABS.filter((x) => isOwner || !OWNER_TABS.includes(x))
+  const tab = (tabs.includes(params.get('tab') as Tab) ? params.get('tab') : 'profile') as Tab
+  if (!accessReady) return null
 
   return (
     <div>
       <PageHeader title={t('nav.settings')} subtitle={t('settings.subtitle')} />
       <div className="mb-6 overflow-x-auto">
-        <Segmented value={tab} onChange={(v) => setParams({ tab: v })} options={TABS.map((x) => ({ value: x, label: t(`settings.tab_${x}`) }))} />
+        <Segmented value={tab} onChange={(v) => setParams({ tab: v })} options={tabs.map((x) => ({ value: x, label: t(`settings.tab_${x}`) }))} />
       </div>
       {tab === 'profile' && <Profile />}
+      {tab === 'profile' && !isOwner && <LeaveProperty />}
+      {tab === 'team' && <TeamAccess />}
       {tab === 'riad' && <RiadSettings />}
       {tab === 'notifications' && <NotificationSettings />}
       {tab === 'subscription' && <Billing embedded />}
+    </div>
+  )
+}
+
+/** Collaborateur : quitter le riad (ses accès sont retirés) */
+function LeaveProperty() {
+  const { t } = useTranslation()
+  const { property } = useApp()
+  if (!property) return null
+  return (
+    <div className="card mt-6 flex flex-wrap items-center justify-between gap-3">
+      <p className="text-sm text-stone-600">{t('team.leaveHelp', { property: property.name })}</p>
+      <button
+        className="text-sm text-red-600 hover:underline"
+        onClick={async () => {
+          if (!(await confirmDialog(t('team.leaveConfirm', { property: property.name }), { danger: true }))) return
+          await supabase.rpc('leave_property', { p_property: property.id })
+          localStorage.removeItem('propertyId')
+          window.location.href = '/'
+        }}
+      >
+        {t('team.leave')}
+      </button>
     </div>
   )
 }

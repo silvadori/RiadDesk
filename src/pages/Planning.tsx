@@ -37,7 +37,7 @@ interface Selection {
 
 export function Planning() {
   const { t, i18n } = useTranslation()
-  const { property, rooms } = useApp()
+  const { property, rooms, can } = useApp()
   const [start, setStart] = useState(() => {
     const d = new Date()
     d.setHours(0, 0, 0, 0)
@@ -501,15 +501,17 @@ export function Planning() {
             >
               {t('planning.book')}
             </button>
-            <button
-              className="btn bg-white/10 px-3 py-1.5 hover:bg-white/20"
-              onClick={() => {
-                setPrice(String(priceFor(sel.roomId, days[range[0]]).value))
-                setPriceOpen(true)
-              }}
-            >
-              {t('planning.setPrice')}
-            </button>
+            {can('pricing') && (
+              <button
+                className="btn bg-white/10 px-3 py-1.5 hover:bg-white/20"
+                onClick={() => {
+                  setPrice(String(priceFor(sel.roomId, days[range[0]]).value))
+                  setPriceOpen(true)
+                }}
+              >
+                {t('planning.setPrice')}
+              </button>
+            )}
             <button className="btn bg-white/10 px-3 py-1.5 hover:bg-white/20" onClick={closeToSale}>
               {t('planning.close')}
             </button>

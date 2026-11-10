@@ -24,7 +24,7 @@ interface Data {
 
 export function Dashboard() {
   const { t, i18n } = useTranslation()
-  const { property, rooms, session } = useApp()
+  const { property, rooms, session, can } = useApp()
   const [data, setData] = useState<Data | null>(null)
   const [hideChecklist, setHideChecklist] = useState(localStorage.getItem('hideChecklist') === '1')
   const today = todayIso()
@@ -161,7 +161,7 @@ export function Dashboard() {
             ) : undefined
           } />
         <Kpi label={t('dashboard.rooms')} value={rooms.length} hint={`${rooms.length - occupiedIds.size} ${t('dashboard.free').toLowerCase()}`} />
-        <Kpi label={t('dashboard.cashToday')} value={mad(data?.cashToday ?? 0)} />
+        {can('cash') && <Kpi label={t('dashboard.cashToday')} value={mad(data?.cashToday ?? 0)} />}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -189,7 +189,7 @@ export function Dashboard() {
         ))}
       </div>
 
-      <TeamToday />
+      {can('staff') && <TeamToday />}
 
       <section>
         <div className="section-title mb-3">{t('dashboard.roomsToday')}</div>
