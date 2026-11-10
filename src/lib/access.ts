@@ -6,6 +6,7 @@ export const MODULES = [
   'cash',
   'housekeeping',
   'maintenance',
+  'stock',
   'accounting',
   'staff',
   'rooms',
@@ -25,7 +26,7 @@ export const JOB_PRESETS: Record<Exclude<Job, 'custom'>, Module[]> = {
   manager: [...MODULES],
   reception: ['planning', 'messages', 'housekeeping', 'maintenance', 'services', 'reviews'],
   accountant: ['accounting', 'cash', 'stats'],
-  housekeeping: ['housekeeping', 'maintenance'],
+  housekeeping: ['housekeeping', 'maintenance', 'stock'],
 }
 
 export const JOB_ICON: Record<Job, string> = { manager: '🧑‍💼', reception: '🛎️', accountant: '📊', housekeeping: '🧹', custom: '⚙️' }
@@ -40,6 +41,7 @@ export const PATH_MODULE: Record<string, Module> = {
   '/cash': 'cash',
   '/housekeeping': 'housekeeping',
   '/maintenance': 'maintenance',
+  '/stock': 'stock',
   '/accounting': 'accounting',
   '/staff': 'staff',
   '/rooms': 'rooms',
@@ -48,10 +50,11 @@ export const PATH_MODULE: Record<string, Module> = {
   '/pricing': 'pricing',
   '/website': 'website',
   '/stats': 'stats',
+  '/reports': 'stats',
 }
 
 /** Ordre de préférence de la page d'accueil d'un collaborateur */
-const HOME_ORDER = ['/', '/housekeeping', '/accounting', '/cash', '/maintenance', '/messages', '/services', '/reviews', '/stats', '/staff', '/rooms', '/pricing', '/website']
+const HOME_ORDER = ['/', '/housekeeping', '/accounting', '/cash', '/maintenance', '/stock', '/messages', '/services', '/reviews', '/stats', '/staff', '/rooms', '/pricing', '/website']
 
 export function homePath(can: (m: Module) => boolean) {
   return HOME_ORDER.find((p) => can(PATH_MODULE[p])) ?? '/support'

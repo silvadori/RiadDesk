@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Kpi } from '../components/PageHeader'
 import { TeamToday } from '../components/TeamToday'
+import { MaintenanceAlerts } from '../components/MaintenanceAlerts'
+import { StockAlert } from '../components/StockAlert'
 import { useApp } from '../lib/AppContext'
 import { dateLocale, mad, todayIso } from '../lib/dates'
 import { supabase } from '../lib/supabase'
@@ -163,6 +165,9 @@ export function Dashboard() {
         <Kpi label={t('dashboard.rooms')} value={rooms.length} hint={`${rooms.length - occupiedIds.size} ${t('dashboard.free').toLowerCase()}`} />
         {can('cash') && <Kpi label={t('dashboard.cashToday')} value={mad(data?.cashToday ?? 0)} />}
       </div>
+
+      {can('maintenance') && <MaintenanceAlerts />}
+      {can('stock') && <StockAlert />}
 
       <div className="grid gap-4 lg:grid-cols-2">
         {(['arrivals', 'departures'] as const).map((k) => (

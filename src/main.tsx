@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import { DialogHost } from './lib/dialog'
 import './i18n'
+import './lib/pwa'
 import './index.css'
 
 createRoot(document.getElementById('root')!).render(

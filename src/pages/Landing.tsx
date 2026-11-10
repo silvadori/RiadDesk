@@ -38,6 +38,13 @@ const ICONS = {
   sliders: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
   chevron: 'M6 9l6 6 6-6',
   question: 'M12 22a10 10 0 100-20 10 10 0 000 20zM9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01',
+  book: 'M4 19.5A2.5 2.5 0 016.5 17H20V2H6.5A2.5 2.5 0 004 4.5v15zM4 19.5A2.5 2.5 0 006.5 22H20v-5M9 7h7M9 11h5',
+  sparkle: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z',
+  star: 'M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z',
+  wrench: 'M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z',
+  box: 'M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8',
+  report: 'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M8 18v-3M12 18v-6M16 18v-4',
+  shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4',
   hotel: 'M6 2h12a2 2 0 012 2v18H4V4a2 2 0 012-2zM10 22v-6.57M14 15.43V22M15 16a5 5 0 00-6 0M8 7h.01M12 7h.01M16 7h.01M8 11h.01M12 11h.01M16 11h.01',
 } as const
 type IconName = keyof typeof ICONS
@@ -91,6 +98,14 @@ const COPY = {
       { icon: 'bell', title: 'Les nouvelles, sans attendre', text: 'Demandes, réclamations, chambres prêtes : alerte dans l’app, sur le bureau, même navigateur fermé.' },
       { icon: 'users', title: 'Équipe & RH', text: 'Shifts de jour et de nuit, repos, congés et paie marocaine calculée. Vous savez qui est en service.' },
       { icon: 'sheet', title: 'Google Sheet synchronisé', text: 'Gardez votre feuille : ajouts, modifications et couleurs passent dans les deux sens.', pro: true },
+      { icon: 'book', title: 'Livret d’accueil numérique', text: 'Wi-Fi, horaires, accès avec itinéraire et bonnes adresses : un lien personnalisé envoyé sur WhatsApp, en 3 langues.' },
+      { icon: 'sparkle', title: 'Extras & services', text: 'Transfert, dîner, hammam, excursion : le voyageur réserve depuis le livret, le montant s’ajoute à sa facture.' },
+      { icon: 'star', title: 'Avis clients', text: 'Après le départ, une note de 1 à 5 : les satisfaits vont sur Google et Booking, les déçus vous parlent d’abord.' },
+      { icon: 'wrench', title: 'Maintenance & pannes', text: 'Pannes suivies de « à faire » à « réparé », artisans, chambre bloquée, entretien périodique et alertes au tableau de bord.' },
+      { icon: 'box', title: 'Stock & achats', text: 'Linge, produits d’accueil, ménage, petit-déjeuner : seuils d’alerte et liste de courses à envoyer sur WhatsApp.' },
+      { icon: 'report', title: 'Rapport mensuel automatique', text: 'Le 1er du mois : occupation, chiffre d’affaires, prix moyen, RevPAR, dépenses et résultat, en PDF.' },
+      { icon: 'shield', title: 'Comptes & rôles', text: 'Gérant, réception, comptable, gouvernante : chacun voit seulement ce qui le concerne, sans les salaires ni la caisse.' },
+      { icon: 'phone', title: 'Application mobile', text: 'Installez RiadDesk sur votre téléphone : plein écran, raccourcis et notifications, sans passer par un store.' },
       { icon: 'help', title: 'Une aide toujours là', text: 'Guides pas à pas et support depuis l’app, en français et en arabe.' },
     ] as Feature[],
     stats: [
@@ -121,6 +136,17 @@ const COPY = {
       cardKicker: 'Le riad pilote',
       cardName: 'Riad Dar El Assafir',
       cardFacts: ['Marrakech', '8 chambres', 'Planning Google Sheet synchronisé', 'Équipe de ménage sur QR code'],
+    },
+    app: {
+      kicker: 'Application mobile',
+      title: 'Votre riad, ',
+      accent: 'dans votre poche.',
+      text: 'Installez RiadDesk sur votre téléphone en un geste, sans passer par un store. Le planning, les arrivées, les pannes et la caisse vous suivent partout, avec les notifications même téléphone verrouillé.',
+      points: ['Plein écran et icône sur l’écran d’accueil (Android et iPhone)', 'Alertes maintenance et stock bas dès l’ouverture', 'Chaque collaborateur avec son compte et ses accès'],
+      cta: 'Essayer sur mon téléphone',
+      phoneTitle: 'Aujourd’hui',
+      phoneAlerts: ['Fuite sous le lavabo · À faire', 'Imprimante réception · En cours', 'Serviettes de bain · Stock bas'],
+      phoneStats: ['Arrivées', 'Départs', 'Occupation'],
     },
     madeHere: { title: 'Créé ici.', accent: 'Pour les riads d’ici.', meta: 'Maroc · 2026' },
     notif: {
@@ -225,6 +251,14 @@ const COPY = {
       { icon: 'bell', title: 'News, without waiting', text: 'Requests, reports, rooms ready: alerts in the app, on your desktop, even with the browser closed.' },
       { icon: 'users', title: 'Team & HR', text: 'Day and night shifts, rest days, leave and Moroccan payroll. You always know who is on duty.' },
       { icon: 'sheet', title: 'Synced Google Sheet', text: 'Keep your sheet: additions, changes and colours flow both ways.', pro: true },
+      { icon: 'book', title: 'Digital welcome guide', text: 'Wi-Fi, check-in times, directions and local tips: a personal link sent on WhatsApp, in 3 languages.' },
+      { icon: 'sparkle', title: 'Extras & services', text: 'Transfer, dinner, hammam, day trip: guests book from the guide and the amount goes on their invoice.' },
+      { icon: 'star', title: 'Guest reviews', text: 'After check-out, a 1–5 rating: happy guests go to Google and Booking, unhappy ones talk to you first.' },
+      { icon: 'wrench', title: 'Maintenance & repairs', text: 'Issues tracked from “to do” to “fixed”, contractors, blocked rooms, scheduled upkeep and dashboard alerts.' },
+      { icon: 'box', title: 'Stock & purchases', text: 'Linen, amenities, cleaning, breakfast: alert thresholds and a shopping list to send on WhatsApp.' },
+      { icon: 'report', title: 'Automatic monthly report', text: 'On the 1st: occupancy, revenue, average rate, RevPAR, expenses and result, as a PDF.' },
+      { icon: 'shield', title: 'Accounts & roles', text: 'Manager, reception, accountant, head housekeeper: everyone sees only what concerns them, without salaries or cash.' },
+      { icon: 'phone', title: 'Mobile app', text: 'Install RiadDesk on your phone: full screen, shortcuts and notifications, no app store needed.' },
       { icon: 'help', title: 'Help, always there', text: 'Step-by-step guides and support from the app, in French and Arabic.' },
     ] as Feature[],
     stats: [
@@ -255,6 +289,17 @@ const COPY = {
       cardKicker: 'The pilot riad',
       cardName: 'Riad Dar El Assafir',
       cardFacts: ['Marrakech', '8 rooms', 'Google Sheet planning synced', 'Housekeeping team on QR code'],
+    },
+    app: {
+      kicker: 'Mobile app',
+      title: 'Your riad, ',
+      accent: 'in your pocket.',
+      text: 'Install RiadDesk on your phone in one tap, no app store needed. Planning, arrivals, repairs and cash follow you everywhere, with notifications even when the phone is locked.',
+      points: ['Full screen with a home-screen icon (Android and iPhone)', 'Maintenance and low-stock alerts as soon as you open it', 'Every team member with their own account and access'],
+      cta: 'Try it on my phone',
+      phoneTitle: 'Today',
+      phoneAlerts: ['Leak under the sink · To do', 'Reception printer · In progress', 'Bath towels · Low stock'],
+      phoneStats: ['Arrivals', 'Departures', 'Occupancy'],
     },
     madeHere: { title: 'Made here.', accent: 'For riads from here.', meta: 'Morocco · 2026' },
     notif: {
@@ -359,6 +404,14 @@ const COPY = {
       { icon: 'bell', title: 'الأخبار، بدون انتظار', text: 'طلبات، شكايات، غرف جاهزة: تنبيه في التطبيق، على المكتب، وحتى والمتصفح مغلق.' },
       { icon: 'users', title: 'الفريق والموارد البشرية', text: 'نوبات النهار والليل، الراحة، العطل والأجور المغربية. تعرف دائما من في الخدمة.' },
       { icon: 'sheet', title: 'Google Sheet متزامن', text: 'احتفظ بورقتك: الإضافات والتعديلات والألوان تنتقل في الاتجاهين.', pro: true },
+      { icon: 'book', title: 'دليل الترحيب الرقمي', text: 'الواي فاي، المواعيد، الطريق والعناوين الجيدة: رابط شخصي يرسل عبر واتساب بثلاث لغات.' },
+      { icon: 'sparkle', title: 'الخدمات الإضافية', text: 'نقل، عشاء، حمام، رحلة: الضيف يحجز من الدليل ويضاف المبلغ إلى فاتورته.' },
+      { icon: 'star', title: 'آراء الضيوف', text: 'بعد المغادرة، تقييم من 1 إلى 5: الراضون يتوجهون إلى Google و Booking، وغير الراضين يتحدثون إليك أولا.' },
+      { icon: 'wrench', title: 'الصيانة والأعطال', text: 'أعطال متابعة من «للإنجاز» إلى «تم الإصلاح»، الحرفيون، غرفة مغلقة، صيانة دورية وتنبيهات في لوحة القيادة.' },
+      { icon: 'box', title: 'المخزون والمشتريات', text: 'الأفرشة، منتجات الضيافة، التنظيف، الفطور: حدود التنبيه ولائحة مشتريات ترسل عبر واتساب.' },
+      { icon: 'report', title: 'تقرير شهري تلقائي', text: 'في الأول من الشهر: نسبة الملء، المداخيل، متوسط الثمن، RevPAR، المصاريف والنتيجة بصيغة PDF.' },
+      { icon: 'shield', title: 'الحسابات والأدوار', text: 'مسير، استقبال، محاسب، مسؤولة التنظيف: كل واحد يرى ما يخصه فقط، بدون الأجور ولا الصندوق.' },
+      { icon: 'phone', title: 'تطبيق الهاتف', text: 'ثبت RiadDesk على هاتفك: شاشة كاملة، اختصارات وإشعارات، بدون متجر تطبيقات.' },
       { icon: 'help', title: 'مساعدة دائما', text: 'أدلة خطوة بخطوة ودعم من التطبيق بالعربية والفرنسية.' },
     ] as Feature[],
     stats: [
@@ -389,6 +442,17 @@ const COPY = {
       cardKicker: 'الرياض النموذجي',
       cardName: 'Riad Dar El Assafir',
       cardFacts: ['مراكش', '8 غرف', 'تخطيط Google Sheet متزامن', 'فريق التنظيف برمز QR'],
+    },
+    app: {
+      kicker: 'تطبيق الهاتف',
+      title: 'رياضك، ',
+      accent: 'في جيبك.',
+      text: 'ثبت RiadDesk على هاتفك بلمسة واحدة، بدون متجر تطبيقات. التخطيط والوصول والأعطال والصندوق ترافقك في كل مكان، مع الإشعارات حتى والهاتف مقفل.',
+      points: ['شاشة كاملة وأيقونة على الشاشة الرئيسية (أندرويد و iPhone)', 'تنبيهات الصيانة والمخزون المنخفض عند الفتح', 'لكل متعاون حسابه وصلاحياته'],
+      cta: 'جربه على هاتفي',
+      phoneTitle: 'اليوم',
+      phoneAlerts: ['تسرب تحت المغسلة · للإنجاز', 'طابعة الاستقبال · قيد الإنجاز', 'مناشف الحمام · مخزون منخفض'],
+      phoneStats: ['الوصول', 'المغادرة', 'نسبة الملء'],
     },
     madeHere: { title: 'صنع هنا.', accent: 'لرياضات هنا.', meta: 'المغرب · 2026' },
     notif: {
@@ -918,6 +982,66 @@ export function Landing() {
               <span className="text-brand-500">{c.madeHere.accent}</span>
             </div>
             <div className="mt-4 text-[10px] tracking-[0.14em] text-stone-500 uppercase">{c.madeHere.meta}</div>
+          </div>
+        </div>
+      </section>
+
+      {/* Application mobile installable */}
+      <section className="mx-auto max-w-6xl px-5 pb-20">
+        <div className="grid items-center gap-10 overflow-hidden rounded-3xl bg-ink p-8 text-sand-100 md:p-12 lg:grid-cols-[1.1fr_1fr]">
+          <div>
+            <Kicker light>{c.app.kicker}</Kicker>
+            <h2 className="mt-4 font-display text-4xl leading-tight font-medium md:text-5xl">
+              {c.app.title}
+              <span className="text-brand-100">{c.app.accent}</span>
+            </h2>
+            <p className="mt-5 max-w-lg leading-relaxed text-sand-200/85">{c.app.text}</p>
+            <ul className="mt-6 space-y-3">
+              {c.app.points.map((p) => (
+                <li key={p} className="flex items-start gap-3 text-sm text-sand-100">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-zellige-500 text-white">
+                    <Icon name="check" className="h-3 w-3" />
+                  </span>
+                  {p}
+                </li>
+              ))}
+            </ul>
+            <Link to="/signup?plan=free" className="btn mt-8 rounded-lg bg-sand-100 px-6 py-3.5 text-base text-ink hover:bg-white">
+              <Icon name="phone" className="h-4 w-4" />
+              {c.app.cta}
+            </Link>
+          </div>
+          {/* Téléphone : aperçu du tableau de bord */}
+          <div className="flex justify-center" aria-hidden>
+            <div className="w-64 rounded-[2.4rem] border-[6px] border-black/70 bg-sand-100 p-3 text-ink shadow-2xl shadow-black/40">
+              <div className="mx-auto mb-3 h-1.5 w-16 rounded-full bg-black/20" />
+              <div className="flex items-center gap-2 px-1">
+                <img src="/icons/icon-192.png" alt="" className="h-7 w-7 rounded-lg" />
+                <span className="font-display text-sm font-semibold">{c.app.phoneTitle}</span>
+              </div>
+              <div className="mt-3 grid grid-cols-3 gap-1.5 text-center" dir="ltr">
+                {['4', '3', '82 %'].map((v, i) => (
+                  <div key={i} className={`rounded-xl p-2 ${i === 0 ? 'bg-ink text-sand-100' : 'bg-white'}`}>
+                    <div className="font-display text-lg font-semibold">{v}</div>
+                    <div className={`text-[9px] ${i === 0 ? 'text-sand-200' : 'text-stone-500'}`}>{c.app.phoneStats[i]}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 space-y-1.5 rounded-xl bg-white p-2">
+                {c.app.phoneAlerts.map((a, i) => (
+                  <div key={a} className="flex items-center gap-2 rounded-lg px-1.5 py-1.5 text-[11px]">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${['bg-red-500', 'bg-ochre-500', 'bg-brand-500'][i]}`} />
+                    <span className="truncate">{a}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 flex justify-around px-2 pb-1 text-stone-400">
+                <Icon name="calendar" className="h-4 w-4" />
+                <Icon name="wrench" className="h-4 w-4" />
+                <Icon name="box" className="h-4 w-4" />
+                <Icon name="report" className="h-4 w-4" />
+              </div>
+            </div>
           </div>
         </div>
       </section>

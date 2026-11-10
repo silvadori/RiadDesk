@@ -10,6 +10,7 @@ import { OtaStatus } from './OtaStatus'
 import { StaysCard } from './StaysCard'
 import { NotificationBell } from './Notifications'
 import { DesktopPrompt } from './DesktopPrompt'
+import { InstallApp } from './InstallApp'
 
 type Item = { to: string; key: string; icon: string; pro?: boolean }
 
@@ -30,6 +31,7 @@ const sections: { key: string; items: Item[] }[] = [
       { to: '/cash', key: 'cash', icon: 'M3 7h18v10H3zM7 12h.01M17 12h.01M12 14.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z' },
       { to: '/housekeeping', key: 'housekeeping', icon: 'M5 21h14M12 3v10M8 13h8l1 8H7l1-8z' },
       { to: '/maintenance', key: 'maintenance', icon: 'M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5z' },
+      { to: '/stock', key: 'stock', icon: 'M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10' },
       { to: '/accounting', key: 'accounting', icon: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6' },
       { to: '/staff', key: 'staff', icon: 'M16 19v-1a4 4 0 00-8 0v1M12 11a3 3 0 100-6 3 3 0 000 6zM20 19v-1a3 3 0 00-2-2.8M17 5.2a3 3 0 010 5.6' },
       { to: '/rooms', key: 'rooms', icon: 'M3 18v-6a2 2 0 012-2h14a2 2 0 012 2v6M3 18h18M3 14h18M7 10V7a1 1 0 011-1h3a1 1 0 011 1v3' },
@@ -43,6 +45,7 @@ const sections: { key: string; items: Item[] }[] = [
       { to: '/pricing', key: 'pricing', pro: true, icon: 'M3 17l6-6 4 4 8-8M15 7h6v6' },
       { to: '/website', key: 'website', pro: true, icon: 'M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z' },
       { to: '/stats', key: 'stats', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
+      { to: '/reports', key: 'reports', icon: 'M7 3h7l5 5v13H7zM14 3v5h5M10 17v-3M13 17v-5M16 17v-2' },
     ],
   },
 ]
@@ -99,7 +102,7 @@ export function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <aside className="flex shrink-0 flex-col gap-5 border-b border-sand-200 bg-sand-50 p-4 md:sticky md:top-0 md:h-screen md:w-64 md:overflow-y-auto md:border-e md:border-b-0 md:p-5">
+      <aside className="flex shrink-0 print:hidden flex-col gap-5 border-b border-sand-200 bg-sand-50 p-4 md:sticky md:top-0 md:h-screen md:w-64 md:overflow-y-auto md:border-e md:border-b-0 md:p-5">
         <div className="flex items-center gap-3">
           <Logo className="h-9 w-9" />
           <div className="min-w-0 flex-1">
@@ -177,6 +180,7 @@ export function Layout() {
           </div>
 
           <div className="hidden space-y-4 md:block">
+            <InstallApp variant="sidebar" />
             {isOwner && <TrialBadge />}
             {isOwner && <OtaStatus />}
             <div className="border-t border-sand-200 pt-4">
@@ -209,9 +213,12 @@ export function Layout() {
         </div>
       </aside>
       {cookiesOpen && <CookiesModal onClose={() => setCookiesOpen(false)} />}
-      <main className="min-w-0 flex-1 p-4 md:p-8">
+      <main className="min-w-0 flex-1 p-4 md:p-8 print:p-0">
         <div className="mx-auto max-w-7xl">
-          <DesktopPrompt />
+          <div className="print:hidden">
+            <InstallApp variant="banner" />
+            <DesktopPrompt />
+          </div>
           {/* page non autorisée pour ce rôle : renvoi vers sa page d'accueil */}
           {required && !accessReady ? null : required && !can(required) ? <Navigate to={homePath(can)} replace /> : <Outlet />}
         </div>

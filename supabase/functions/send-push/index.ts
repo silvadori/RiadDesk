@@ -42,6 +42,8 @@ const T: Record<Lang, Record<string, [string, string]>> = {
     service_request: ['Nouvelle demande : {service}', '{guest} · {persons} pers. · {date}'],
     review: ['Nouvel avis : {rating}/5 ⭐', '{guest} · {comment}'],
     review_low: ['Avis à traiter : {rating}/5', '{guest} · {comment}'],
+    monthly_report: ['Rapport mensuel disponible', 'Occupation {occupancy} % · {revenue} MAD — touchez pour l’ouvrir'],
+    stock_low: ['Stock bas : {item}', 'Il reste {quantity} (seuil {min}) — voir la liste de courses'],
   },
   en: {
     booking_request: ['New booking request', '{guest} · {room} · {check_in} → {check_out}'],
@@ -59,6 +61,8 @@ const T: Record<Lang, Record<string, [string, string]>> = {
     service_request: ['New request: {service}', '{guest} · {persons} pax · {date}'],
     review: ['New review: {rating}/5 ⭐', '{guest} · {comment}'],
     review_low: ['Review to handle: {rating}/5', '{guest} · {comment}'],
+    monthly_report: ['Monthly report ready', 'Occupancy {occupancy} % · {revenue} MAD — tap to open'],
+    stock_low: ['Low stock: {item}', '{quantity} left (threshold {min}) — see the shopping list'],
   },
   ar: {
     booking_request: ['طلب حجز جديد', '{guest} · {room} · {check_in} ← {check_out}'],
@@ -76,6 +80,8 @@ const T: Record<Lang, Record<string, [string, string]>> = {
     service_request: ['طلب جديد: {service}', '{guest} · {persons} أشخاص · {date}'],
     review: ['تقييم جديد: {rating}/5 ⭐', '{guest} · {comment}'],
     review_low: ['تقييم يحتاج متابعة: {rating}/5', '{guest} · {comment}'],
+    monthly_report: ['التقرير الشهري جاهز', 'نسبة الملء {occupancy} % · {revenue} درهم — المسوا للفتح'],
+    stock_low: ['مخزون منخفض: {item}', 'تبقى {quantity} (الحد {min}) — انظر لائحة المشتريات'],
   },
 }
 const CATEGORY: Record<Lang, Record<string, string>> = {

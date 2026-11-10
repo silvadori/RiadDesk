@@ -20,6 +20,8 @@ import { GuidebookPublic } from './pages/GuidebookPublic'
 import { ReviewPublic } from './pages/ReviewPublic'
 import { Reviews } from './pages/Reviews'
 import { Maintenance } from './pages/Maintenance'
+import { Stock } from './pages/Stock'
+import { Reports } from './pages/Reports'
 import { Invitation } from './pages/Invitation'
 import { Onboarding } from './pages/Onboarding'
 import { Reservations } from './pages/Reservations'
@@ -72,6 +74,8 @@ function Gate() {
         <Route path="services" element={<Services />} />
         <Route path="reviews" element={<Reviews />} />
         <Route path="maintenance" element={<Maintenance />} />
+        <Route path="stock" element={<Stock />} />
+        <Route path="reports" element={<Reports />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
