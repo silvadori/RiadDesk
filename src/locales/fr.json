@@ -1315,7 +1315,7 @@
     "cat_broken": "Casse / menuiserie",
     "cat_appliance": "Appareil (TV, frigo…)",
     "cat_painting": "Peinture / tadelakt",
-    "cat_wifi": "Wi-Fi",
+    "cat_it": "Informatique (imprimante, réseau / Wi-Fi, PC)",
     "cat_other": "Autre",
     "ticketTitle": "Problème",
     "titlePlaceholder": "Ex. : la chasse d’eau fuit",
@@ -1399,6 +1399,7 @@
     "trade_mason": "Maçon / zellige",
     "trade_locksmith": "Serrurier",
     "trade_appliance": "Réparateur électroménager",
+    "trade_it": "Technicien informatique",
     "trade_other": "Autre"
   }
 }

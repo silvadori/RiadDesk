@@ -1315,7 +1315,7 @@
     "cat_broken": "Breakage / woodwork",
     "cat_appliance": "Appliance (TV, fridge…)",
     "cat_painting": "Paint / tadelakt",
-    "cat_wifi": "Wi-Fi",
+    "cat_it": "IT (printer, network / Wi-Fi, PC)",
     "cat_other": "Other",
     "ticketTitle": "Problem",
     "titlePlaceholder": "E.g. the toilet flush leaks",
@@ -1399,6 +1399,7 @@
     "trade_mason": "Mason / zellige",
     "trade_locksmith": "Locksmith",
     "trade_appliance": "Appliance repair",
+    "trade_it": "IT technician",
     "trade_other": "Other"
   }
 }

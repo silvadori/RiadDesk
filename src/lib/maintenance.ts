@@ -1,7 +1,7 @@
 /** Maintenance : pannes (tickets), artisans, entretien périodique */
 import { addDays, differenceInCalendarDays, parseISO } from 'date-fns'
 
-export const TICKET_CATEGORIES = ['leak', 'plumbing', 'electric', 'ac', 'water_heater', 'broken', 'appliance', 'painting', 'wifi', 'other'] as const
+export const TICKET_CATEGORIES = ['leak', 'plumbing', 'electric', 'ac', 'water_heater', 'broken', 'appliance', 'painting', 'it', 'other'] as const
 export type TicketCategory = (typeof TICKET_CATEGORIES)[number]
 export const CATEGORY_ICON: Record<TicketCategory, string> = {
   leak: '💧',
@@ -12,7 +12,7 @@ export const CATEGORY_ICON: Record<TicketCategory, string> = {
   broken: '🔨',
   appliance: '📺',
   painting: '🎨',
-  wifi: '📶',
+  it: '💻',
   other: '🔧',
 }
 
@@ -22,7 +22,7 @@ export const PRIORITIES = ['urgent', 'normal', 'low'] as const
 export type Priority = (typeof PRIORITIES)[number]
 export const PRIORITY_DOT: Record<Priority, string> = { urgent: 'bg-red-500', normal: 'bg-ochre-500', low: 'bg-stone-300' }
 
-export const TRADES = ['plumber', 'electrician', 'ac', 'carpenter', 'painter', 'mason', 'locksmith', 'appliance', 'other'] as const
+export const TRADES = ['plumber', 'electrician', 'ac', 'carpenter', 'painter', 'mason', 'locksmith', 'appliance', 'it', 'other'] as const
 export type Trade = (typeof TRADES)[number]
 /** Métier conseillé pour chaque type de panne */
 export const TRADE_FOR: Partial<Record<TicketCategory, Trade>> = {
@@ -34,6 +34,7 @@ export const TRADE_FOR: Partial<Record<TicketCategory, Trade>> = {
   broken: 'carpenter',
   painting: 'painter',
   appliance: 'appliance',
+  it: 'it',
 }
 
 export interface Contractor {
@@ -100,6 +101,22 @@ export const SUGGESTED_PLANS: { title: Record<string, string>; every_days: numbe
       fr: 'Désinsectisation (traitement contre les insectes et nuisibles)',
       en: 'Pest control (insect and pest treatment)',
       ar: 'إبادة الحشرات (معالجة ضد الحشرات والآفات)',
+    },
+    every_days: 90,
+  },
+  {
+    title: {
+      fr: 'Rafraîchissement des peintures (chambres, portes, patio)',
+      en: 'Paint touch-ups (rooms, doors, patio)',
+      ar: 'تجديد الصباغة (الغرف، الأبواب، الصحن)',
+    },
+    every_days: 365,
+  },
+  {
+    title: {
+      fr: 'Contrôle informatique : imprimante, réseau Wi-Fi et PC',
+      en: 'IT check: printer, Wi-Fi network and PC',
+      ar: 'فحص المعلوميات: الطابعة، شبكة الواي فاي والحاسوب',
     },
     every_days: 90,
   },

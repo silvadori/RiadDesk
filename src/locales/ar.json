@@ -1315,7 +1315,7 @@
     "cat_broken": "كسر / نجارة",
     "cat_appliance": "جهاز (تلفاز، ثلاجة…)",
     "cat_painting": "صباغة / تادلاكت",
-    "cat_wifi": "واي فاي",
+    "cat_it": "المعلوميات (طابعة، شبكة / واي فاي، حاسوب)",
     "cat_other": "أخرى",
     "ticketTitle": "المشكلة",
     "titlePlaceholder": "مثال: تسرب في المرحاض",
@@ -1399,6 +1399,7 @@
     "trade_mason": "بناء / زليج",
     "trade_locksmith": "صانع أقفال",
     "trade_appliance": "مصلح أجهزة",
+    "trade_it": "تقني معلوميات",
     "trade_other": "أخرى"
   }
 }
