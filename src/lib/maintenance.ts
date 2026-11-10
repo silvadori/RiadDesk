@@ -95,4 +95,12 @@ export const SUGGESTED_PLANS: { title: Record<string, string>; every_days: numbe
   { title: { fr: 'Contrôle des évacuations de la terrasse (avant les pluies)', en: 'Check terrace drains (before the rains)', ar: 'فحص مجاري السطح (قبل الأمطار)' }, every_days: 180 },
   { title: { fr: 'Entretien du tadelakt et des boiseries', en: 'Tadelakt and woodwork treatment', ar: 'صيانة التادلاكت والخشب' }, every_days: 365 },
   { title: { fr: 'Vérification des extincteurs', en: 'Fire extinguisher check', ar: 'فحص طفايات الحريق' }, every_days: 365 },
+  {
+    title: {
+      fr: 'Désinsectisation (traitement contre les insectes et nuisibles)',
+      en: 'Pest control (insect and pest treatment)',
+      ar: 'إبادة الحشرات (معالجة ضد الحشرات والآفات)',
+    },
+    every_days: 90,
+  },
 ]
