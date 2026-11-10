@@ -28,6 +28,8 @@ export const NOTIF_TYPES = [
   'support_reply',
   'pro_activated',
   'service_request',
+  'review',
+  'review_low',
 ] as const
 export const ADMIN_NOTIF_TYPES = ['support_new', 'payment_proof'] as const
 
@@ -42,6 +44,8 @@ const ICON: Record<string, string> = {
   support_reply: '💬',
   pro_activated: '⭐',
   service_request: '✨',
+  review: '⭐',
+  review_low: '⚠️',
   support_new: '📨',
   payment_proof: '🧾',
   push_test: '🔔',

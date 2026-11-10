@@ -195,7 +195,7 @@ export function GuidebookPublic() {
             </ul>,
           )}
 
-        {data.services.length > 0 &&
+        {(data.services ?? []).length > 0 &&
           card(
             '✨',
             t('guide.services'),

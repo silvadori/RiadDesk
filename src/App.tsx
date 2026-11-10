@@ -17,6 +17,8 @@ import { Messages } from './pages/Messages'
 import { Guidebook } from './pages/Guidebook'
 import { Services } from './pages/Services'
 import { GuidebookPublic } from './pages/GuidebookPublic'
+import { ReviewPublic } from './pages/ReviewPublic'
+import { Reviews } from './pages/Reviews'
 import { Onboarding } from './pages/Onboarding'
 import { Reservations } from './pages/Reservations'
 import { Planning } from './pages/Planning'
@@ -63,6 +65,7 @@ function Gate() {
         <Route path="messages" element={<Messages />} />
         <Route path="guidebook" element={<Guidebook />} />
         <Route path="services" element={<Services />} />
+        <Route path="reviews" element={<Reviews />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
@@ -92,6 +95,7 @@ export default function App() {
         {/* Web app ménage (QR code) : sans connexion */}
         <Route path="/menage/:token" element={<HousekeepingApp />} />
         <Route path="/livret/:token" element={<GuidebookPublic />} />
+        <Route path="/avis/:token" element={<ReviewPublic />} />
         <Route path="/landing" element={<Landing />} />
         <Route
           path="*"

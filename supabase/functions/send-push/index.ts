@@ -40,6 +40,8 @@ const T: Record<Lang, Record<string, [string, string]>> = {
     payment_proof: ['Reçu de paiement à valider', '{property} · {reference} · {amount} MAD'],
     push_test: ['Test RiadDesk', 'Les notifications arrivent même navigateur fermé.'],
     service_request: ['Nouvelle demande : {service}', '{guest} · {persons} pers. · {date}'],
+    review: ['Nouvel avis : {rating}/5 ⭐', '{guest} · {comment}'],
+    review_low: ['Avis à traiter : {rating}/5', '{guest} · {comment}'],
   },
   en: {
     booking_request: ['New booking request', '{guest} · {room} · {check_in} → {check_out}'],
@@ -55,6 +57,8 @@ const T: Record<Lang, Record<string, [string, string]>> = {
     payment_proof: ['Payment receipt to approve', '{property} · {reference} · {amount} MAD'],
     push_test: ['RiadDesk test', 'Notifications arrive even with the browser closed.'],
     service_request: ['New request: {service}', '{guest} · {persons} pax · {date}'],
+    review: ['New review: {rating}/5 ⭐', '{guest} · {comment}'],
+    review_low: ['Review to handle: {rating}/5', '{guest} · {comment}'],
   },
   ar: {
     booking_request: ['طلب حجز جديد', '{guest} · {room} · {check_in} ← {check_out}'],
@@ -70,6 +74,8 @@ const T: Record<Lang, Record<string, [string, string]>> = {
     payment_proof: ['وصل أداء للتحقق', '{property} · {reference} · {amount} درهم'],
     push_test: ['تجربة RiadDesk', 'تصل الإشعارات حتى والمتصفح مغلق.'],
     service_request: ['طلب جديد: {service}', '{guest} · {persons} أشخاص · {date}'],
+    review: ['تقييم جديد: {rating}/5 ⭐', '{guest} · {comment}'],
+    review_low: ['تقييم يحتاج متابعة: {rating}/5', '{guest} · {comment}'],
   },
 }
 const CATEGORY: Record<Lang, Record<string, string>> = {
@@ -86,7 +92,8 @@ function render(type: string, data: Record<string, unknown>, lang: Lang) {
   }
   if (type === 'hk_issue' && data?.category) params.category = CATEGORY[lang][String(data.category)] ?? String(data.category)
   if (type === 'sync_error') params.source = data?.source === 'zoho' ? 'Zoho Books' : 'Google Sheet'
-  const fill = (s: string) => s.replace(/\{(\w+)\}/g, (_, k) => params[k] ?? '').trim()
+  // un champ vide en fin de texte ne laisse pas de « · » orphelin
+  const fill = (s: string) => s.replace(/\{(\w+)\}/g, (_, k) => params[k] ?? '').trim().replace(/\s*·$/, '')
   return { title: fill(title), body: fill(body) }
 }
 

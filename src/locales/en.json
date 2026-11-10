@@ -27,7 +27,8 @@
     "admin": "Admin",
     "support": "Help & support",
     "guidebook": "Welcome guide",
-    "services": "Extras & services"
+    "services": "Extras & services",
+    "reviews": "Guest reviews"
   },
   "auth": {
     "title": "Sign in",
@@ -124,7 +125,7 @@
   },
   "messages": {
     "title": "Message templates",
-    "variables": "Variables: {guest_name}, {check_in}, {check_out}, {property_name}, {room_name}, {livret} (welcome guide link)",
+    "variables": "Variables: {guest_name}, {check_in}, {check_out}, {property_name}, {room_name}, {livret} (welcome guide link), {avis} (link to rate the stay)",
     "send": "Send via WhatsApp",
     "pickReservation": "Pick a reservation",
     "preview": "Preview"
@@ -1011,6 +1012,18 @@
       "help": "A guest books a service from the welcome guide.",
       "title": "New request: {{service}}",
       "body": "{{guest}} · {{persons}} pax · {{date}}"
+    },
+    "review": {
+      "label": "Guest reviews",
+      "help": "A guest rated their stay.",
+      "title": "New review: {{rating}}/5 ⭐",
+      "body": "{{guest}} · {{comment}}"
+    },
+    "review_low": {
+      "label": "Reviews to handle",
+      "help": "Rating below your threshold: call back before a public review.",
+      "title": "Review to handle: {{rating}}/5",
+      "body": "{{guest}} · {{comment}}"
     }
   },
   "desktop": {
@@ -1197,5 +1210,75 @@
     "kind_cooking": "Cooking class",
     "kind_breakfast": "Breakfast",
     "kind_other": "Other"
+  },
+  "review": {
+    "pageTitle": "Your review",
+    "notFound": "This review link is invalid or has expired.",
+    "helloGuest": "Thank you {{name}}!",
+    "hello": "Thank you for your stay!",
+    "intro": "How was your stay at {{property}}?",
+    "question": "Your overall rating",
+    "label_1": "Very disappointing",
+    "label_2": "Disappointing",
+    "label_3": "OK",
+    "label_4": "Very good",
+    "label_5": "Exceptional!",
+    "detailsHelp": "In detail (optional)",
+    "detail_cleanliness": "Cleanliness",
+    "detail_welcome": "Welcome",
+    "detail_breakfast": "Breakfast",
+    "detail_location": "Location",
+    "comment": "A word about your stay (optional)",
+    "commentLow": "Tell us what went wrong: we want to fix it",
+    "commentPlaceholder": "Your message…",
+    "send": "Send my review",
+    "error": "Could not send right now, please try again.",
+    "notStarted": "You can leave a review once you have arrived.",
+    "locked": "Your review has already been recorded.",
+    "thanksPositive": "Thank you, that means a lot to us!",
+    "sharePublic": "Could you spare a minute to share your experience? It helps a small riad like ours enormously.",
+    "leaveOn": "Leave a review on {{platform}}",
+    "copyHint": "Tip: you can reuse the message you just wrote.",
+    "seeYou": "We hope to welcome you again.",
+    "thanksNegative": "Thank you for your honesty",
+    "weWillContact": "Your message goes straight to the manager, who will get back to you shortly.",
+    "writeUs": "Message us on WhatsApp",
+    "edit": "Edit my review",
+    "alsoPublic": "You can also post a review on:"
+  },
+  "reviews": {
+    "title": "Guest reviews",
+    "subtitle": "Your guests’ ratings after their stay: happy guests go to Google or Booking, the others reach you first.",
+    "count_one": "{{count}} review",
+    "count_other": "{{count}} reviews",
+    "details": "Detailed ratings",
+    "funnel": "Results",
+    "happy": "Happy guests ({{threshold}}★ and up)",
+    "shared": "Opened a public platform",
+    "todo": "Reviews to handle",
+    "filter_all": "All",
+    "filter_todo": "To handle",
+    "filter_positive": "Happy",
+    "none": "No reviews yet. Send the “Review request” message (with {avis}) from Messages after check-out.",
+    "noneFiltered": "No reviews in this category.",
+    "status_new": "To handle",
+    "status_handled": "Handled",
+    "markHandled": "Mark as handled",
+    "editNote": "Edit note",
+    "handledPrompt": "What did you do? (goodwill gesture, repair…)",
+    "contact": "Contact the guest",
+    "waSorry": "Hello {{guest}}, thank you for your feedback about your stay at {{property}}. We are sorry and would like to talk with you about it.",
+    "howTitle": "How it works",
+    "how1": "After check-out, send “Review request” from Messages: the {avis} link is unique to each stay.",
+    "how2": "Rating of {{threshold}}★ or more: the guest is invited to post on your platforms.",
+    "how3": "Lower rating: the message arrives here and as a notification, so you can react before a public review.",
+    "noLinks": "Add at least one link (Google, Booking…) so happy guests can post their review.",
+    "settings": "Your review pages",
+    "linkLabel": "{{platform}} link",
+    "linksHelp": "Google: Google Business profile → “Ask for reviews”. Booking: the link Booking sends after the stay, or your property page.",
+    "threshold": "Suggest platforms from",
+    "thresholdOption": "{{n}} stars",
+    "saved": "Settings saved.",
+    "preview": "See the page as a guest"
   }
 }

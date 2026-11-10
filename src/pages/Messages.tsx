@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useApp } from '../lib/AppContext'
 import { guidebookUrl } from '../lib/guidebook'
 import { fillTemplate, whatsappLink } from '../lib/messages'
+import { reviewUrl } from '../lib/reviews'
 import { supabase } from '../lib/supabase'
 import { LANGS, TEMPLATE_KINDS, type Lang, type MessageTemplate, type Reservation, type TemplateKind } from '../lib/types'
 
@@ -19,11 +20,13 @@ export function Messages() {
   const [draft, setDraft] = useState('')
   const [saved, setSaved] = useState(false)
   const [guideToken, setGuideToken] = useState<string | null>(null)
+  const [reviewToken, setReviewToken] = useState<string | null>(null)
   const reservationId = params.get('reservation') ?? ''
 
   const load = useCallback(async () => {
     if (!property) return
-    const today = format(new Date(), 'yyyy-MM-dd')
+    // séjours en cours et à venir, plus les départs des 30 derniers jours (demande d'avis)
+    const since = format(new Date(Date.now() - 30 * 86400000), 'yyyy-MM-dd')
     const [tpl, res] = await Promise.all([
       supabase.from('message_templates').select('*').eq('property_id', property.id),
       supabase
@@ -31,13 +34,19 @@ export function Messages() {
         .select('*')
         .eq('property_id', property.id)
         .in('status', ['confirmed', 'pending'])
-        .gte('check_out', today)
+        .gte('check_out', since)
         .order('check_in')
         .limit(100),
     ])
     setTemplates(tpl.data ?? [])
     const g = await supabase.from('guidebooks').select('token, published').eq('property_id', property.id).maybeSingle()
     setGuideToken(g.data?.published ? g.data.token : null)
+    let rv = (await supabase.from('review_settings').select('token').eq('property_id', property.id).maybeSingle()).data
+    if (!rv) {
+      await supabase.from('review_settings').upsert({ property_id: property.id }, { onConflict: 'property_id', ignoreDuplicates: true })
+      rv = (await supabase.from('review_settings').select('token').eq('property_id', property.id).maybeSingle()).data
+    }
+    setReviewToken(rv?.token ?? null)
     setReservations(res.data ?? [])
   }, [property])
 
@@ -60,8 +69,9 @@ export function Messages() {
   const preview = useMemo(() => {
     if (!reservation || !property) return draft
     const guidebook = guideToken ? guidebookUrl(guideToken, { name: reservation.guest_name, lang: reservation.language, reservation: reservation.id }) : undefined
-    return fillTemplate(draft, reservation, property, rooms.find((r) => r.id === reservation.room_id), { guidebook })
-  }, [draft, reservation, property, rooms, guideToken])
+    const review = reviewToken ? reviewUrl(reviewToken, reservation.id, { lang: reservation.language }) : undefined
+    return fillTemplate(draft, reservation, property, rooms.find((r) => r.id === reservation.room_id), { guidebook, review })
+  }, [draft, reservation, property, rooms, guideToken, reviewToken])
 
   async function save() {
     if (!property) return
@@ -125,7 +135,7 @@ export function Messages() {
           </select>
           <div className="label">{t('messages.preview')}</div>
           <div
-            className="min-h-32 whitespace-pre-wrap rounded-lg bg-[#e7ffdb] p-3 text-sm"
+            className="min-h-32 whitespace-pre-wrap rounded-lg bg-[#e7ffdb] p-3 text-sm [overflow-wrap:anywhere]"
             dir={lang === 'ar' ? 'rtl' : 'ltr'}
           >
             {preview}

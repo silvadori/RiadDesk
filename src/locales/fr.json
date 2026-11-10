@@ -27,7 +27,8 @@
     "admin": "Administration",
     "support": "Aide & support",
     "guidebook": "Livret d’accueil",
-    "services": "Extras & services"
+    "services": "Extras & services",
+    "reviews": "Avis clients"
   },
   "auth": {
     "title": "Connexion",
@@ -124,7 +125,7 @@
   },
   "messages": {
     "title": "Modèles de messages",
-    "variables": "Variables : {guest_name}, {check_in}, {check_out}, {property_name}, {room_name}, {livret} (lien du livret d’accueil)",
+    "variables": "Variables : {guest_name}, {check_in}, {check_out}, {property_name}, {room_name}, {livret} (lien du livret d’accueil), {avis} (lien pour noter le séjour)",
     "send": "Envoyer via WhatsApp",
     "pickReservation": "Choisir une réservation",
     "preview": "Aperçu"
@@ -1011,6 +1012,18 @@
       "help": "Un voyageur réserve un service depuis le livret d’accueil.",
       "title": "Nouvelle demande : {{service}}",
       "body": "{{guest}} · {{persons}} pers. · {{date}}"
+    },
+    "review": {
+      "label": "Avis clients",
+      "help": "Un voyageur a noté son séjour.",
+      "title": "Nouvel avis : {{rating}}/5 ⭐",
+      "body": "{{guest}} · {{comment}}"
+    },
+    "review_low": {
+      "label": "Avis à traiter",
+      "help": "Note sous votre seuil : à rappeler avant un avis public.",
+      "title": "Avis à traiter : {{rating}}/5",
+      "body": "{{guest}} · {{comment}}"
     }
   },
   "desktop": {
@@ -1197,5 +1210,75 @@
     "kind_cooking": "Cours de cuisine",
     "kind_breakfast": "Petit-déjeuner",
     "kind_other": "Autre"
+  },
+  "review": {
+    "pageTitle": "Votre avis",
+    "notFound": "Ce lien d’avis n’est pas valide ou a expiré.",
+    "helloGuest": "Merci {{name}} !",
+    "hello": "Merci pour votre séjour !",
+    "intro": "Comment s’est passé votre séjour au {{property}} ?",
+    "question": "Votre note globale",
+    "label_1": "Très décevant",
+    "label_2": "Décevant",
+    "label_3": "Correct",
+    "label_4": "Très bien",
+    "label_5": "Exceptionnel !",
+    "detailsHelp": "En détail (facultatif)",
+    "detail_cleanliness": "Propreté",
+    "detail_welcome": "Accueil",
+    "detail_breakfast": "Petit-déjeuner",
+    "detail_location": "Emplacement",
+    "comment": "Un mot sur votre séjour (facultatif)",
+    "commentLow": "Dites-nous ce qui n’a pas été : nous voulons le corriger",
+    "commentPlaceholder": "Votre message…",
+    "send": "Envoyer mon avis",
+    "error": "Envoi impossible pour le moment, réessayez.",
+    "notStarted": "Vous pourrez donner votre avis à partir de votre arrivée.",
+    "locked": "Votre avis a déjà été enregistré.",
+    "thanksPositive": "Merci, ça nous fait très plaisir !",
+    "sharePublic": "Auriez-vous une minute pour partager votre expérience ? Cela aide énormément un petit riad comme le nôtre.",
+    "leaveOn": "Laisser un avis sur {{platform}}",
+    "copyHint": "Astuce : vous pouvez reprendre le message que vous venez d’écrire.",
+    "seeYou": "Au plaisir de vous accueillir à nouveau.",
+    "thanksNegative": "Merci pour votre franchise",
+    "weWillContact": "Votre message est transmis directement au gérant, qui reviendra vers vous rapidement.",
+    "writeUs": "Nous écrire sur WhatsApp",
+    "edit": "Modifier mon avis",
+    "alsoPublic": "Vous pouvez aussi publier un avis sur :"
+  },
+  "reviews": {
+    "title": "Avis clients",
+    "subtitle": "Les notes de vos voyageurs après leur séjour : les satisfaits partent sur Google ou Booking, les autres arrivent chez vous d’abord.",
+    "count_one": "{{count}} avis",
+    "count_other": "{{count}} avis",
+    "details": "Notes détaillées",
+    "funnel": "Résultats",
+    "happy": "Voyageurs satisfaits ({{threshold}}★ et plus)",
+    "shared": "Ont ouvert une plateforme publique",
+    "todo": "Avis à traiter",
+    "filter_all": "Tous",
+    "filter_todo": "À traiter",
+    "filter_positive": "Satisfaits",
+    "none": "Aucun avis pour l’instant. Envoyez le message « Demande d’avis » (avec {avis}) depuis Messages après le départ.",
+    "noneFiltered": "Aucun avis dans cette catégorie.",
+    "status_new": "À traiter",
+    "status_handled": "Traité",
+    "markHandled": "Marquer traité",
+    "editNote": "Modifier la note",
+    "handledPrompt": "Qu’avez-vous fait ? (geste commercial, réparation…)",
+    "contact": "Rappeler le voyageur",
+    "waSorry": "Bonjour {{guest}}, merci pour votre retour sur votre séjour au {{property}}. Nous sommes désolés et aimerions en parler avec vous.",
+    "howTitle": "Comment ça marche",
+    "how1": "Après le départ, envoyez « Demande d’avis » depuis Messages : le lien {avis} est personnel à chaque séjour.",
+    "how2": "Note de {{threshold}}★ ou plus : le voyageur est invité à publier sur vos plateformes.",
+    "how3": "Note plus basse : le message arrive ici et en notification, pour réagir avant un avis public.",
+    "noLinks": "Ajoutez au moins un lien (Google, Booking…) pour que les voyageurs satisfaits puissent publier leur avis.",
+    "settings": "Vos pages d’avis",
+    "linkLabel": "Lien {{platform}}",
+    "linksHelp": "Google : fiche Google Business → « Demander des avis ». Booking : lien envoyé par Booking après le séjour ou votre page d’établissement.",
+    "threshold": "Proposer les plateformes à partir de",
+    "thresholdOption": "{{n}} étoiles",
+    "saved": "Réglages enregistrés.",
+    "preview": "Voir la page vue par un voyageur"
   }
 }
