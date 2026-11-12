@@ -30,7 +30,7 @@ function Stars({ value, onChange, size = 'lg' }: { value: number; onChange: (n: 
           aria-label={`${n}/5`}
           onMouseEnter={() => setHover(n)}
           onClick={() => onChange(n)}
-          className={`leading-none transition-transform hover:scale-110 ${size === 'lg' ? 'text-[44px]' : 'text-2xl'} ${n <= shown ? 'text-ochre-500' : 'text-sand-200'}`}
+          className={`leading-none transition-transform motion-safe:hover:scale-110 ${size === 'lg' ? 'text-[44px]' : 'text-2xl'} ${n <= shown ? 'text-ochre-500' : 'text-sand-200'}`}
         >
           ★
         </button>

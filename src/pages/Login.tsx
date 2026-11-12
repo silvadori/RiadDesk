@@ -122,11 +122,11 @@ export function Login({ initialMode = 'signIn' }: { initialMode?: 'signIn' | 'si
             )}
             <div>
               <label className="label">{t('auth.email')}</label>
-              <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+              <input className="input" type="email" name="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div>
               <label className="label">{t('auth.password')}</label>
-              <input className="input" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+              <input className="input" type="password" name="password" autoComplete={mode === 'signIn' ? 'current-password' : 'new-password'} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
             {error && <p className="text-sm text-red-600">{error}</p>}
             {info && <p className="text-sm text-emerald-700">{info}</p>}

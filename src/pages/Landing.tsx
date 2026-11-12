@@ -1600,7 +1600,7 @@ export function Landing() {
           {c.features.map((f, i) => (
             <div
               key={f.title}
-              className="flex flex-col rounded-2xl border border-sand-200/80 bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ink/5"
+              className="flex flex-col rounded-2xl border border-sand-200/80 bg-white p-6 transition motion-safe:hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ink/5"
             >
               <div className="flex items-start justify-between">
                 <span className={`flex h-10 w-10 items-center justify-center rounded-lg ${ICON_TINTS[i % 3]}`}>

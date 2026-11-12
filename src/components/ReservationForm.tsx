@@ -137,7 +137,7 @@ export function ReservationForm({
             </div>
             <div>
               <label className="label">{t('reservation.email')}</label>
-              <input className="input" type="email" dir="ltr" value={r.guest_email ?? ''} onChange={(e) => set('guest_email', e.target.value)} />
+              <input className="input" type="email" dir="ltr" autoComplete="off" value={r.guest_email ?? ''} onChange={(e) => set('guest_email', e.target.value)} />
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>

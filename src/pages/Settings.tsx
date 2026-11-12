@@ -80,7 +80,7 @@ function Profile() {
   const [pwdMsg, setPwdMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
   useEffect(() => {
-    if (window.location.hash === '#password') document.getElementById('password')?.scrollIntoView({ behavior: 'smooth' })
+    if (window.location.hash === '#password') document.getElementById('password')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }, [])
 
   async function saveProfile(e: FormEvent) {

@@ -1,5 +1,6 @@
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Dialog } from '../components/Modal'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { PageHeader } from '../components/PageHeader'
@@ -144,12 +145,15 @@ export function Maintenance() {
         ))}
       </div>
 
-      <div className="flex flex-wrap gap-2 border-b border-sand-200">
+      <div className="tabs" role="tablist" aria-label={t('maint.title')}>
         {tabs.map(({ k, badge }) => (
           <button
             key={k}
             onClick={() => setParams(k === 'tickets' ? {} : { tab: k })}
-            className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium ${tab === k ? 'border-ink text-ink' : 'border-transparent text-stone-500 hover:text-ink'}`}
+            type="button"
+            role="tab"
+            aria-selected={tab === k}
+            className="tab"
           >
             {t(`maint.tab_${k}`)}
             {!!badge && <span className="rounded-full bg-brand-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">{badge}</span>}
@@ -403,10 +407,9 @@ function TicketModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 p-4 sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="w-full max-w-2xl space-y-4 rounded-2xl bg-white p-6 shadow-xl">
+    <Dialog onClose={onClose} labelledBy="maint-ticket-title" className="max-w-2xl space-y-4 rounded-2xl bg-white p-6 shadow-xl">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="section-title">{f.id ? (closing ? t('maint.closeTitle') : t('maint.editTicket')) : t('maint.newTicket')}</h2>
+          <h2 id="maint-ticket-title" className="section-title">{f.id ? (closing ? t('maint.closeTitle') : t('maint.editTicket')) : t('maint.newTicket')}</h2>
           <button className="text-2xl leading-none text-stone-400 hover:text-ink" onClick={onClose} aria-label="×">
             ×
           </button>
@@ -618,8 +621,7 @@ function TicketModal({
             </button>
           </div>
         </div>
-      </div>
-    </div>
+    </Dialog>
   )
 }
 

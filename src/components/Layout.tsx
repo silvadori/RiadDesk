@@ -356,7 +356,7 @@ export function Layout() {
                       to={l.to}
                       end={l.to === '/'}
                       className={({ isActive }) =>
-                        `relative flex flex-col items-center gap-1.5 rounded-2xl px-1 py-3 text-center text-[12px] leading-tight font-medium ring-1 transition active:scale-95 ${
+                        `relative flex flex-col items-center gap-1.5 rounded-2xl px-1 py-3 text-center text-[12px] leading-tight font-medium ring-1 transition motion-safe:active:scale-95 ${
                           isActive ? 'bg-ink text-white ring-ink' : 'bg-white text-ink ring-sand-200/70'
                         }`
                       }

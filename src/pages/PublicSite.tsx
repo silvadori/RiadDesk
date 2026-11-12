@@ -163,7 +163,7 @@ export function PublicSite() {
                   </p>
                 </div>
                 <input className="input" required minLength={2} placeholder={t('site.name')} value={name} onChange={(e) => setName(e.target.value)} />
-                <input className="input" required type="email" dir="ltr" placeholder={t('auth.email')} value={email} onChange={(e) => setEmail(e.target.value)} />
+                <input className="input" required type="email" dir="ltr" autoComplete="email" placeholder={t('auth.email')} value={email} onChange={(e) => setEmail(e.target.value)} />
                 <input className="input" dir="ltr" placeholder={t('reservation.phone')} value={phone} onChange={(e) => setPhone(e.target.value)} />
                 <textarea className="input md:col-span-3" rows={2} placeholder={t('site.notes')} value={notes} onChange={(e) => setNotes(e.target.value)} />
                 {error && <p className="text-sm text-red-600 md:col-span-3">{error}</p>}

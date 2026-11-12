@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
-import { PageHeader, Segmented } from '../components/PageHeader'
+import { PageHeader, Tabs } from '../components/PageHeader'
 import { ProGate } from '../components/ProGate'
 import { useApp } from '../lib/AppContext'
 import { Expenses } from './accounting/Expenses'
@@ -22,8 +22,8 @@ export function Accounting() {
   return (
     <div>
       <PageHeader title={t('acc.title')} subtitle={property?.name} />
-      <div className="mb-5 overflow-x-auto">
-        <Segmented value={tab} onChange={(v) => setParams({ tab: v })} options={TABS.map((x) => ({ value: x, label: t(`acc.${x}`) }))} />
+      <div className="mb-5">
+        <Tabs label={t('acc.title')} value={tab} onChange={(v) => setParams({ tab: v })} options={TABS.map((x) => ({ value: x, label: t(`acc.${x}`) }))} />
       </div>
       {tab === 'invoices' && <Invoices />}
       {tab === 'extras' && <Extras />}

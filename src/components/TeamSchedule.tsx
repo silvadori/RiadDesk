@@ -70,7 +70,7 @@ export function TeamSchedule({ staff, leaves, holidays }: { staff: Staff[]; leav
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('shift.title')}>
         <table className="w-full min-w-[820px] text-sm">
           <thead>
             <tr className="bg-sand-50 text-xs text-stone-500">

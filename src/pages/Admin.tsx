@@ -124,7 +124,7 @@ export function Admin() {
 
   useEffect(() => {
     if (!focusId || !rows.length) return
-    document.getElementById(`riad-${focusId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    document.getElementById(`riad-${focusId}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' })
   }, [focusId, rows, location.key])
 
   async function saveSettings(e: FormEvent) {
@@ -232,14 +232,17 @@ export function Admin() {
       />
       {msg && <p className="rounded-xl bg-zellige-50 px-4 py-3 text-sm text-zellige-700">{msg}</p>}
 
-      <div className="flex flex-wrap gap-2 border-b border-sand-200">
+      <div className="tabs" role="tablist" aria-label={'Admin'}>
         {ADMIN_TABS.map((k) => {
           const badge = k === 'subscriptions' ? pendingCount : k === 'support' ? openTicketCount : 0
           return (
             <button
               key={k}
               onClick={() => setParams({ tab: k })}
-              className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition ${tab === k ? 'border-ink text-ink' : 'border-transparent text-stone-500 hover:text-ink'}`}
+              type="button"
+            role="tab"
+            aria-selected={tab === k}
+            className="tab"
             >
               {t(`admin.tab_${k}`)}
               {badge > 0 && <span className="rounded-full bg-brand-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">{badge}</span>}
@@ -250,7 +253,7 @@ export function Admin() {
 
       {tab === 'subscriptions' && (
         <>
-          <section className="card overflow-x-auto p-0">
+          <section className="card overflow-x-auto p-0" tabIndex={0} role="region" aria-label={t('admin.subscriptions')}>
             <div className="eyebrow border-b border-sand-100 p-4">{t('admin.subscriptions')}</div>
             <table className="w-full text-sm">
               <thead className="bg-sand-50 text-xs text-stone-500">

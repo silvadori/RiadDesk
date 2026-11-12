@@ -5,7 +5,8 @@
  *   if (!(await confirmDialog('Supprimer ?', { danger: true }))) return
  *   const note = await promptDialog('Note', 'valeur par défaut')   // null si annulé
  */
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
+import { Dialog } from '../components/Modal'
 import { useTranslation } from 'react-i18next'
 
 interface Request {
@@ -59,14 +60,12 @@ export function DialogHost() {
   const [value, setValue] = useState('')
   const input = useRef<HTMLInputElement>(null)
   const okBtn = useRef<HTMLButtonElement>(null)
+  const msgId = useId()
 
   useEffect(() => {
     if (!req) return
     setValue(req.defaultValue ?? '')
     setTimeout(() => (req.kind === 'prompt' ? input.current?.select() : okBtn.current?.focus()), 30)
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close(req.kind === 'confirm' ? false : null)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
   }, [req])
 
   if (!req) return null
@@ -77,9 +76,10 @@ export function DialogHost() {
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/40 p-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && cancel()}>
-      <form onSubmit={submit} role="dialog" aria-modal className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-2xl">
-        <p className="text-base whitespace-pre-line text-ink">{req.message}</p>
+    // Échap et clic sur le fond = Annuler
+    <Dialog onClose={cancel} labelledBy={msgId} className="max-w-md rounded-2xl bg-white p-6 shadow-2xl backdrop:backdrop-blur-sm">
+      <form onSubmit={submit} className="space-y-4">
+        <p id={msgId} className="text-base whitespace-pre-line text-ink">{req.message}</p>
         {req.kind === 'prompt' && (
           <input ref={input} className="input" type={req.inputType ?? 'text'} value={value} onChange={(e) => setValue(e.target.value)} />
         )}
@@ -95,6 +95,6 @@ export function DialogHost() {
           </button>
         </div>
       </form>
-    </div>
+    </Dialog>
   )
 }

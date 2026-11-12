@@ -4,6 +4,7 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { Logo } from '../components/Layout'
 import { supabase } from '../lib/supabase'
+import { Dialog } from '../components/Modal'
 
 interface Person {
   id: string
@@ -317,7 +318,7 @@ export function TimeClockApp() {
           ) : (
             <button
               onClick={() => setWho(me)}
-              className={`w-full rounded-2xl py-5 text-xl font-semibold text-white shadow-sm active:scale-[0.99] ${me.open_since ? 'bg-ink' : 'bg-zellige-500'}`}
+              className={`w-full rounded-2xl py-5 text-xl font-semibold text-white shadow-sm motion-safe:active:scale-[0.99] ${me.open_since ? 'bg-ink' : 'bg-zellige-500'}`}
             >
               {me.open_since ? `🌙 ${t('clock.punchOut')}` : `👋 ${t('clock.punchIn')}`}
             </button>
@@ -339,7 +340,7 @@ export function TimeClockApp() {
               <button
                 key={p.id}
                 onClick={() => setWho(p)}
-                className={`flex flex-col items-center gap-2 rounded-2xl bg-white p-4 text-center shadow-sm ring-1 transition active:scale-[0.98] ${p.open_since ? 'ring-2 ring-zellige-500' : 'ring-sand-200/70'}`}
+                className={`flex flex-col items-center gap-2 rounded-2xl bg-white p-4 text-center shadow-sm ring-1 transition motion-safe:active:scale-[0.98] ${p.open_since ? 'ring-2 ring-zellige-500' : 'ring-sand-200/70'}`}
               >
                 <span
                   className={`flex h-14 w-14 items-center justify-center rounded-full text-lg font-semibold text-white ${p.open_since ? 'bg-zellige-500' : 'bg-stone-300'}`}
@@ -393,11 +394,13 @@ export function TimeClockApp() {
 
       {/* Saisie du code personnel */}
       {who && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 p-4 sm:items-center"
-          onMouseDown={(e) => e.target === e.currentTarget && !busy && close()}
+        <Dialog
+          onClose={() => !busy && close()}
+          dismissible={!busy}
+          label={who.name}
+          frame="mx-auto mt-auto mb-4 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm overflow-y-auto backdrop:bg-ink/50 sm:m-auto"
+          className="rounded-3xl bg-white p-6 shadow-xl"
         >
-          <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-xl">
             <div className="text-center">
               <div className="font-display text-xl font-semibold text-ink">{who.name}</div>
               <div className="mt-1 text-sm text-stone-500">{who.open_since ? t('clock.willOut') : t('clock.willIn')}</div>
@@ -421,7 +424,7 @@ export function TimeClockApp() {
                       type="button"
                       disabled={!!busy || (d === 'OK' && pin.length < 4)}
                       onClick={() => press(d)}
-                      className={`h-16 rounded-2xl text-2xl font-semibold transition active:scale-95 disabled:opacity-40 ${
+                      className={`h-16 rounded-2xl text-2xl font-semibold transition motion-safe:active:scale-95 disabled:opacity-40 ${
                         d === 'OK' ? 'bg-zellige-500 text-white' : d === '⌫' ? 'bg-sand-100 text-ink-soft' : 'bg-sand-50 text-ink ring-1 ring-sand-200'
                       }`}
                     >
@@ -436,8 +439,7 @@ export function TimeClockApp() {
                 {t('common.cancel')}
               </button>
             )}
-          </div>
-        </div>
+        </Dialog>
       )}
     </div>
   )

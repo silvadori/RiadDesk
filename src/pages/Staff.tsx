@@ -2,7 +2,7 @@ import { addMonths, differenceInCalendarDays, format, parseISO } from 'date-fns'
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal } from '../components/Modal'
-import { Kpi, PageHeader, Segmented } from '../components/PageHeader'
+import { Kpi, PageHeader, Tabs } from '../components/PageHeader'
 import { TimeClock } from '../components/TimeClock'
 import { useSearchParams } from 'react-router-dom'
 import { useApp } from '../lib/AppContext'
@@ -181,7 +181,8 @@ export function Staff() {
         }
       />
 
-      <Segmented
+      <Tabs
+        label={t('nav.staff')}
         value={tab}
         onChange={(v) => setParams(v === 'team' ? {} : { tab: v })}
         options={[
@@ -259,7 +260,7 @@ export function Staff() {
                 </button>
               </div>
             )}
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('hr2.payrollTitle')}>
               <table className="w-full text-sm">
                 <thead className="border-y border-sand-200 bg-sand-50 text-[11px] tracking-wider text-stone-500 uppercase">
                   <tr>
@@ -545,7 +546,7 @@ function StaffForm({ initial, onClose, onSaved }: { initial: Partial<StaffT>; on
         {field(t('hr.role'), <input className="input" placeholder={t('hr2.rolePh')} value={s.role ?? ''} onChange={(e) => set('role', e.target.value)} />)}
         {field(t('hr.phone'), <input className="input" dir="ltr" value={s.phone ?? ''} onChange={(e) => set('phone', e.target.value)} />)}
         {field(t('hr2.address'), <input className="input" value={s.address ?? ''} onChange={(e) => set('address', e.target.value)} />, true)}
-        {field(t('auth.email'), <input className="input" type="email" dir="ltr" value={s.email ?? ''} onChange={(e) => set('email', e.target.value)} />)}
+        {field(t('auth.email'), <input className="input" type="email" dir="ltr" autoComplete="off" value={s.email ?? ''} onChange={(e) => set('email', e.target.value)} />)}
         {field(t('hr2.birthDate'), <input className="input" type="date" value={s.birth_date ?? ''} onChange={(e) => set('birth_date', e.target.value)} />)}
         {field(t('hr2.cin'), <input className="input" value={s.cin ?? ''} onChange={(e) => set('cin', e.target.value.toUpperCase())} />)}
         {field(t('hr.cnss'), <input className="input" value={s.cnss_number ?? ''} onChange={(e) => set('cnss_number', e.target.value)} />)}

@@ -199,7 +199,7 @@ export function Reports() {
 
           <section className="card p-0 print:break-inside-avoid">
             <h2 className="section-title border-b border-sand-100 px-5 py-3">{t('reports.byRoom')}</h2>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('reports.byRoom')}>
               <table className="w-full text-sm">
                 <thead className="text-xs text-stone-500">
                   <tr>

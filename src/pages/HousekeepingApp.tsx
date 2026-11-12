@@ -178,7 +178,7 @@ export function HousekeepingApp() {
                       {g.help && <p className="text-xs text-stone-500">{g.help}</p>}
                     </div>
                     {g.rooms.map((r) => (
-                      <button key={r.id} onClick={() => setOpenId(r.id)} className="flex w-full items-center gap-3 rounded-2xl bg-white p-4 text-start shadow-sm active:scale-[0.99]">
+                      <button key={r.id} onClick={() => setOpenId(r.id)} className="flex w-full items-center gap-3 rounded-2xl bg-white p-4 text-start shadow-sm motion-safe:active:scale-[0.99]">
                         <div className="min-w-0 flex-1">
                           <div className="font-medium">{r.name}</div>
                           <div className="text-xs text-stone-500">

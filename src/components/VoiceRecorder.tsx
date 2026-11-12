@@ -94,7 +94,7 @@ export function VoiceRecorder({ value, onChange, disabled }: { value: VoiceNote 
     <div className="space-y-1">
       {recording ? (
         <button type="button" onClick={stop} className="flex w-full items-center justify-center gap-3 rounded-2xl bg-red-600 py-4 text-base font-semibold text-white">
-          <span className="h-3 w-3 animate-pulse rounded-full bg-white" />
+          <span className="h-3 w-3 motion-safe:animate-pulse rounded-full bg-white" />
           {t('voice.stop')} · {mmss(seconds)} / {mmss(MAX_SECONDS)}
         </button>
       ) : (

@@ -228,7 +228,7 @@ function PricingInner() {
             {t('pricing.apply', { count: changes.length })}
           </button>
         </div>
-        <div className="overflow-x-auto rounded-2xl border border-sand-200 bg-white" dir="ltr">
+        <div className="overflow-x-auto rounded-2xl border border-sand-200 bg-white" tabIndex={0} role="region" aria-label={t('nav.pricing')} dir="ltr">
           <table className="text-xs">
             <thead>
               <tr>

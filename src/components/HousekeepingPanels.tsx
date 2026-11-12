@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useApp } from '../lib/AppContext'
 import { supabase } from '../lib/supabase'
 import { confirmDialog } from '../lib/dialog'
+import { Dialog } from './Modal'
 
 /** QR code de la web app ménage + code PIN du responsable */
 export function HousekeepingQr() {
@@ -315,9 +316,12 @@ export function HousekeepingLog({ day, refreshKey }: { day: string; refreshKey: 
       </section>
 
       {zoom && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={() => setZoom(null)}>
-          <img src={zoom} alt="" className="max-h-full max-w-full rounded-xl" />
-        </div>
+        // agrandissement de la photo : clic n'importe où (ou Échap) pour fermer
+        <Dialog onClose={() => setZoom(null)} label="Photo" frame="m-auto max-h-[calc(100dvh-2rem)] max-w-[calc(100%-2rem)] backdrop:bg-black/80" className="overflow-hidden bg-transparent">
+          <button type="button" className="block" onClick={() => setZoom(null)}>
+            <img src={zoom} alt="" className="max-h-[calc(100dvh-2rem)] max-w-full rounded-xl" />
+          </button>
+        </Dialog>
       )}
     </div>
   )

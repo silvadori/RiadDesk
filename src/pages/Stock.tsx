@@ -1,5 +1,6 @@
 import { format, parseISO } from 'date-fns'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Dialog } from '../components/Modal'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { PageHeader } from '../components/PageHeader'
@@ -120,12 +121,15 @@ export function Stock() {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 border-b border-sand-200">
+      <div className="tabs" role="tablist" aria-label={t('stock.title')}>
         {(['stock', 'shopping', 'history'] as Tab[]).map((k) => (
           <button
             key={k}
             onClick={() => setParams(k === 'stock' ? {} : { tab: k })}
-            className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium ${tab === k ? 'border-ink text-ink' : 'border-transparent text-stone-500 hover:text-ink'}`}
+            type="button"
+            role="tab"
+            aria-selected={tab === k}
+            className="tab"
           >
             {t(`stock.tab_${k}`)}
             {k === 'shopping' && low.length > 0 && (
@@ -614,19 +618,14 @@ function History({ items }: { items: StockItem[] }) {
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 p-4 sm:items-center"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow-xl">
+    <Dialog onClose={onClose} labelledBy="stock-modal-title" className="max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow-xl">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="section-title">{title}</h2>
+          <h2 id="stock-modal-title" className="section-title">{title}</h2>
           <button className="text-2xl leading-none text-stone-400 hover:text-ink" onClick={onClose} aria-label="×">
             ×
           </button>
         </div>
         {children}
-      </div>
-    </div>
+    </Dialog>
   )
 }

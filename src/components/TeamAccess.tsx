@@ -282,7 +282,7 @@ export function TeamAccess() {
             </div>
             <div>
               <label className="label">{t('team.email')}</label>
-              <input className="input" type="email" dir="ltr" value={form.email} maxLength={200} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+              <input className="input" type="email" dir="ltr" autoComplete="off" value={form.email} maxLength={200} onChange={(e) => setForm({ ...form, email: e.target.value })} />
             </div>
           </div>
           <AccessEditor job={form.job} perms={form.perms} onChange={(job, perms) => setForm({ ...form, job, perms })} />

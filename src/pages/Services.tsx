@@ -149,12 +149,15 @@ export function Services() {
       <PageHeader title={t('services.title')} subtitle={t('services.subtitle')} />
       {msg && <p className="rounded-xl bg-zellige-50 px-4 py-2.5 text-sm text-zellige-700">{msg}</p>}
 
-      <div className="flex flex-wrap gap-2 border-b border-sand-200">
+      <div className="tabs" role="tablist" aria-label={t('services.title')}>
         {(['requests', 'catalog'] as Tab[]).map((k) => (
           <button
             key={k}
             onClick={() => setParams({ tab: k })}
-            className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium ${tab === k ? 'border-ink text-ink' : 'border-transparent text-stone-500 hover:text-ink'}`}
+            type="button"
+            role="tab"
+            aria-selected={tab === k}
+            className="tab"
           >
             {t(`services.tab_${k}`)}
             {k === 'requests' && pending > 0 && <span className="rounded-full bg-brand-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">{pending}</span>}

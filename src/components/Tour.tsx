@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { useApp } from '../lib/AppContext'
 import { supabase } from '../lib/supabase'
 import type { Module } from '../lib/access'
+import { Dialog } from './Modal'
 
 /**
  * Tutoriel de première utilisation : quelques écrans qui présentent RiadDesk,
@@ -98,10 +99,13 @@ export function Tour() {
   const bullets = t(`tour.${step.key}.points`, { returnObjects: true, defaultValue: [] }) as string[]
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/50 backdrop-blur-[2px] sm:items-center sm:p-4 print:hidden"
-      role="dialog"
-      aria-modal="true"
+    // Échap = « Passer » ; le clic sur le fond ne ferme pas le tutoriel
+    <Dialog
+      onClose={close}
+      dismissible={false}
+      label={t('tour.replay')}
+      frame="mx-auto mt-auto mb-0 w-full max-w-lg overflow-visible backdrop:bg-ink/50 backdrop:backdrop-blur-[2px] sm:m-auto print:hidden"
+      className="bg-transparent"
     >
       <div
         className="flex max-h-[100dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-[92vh] sm:rounded-3xl"
@@ -119,7 +123,7 @@ export function Tour() {
         <div className="relative flex h-52 shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-sand-100 via-sand-50 to-brand-50 sm:h-56">
           <div className="pointer-events-none absolute -top-10 -end-10 h-40 w-40 rounded-full bg-brand-100/60" />
           <div className="pointer-events-none absolute -bottom-12 -start-8 h-36 w-36 rounded-full bg-zellige-50/70" />
-          <div key={step.key} className="relative animate-[tourIn_.35s_ease-out]">
+          <div key={step.key} className="relative motion-safe:animate-[tourIn_.35s_ease-out]">
             {step.art}
           </div>
           <button
@@ -131,7 +135,7 @@ export function Tour() {
         </div>
 
         {/* texte */}
-        <div key={`txt-${step.key}`} className="min-h-[17rem] flex-1 overflow-y-auto px-6 pt-5 pb-2 animate-[tourIn_.35s_ease-out]">
+        <div key={`txt-${step.key}`} className="min-h-[17rem] flex-1 overflow-y-auto px-6 pt-5 pb-2 motion-safe:animate-[tourIn_.35s_ease-out]">
           <div className="eyebrow mb-1 text-brand-600">
             {i + 1} / {steps.length}
           </div>
@@ -186,7 +190,7 @@ export function Tour() {
           </div>
         </div>
       </div>
-    </div>
+    </Dialog>
   )
 }
 

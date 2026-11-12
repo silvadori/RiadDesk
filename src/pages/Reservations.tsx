@@ -116,7 +116,7 @@ export function Reservations() {
         )}
       </div>
 
-      <div className="hidden overflow-x-auto rounded-xl border border-stone-200 bg-white md:block">
+      <div className="hidden overflow-x-auto rounded-xl border border-stone-200 bg-white md:block" tabIndex={0} role="region" aria-label={t('nav.reservations')}>
         <table className="w-full text-sm">
           <thead className="bg-stone-50 text-start text-xs text-stone-500">
             <tr>

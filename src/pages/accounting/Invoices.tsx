@@ -68,7 +68,7 @@ export function Invoices() {
           + {t('acc.newInvoice')}
         </button>
       </div>
-      <div className="card overflow-x-auto p-0">
+      <div className="card overflow-x-auto p-0" tabIndex={0} role="region" aria-label={t('acc.invoices')}>
         <table className="w-full text-sm">
           <thead className="bg-sand-50 text-xs text-stone-500">
             <tr>

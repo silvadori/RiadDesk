@@ -154,12 +154,15 @@ export function Reviews() {
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         {/* Liste des avis */}
         <div className="space-y-3">
-          <div className="flex flex-wrap gap-2 border-b border-sand-200">
+          <div className="tabs" role="tablist" aria-label={t('reviews.title')}>
             {(['all', 'todo', 'positive'] as Filter[]).map((k) => (
               <button
                 key={k}
                 onClick={() => setParams(k === 'all' ? {} : { f: k })}
-                className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium ${filter === k ? 'border-ink text-ink' : 'border-transparent text-stone-500 hover:text-ink'}`}
+                type="button"
+            role="tab"
+            aria-selected={filter === k}
+            className="tab"
               >
                 {t(`reviews.filter_${k}`)}
                 {k === 'todo' && stats.todo > 0 && <span className="rounded-full bg-brand-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">{stats.todo}</span>}

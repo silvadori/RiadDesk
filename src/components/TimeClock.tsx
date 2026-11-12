@@ -10,6 +10,7 @@ import { whatsappLink } from '../lib/messages'
 import { crossesMidnight, dayPlan, type ShiftOverride } from '../lib/schedule'
 import { supabase } from '../lib/supabase'
 import type { Staff, StaffLeave } from '../lib/types'
+import { Dialog } from './Modal'
 
 interface Entry {
   id: string
@@ -332,7 +333,7 @@ export function TimeClock({ staff, leaves, holidays }: { staff: Staff[]; leaves:
       {/* Borne de pointage */}
       <section className="card grid gap-6 md:grid-cols-[200px_1fr]">
         <div className="flex flex-col items-center gap-2">
-          {qr ? <img src={qr} alt="" className="w-48 rounded-xl ring-1 ring-sand-200" /> : <div className="h-48 w-48 animate-pulse rounded-xl bg-sand-100" />}
+          {qr ? <img src={qr} alt="" className="w-48 rounded-xl ring-1 ring-sand-200" /> : <div className="h-48 w-48 motion-safe:animate-pulse rounded-xl bg-sand-100" />}
           <button className="text-xs text-stone-500 underline" onClick={() => window.print()}>
             {t('clock.print')}
           </button>
@@ -462,7 +463,7 @@ export function TimeClock({ staff, leaves, holidays }: { staff: Staff[]; leaves:
         <h2 className="section-title border-b border-sand-100 px-5 py-3">
           {t('clock.today')} · <span className="font-normal text-stone-500 first-letter:uppercase">{format(new Date(), 'EEEE d MMMM', { locale })}</span>
         </h2>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('clock.today')}>
           <table className="w-full text-sm">
             <thead className="text-xs text-stone-500">
               <tr>
@@ -501,7 +502,7 @@ export function TimeClock({ staff, leaves, holidays }: { staff: Staff[]; leaves:
             ⬇ CSV
           </button>
         </div>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('clock.monthTitle')}>
           <table className="w-full text-sm">
             <thead className="text-xs text-stone-500">
               <tr>
@@ -606,9 +607,8 @@ export function TimeClock({ staff, leaves, holidays }: { staff: Staff[]; leaves:
       </section>
 
       {invite && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onMouseDown={(e) => e.target === e.currentTarget && setInvite(null)}>
-          <div className="w-full max-w-md space-y-3 rounded-2xl bg-white p-6 shadow-xl">
-            <h2 className="section-title">📱 {t('clock.inviteTitle', { name: nameOf(invite.s) })}</h2>
+        <Dialog onClose={() => setInvite(null)} labelledBy="clock-invite-title" className="max-w-md space-y-3 rounded-2xl bg-white p-6 shadow-xl">
+            <h2 id="clock-invite-title" className="section-title">📱 {t('clock.inviteTitle', { name: nameOf(invite.s) })}</h2>
             <p className="text-sm text-ink-soft">{t('clock.inviteHelp')}</p>
             <code className="block rounded-lg bg-sand-50 p-2 text-xs break-all text-ink-soft" dir="ltr">
               {invite.url}
@@ -635,14 +635,12 @@ export function TimeClock({ staff, leaves, holidays }: { staff: Staff[]; leaves:
                 OK
               </button>
             </div>
-          </div>
-        </div>
+        </Dialog>
       )}
 
       {edit && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onMouseDown={(e) => e.target === e.currentTarget && setEdit(null)}>
-          <div className="w-full max-w-md space-y-3 rounded-2xl bg-white p-6 shadow-xl">
-            <h2 className="section-title">{edit.entry.id ? t('clock.editEntry') : t('clock.addManual')}</h2>
+        <Dialog onClose={() => setEdit(null)} labelledBy="clock-edit-title" className="max-w-md space-y-3 rounded-2xl bg-white p-6 shadow-xl">
+            <h2 id="clock-edit-title" className="section-title">{edit.entry.id ? t('clock.editEntry') : t('clock.addManual')}</h2>
             <div>
               <label className="label">{t('clock.in')}</label>
               <input type="datetime-local" className="input" value={edit.inV} onChange={(e) => setEdit({ ...edit, inV: e.target.value })} />
@@ -669,8 +667,7 @@ export function TimeClock({ staff, leaves, holidays }: { staff: Staff[]; leaves:
                 {t('common.save')}
               </button>
             </div>
-          </div>
-        </div>
+        </Dialog>
       )}
     </div>
   )
