@@ -22,7 +22,11 @@ import {
 import { supabase } from '../lib/supabase'
 
 type Tab = 'stock' | 'shopping' | 'history'
-const LEVEL_CHIP = { out: 'bg-red-50 text-red-700 ring-red-200', low: 'bg-amber-50 text-amber-800 ring-amber-200', ok: 'bg-zellige-50 text-zellige-700 ring-zellige-500/30' }
+const LEVEL_CHIP = {
+  out: 'bg-red-50 text-red-700 ring-red-200',
+  low: 'bg-amber-50 text-amber-800 ring-amber-200',
+  ok: 'bg-zellige-50 text-zellige-700 ring-zellige-500/30',
+}
 
 /** Stock et achats */
 export function Stock() {
@@ -69,6 +73,13 @@ export function Stock() {
   }
 
   /** Consommation rapide d'une unité */
+  /** Supprimer un article : il disparaît de la liste, son historique d'achats est conservé */
+  async function removeItem(i: StockItem) {
+    if (!(await confirmDialog(t('stock.deleteConfirm', { name: i.name }), { danger: true, okLabel: t('common.delete') }))) return
+    const { error } = await supabase.from('stock_items').update({ active: false }).eq('id', i.id)
+    if (!error) setItems((cur) => cur.filter((x) => x.id !== i.id))
+  }
+
   async function useOne(i: StockItem) {
     if (!property || Number(i.quantity) <= 0) return
     setItems((cur) => cur.map((x) => (x.id === i.id ? { ...x, quantity: Number(x.quantity) - 1 } : x)))
@@ -117,7 +128,9 @@ export function Stock() {
             className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium ${tab === k ? 'border-ink text-ink' : 'border-transparent text-stone-500 hover:text-ink'}`}
           >
             {t(`stock.tab_${k}`)}
-            {k === 'shopping' && low.length > 0 && <span className="rounded-full bg-brand-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">{low.length}</span>}
+            {k === 'shopping' && low.length > 0 && (
+              <span className="rounded-full bg-brand-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">{low.length}</span>
+            )}
           </button>
         ))}
       </div>
@@ -169,10 +182,18 @@ export function Stock() {
                             {qty(i.quantity)} <span className="text-xs font-normal text-stone-500">{t(`stock.unit_${i.unit}`)}</span>
                           </div>
                           <div className="flex gap-1.5">
-                            <button className="btn-ghost px-2.5 py-1.5 text-xs" title={t('stock.useOne')} onClick={() => useOne(i)} disabled={Number(i.quantity) <= 0}>
+                            <button
+                              className="btn-ghost px-2.5 py-1.5 text-xs"
+                              title={t('stock.useOne')}
+                              onClick={() => useOne(i)}
+                              disabled={Number(i.quantity) <= 0}
+                            >
                               −1
                             </button>
-                            <button className="btn bg-zellige-500 px-2.5 py-1.5 text-xs text-white hover:bg-zellige-700" onClick={() => setMoving({ item: i, kind: 'in' })}>
+                            <button
+                              className="btn bg-zellige-500 px-2.5 py-1.5 text-xs text-white hover:bg-zellige-700"
+                              onClick={() => setMoving({ item: i, kind: 'in' })}
+                            >
                               + {t('stock.in')}
                             </button>
                             <button className="btn-ghost px-2.5 py-1.5 text-xs" onClick={() => setMoving({ item: i, kind: 'out' })}>
@@ -180,6 +201,22 @@ export function Stock() {
                             </button>
                             <button className="btn-ghost px-2.5 py-1.5 text-xs" onClick={() => setMoving({ item: i, kind: 'count' })}>
                               {t('stock.count')}
+                            </button>
+                            <button
+                              className="btn-ghost px-2.5 py-1.5 text-xs"
+                              title={t('common.edit')}
+                              aria-label={t('common.edit')}
+                              onClick={() => setEditing(i)}
+                            >
+                              ✎
+                            </button>
+                            <button
+                              className="btn border border-red-200 bg-white px-2.5 py-1.5 text-xs text-red-600 hover:bg-red-50"
+                              title={t('common.delete')}
+                              aria-label={t('common.delete')}
+                              onClick={() => removeItem(i)}
+                            >
+                              🗑
                             </button>
                           </div>
                         </li>
@@ -221,7 +258,10 @@ function ItemModal({ initial, onClose, onSaved }: { initial: Partial<StockItem>;
       supplier: f.supplier?.trim() || null,
     }
     const { error } = f.id
-      ? await supabase.from('stock_items').update({ ...row, updated_at: new Date().toISOString() }).eq('id', f.id)
+      ? await supabase
+          .from('stock_items')
+          .update({ ...row, updated_at: new Date().toISOString() })
+          .eq('id', f.id)
       : await supabase.from('stock_items').insert({ ...row, quantity: num(f.quantity) ?? 0 })
     if (error) return setError(error.message)
     onSaved()
@@ -243,7 +283,9 @@ function ItemModal({ initial, onClose, onSaved }: { initial: Partial<StockItem>;
   return (
     <Modal title={f.id ? t('stock.editItem') : t('stock.addItem')} onClose={onClose}>
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="sm:col-span-2">{field(t('stock.name'), <input className="input" value={f.name ?? ''} maxLength={120} onChange={(e) => setF({ ...f, name: e.target.value })} />)}</div>
+        <div className="sm:col-span-2">
+          {field(t('stock.name'), <input className="input" value={f.name ?? ''} maxLength={120} onChange={(e) => setF({ ...f, name: e.target.value })} />)}
+        </div>
         {field(
           t('stock.category'),
           <select className="input" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value as StockCategory })}>
@@ -264,11 +306,59 @@ function ItemModal({ initial, onClose, onSaved }: { initial: Partial<StockItem>;
             ))}
           </select>,
         )}
-        {!f.id && field(t('stock.currentQty'), <input type="number" min={0} className="input" value={f.quantity ?? ''} onChange={(e) => setF({ ...f, quantity: e.target.value as unknown as number })} />)}
-        {field(t('stock.min'), <input type="number" min={0} className="input" value={f.min_quantity ?? ''} onChange={(e) => setF({ ...f, min_quantity: e.target.value as unknown as number })} />)}
-        {field(t('stock.target'), <input type="number" min={0} className="input" value={f.target_quantity ?? ''} onChange={(e) => setF({ ...f, target_quantity: e.target.value as unknown as number })} />)}
-        {field(t('stock.unitCost'), <input type="number" min={0} className="input" value={f.unit_cost_mad ?? ''} onChange={(e) => setF({ ...f, unit_cost_mad: e.target.value as unknown as number })} />)}
-        <div className="sm:col-span-2">{field(t('stock.supplier'), <input className="input" value={f.supplier ?? ''} maxLength={120} onChange={(e) => setF({ ...f, supplier: e.target.value })} placeholder={t('stock.supplierPlaceholder')} />)}</div>
+        {!f.id &&
+          field(
+            t('stock.currentQty'),
+            <input
+              type="number"
+              min={0}
+              className="input"
+              value={f.quantity ?? ''}
+              onChange={(e) => setF({ ...f, quantity: e.target.value as unknown as number })}
+            />,
+          )}
+        {field(
+          t('stock.min'),
+          <input
+            type="number"
+            min={0}
+            className="input"
+            value={f.min_quantity ?? ''}
+            onChange={(e) => setF({ ...f, min_quantity: e.target.value as unknown as number })}
+          />,
+        )}
+        {field(
+          t('stock.target'),
+          <input
+            type="number"
+            min={0}
+            className="input"
+            value={f.target_quantity ?? ''}
+            onChange={(e) => setF({ ...f, target_quantity: e.target.value as unknown as number })}
+          />,
+        )}
+        {field(
+          t('stock.unitCost'),
+          <input
+            type="number"
+            min={0}
+            className="input"
+            value={f.unit_cost_mad ?? ''}
+            onChange={(e) => setF({ ...f, unit_cost_mad: e.target.value as unknown as number })}
+          />,
+        )}
+        <div className="sm:col-span-2">
+          {field(
+            t('stock.supplier'),
+            <input
+              className="input"
+              value={f.supplier ?? ''}
+              maxLength={120}
+              onChange={(e) => setF({ ...f, supplier: e.target.value })}
+              placeholder={t('stock.supplierPlaceholder')}
+            />,
+          )}
+        </div>
       </div>
       <p className="text-xs text-stone-500">{t('stock.minHelp')}</p>
       {error && <p className="rounded-lg bg-red-50 p-2 text-sm text-red-700">{error}</p>}
@@ -335,9 +425,7 @@ function MoveModal({ item, kind, onClose, onSaved }: { item: StockItem; kind: St
           <input className="input" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
         </div>
       </div>
-      <p className="text-sm text-stone-600">
-        {t('stock.afterMove', { before: qty(item.quantity), after: qty(after), unit: t(`stock.unit_${item.unit}`) })}
-      </p>
+      <p className="text-sm text-stone-600">{t('stock.afterMove', { before: qty(item.quantity), after: qty(after), unit: t(`stock.unit_${item.unit}`) })}</p>
       {error && <p className="rounded-lg bg-red-50 p-2 text-sm text-red-700">{error}</p>}
       <div className="flex justify-end gap-2">
         <button className="btn-ghost" onClick={onClose}>
@@ -362,7 +450,9 @@ function ShoppingList({ items, onDone }: { items: StockItem[]; onDone: () => voi
   const [msg, setMsg] = useState<string | null>(null)
 
   useEffect(() => {
-    setLines(Object.fromEntries(list.map((i) => [i.id, { on: true, q: String(toBuy(i)), cost: i.unit_cost_mad != null ? String(Number(i.unit_cost_mad)) : '' }])))
+    setLines(
+      Object.fromEntries(list.map((i) => [i.id, { on: true, q: String(toBuy(i)), cost: i.unit_cost_mad != null ? String(Number(i.unit_cost_mad)) : '' }])),
+    )
   }, [list])
 
   const chosen = list.filter((i) => lines[i.id]?.on && Number(lines[i.id]?.q) > 0)
@@ -502,7 +592,9 @@ function History({ items }: { items: StockItem[] }) {
           return (
             <li key={m.id} className="flex flex-wrap items-center gap-3 px-5 py-2 text-sm">
               <span className="w-28 text-xs text-stone-500">{format(parseISO(m.created_at), 'd MMM HH:mm', { locale })}</span>
-              <span className={`chip ${m.kind === 'in' ? 'bg-zellige-50 text-zellige-700 ring-zellige-500/30' : m.kind === 'out' ? 'bg-sand-100 text-stone-600 ring-sand-200' : 'bg-amber-50 text-amber-800 ring-amber-200'}`}>
+              <span
+                className={`chip ${m.kind === 'in' ? 'bg-zellige-50 text-zellige-700 ring-zellige-500/30' : m.kind === 'out' ? 'bg-sand-100 text-stone-600 ring-sand-200' : 'bg-amber-50 text-amber-800 ring-amber-200'}`}
+              >
                 {t(`stock.kind_${m.kind}`)}
               </span>
               <span className="flex-1 font-medium text-ink">{it?.name ?? '—'}</span>
@@ -522,7 +614,10 @@ function History({ items }: { items: StockItem[] }) {
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 p-4 sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 p-4 sm:items-center"
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
       <div className="w-full max-w-lg space-y-4 rounded-2xl bg-white p-6 shadow-xl">
         <div className="flex items-start justify-between gap-3">
           <h2 className="section-title">{title}</h2>

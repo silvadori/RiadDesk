@@ -23,6 +23,8 @@ import { Maintenance } from './pages/Maintenance'
 import { Stock } from './pages/Stock'
 import { Reports } from './pages/Reports'
 import { Invitation } from './pages/Invitation'
+import { LegalNotice, PrivacyPolicy } from './pages/LegalPages'
+import { TimeClockApp } from './pages/TimeClockApp'
 import { Onboarding } from './pages/Onboarding'
 import { Reservations } from './pages/Reservations'
 import { Planning } from './pages/Planning'
@@ -104,9 +106,12 @@ export default function App() {
         <Route path="/site/:slug" element={<PublicSite />} />
         {/* Web app ménage (QR code) : sans connexion */}
         <Route path="/menage/:token" element={<HousekeepingApp />} />
+        <Route path="/pointage/:token" element={<TimeClockApp />} />
         <Route path="/livret/:token" element={<GuidebookPublic />} />
         <Route path="/avis/:token" element={<ReviewPublic />} />
         <Route path="/landing" element={<Landing />} />
+        <Route path="/mentions-legales" element={<LegalNotice />} />
+        <Route path="/confidentialite" element={<PrivacyPolicy />} />
         <Route
           path="/invitation/:token"
           element={

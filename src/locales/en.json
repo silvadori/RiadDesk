@@ -43,7 +43,13 @@
     "switchToSignIn": "Already have an account? Sign in",
     "checkEmail": "Check your email to confirm your account.",
     "firstName": "First name",
-    "lastName": "Last name"
+    "lastName": "Last name",
+    "checkEmailTitle": "Check your email",
+    "checkEmailBody": "Your account has been created. To activate it, click the confirmation link we just sent to",
+    "checkEmailSpam": "Nothing after a few minutes? Check your spam folder.",
+    "confirmedSignIn": "I’ve confirmed, sign me in",
+    "resend": "Resend the confirmation email",
+    "resent": "Email sent again"
   },
   "setup": {
     "title": "Supabase configuration missing",
@@ -290,7 +296,15 @@
     "resolve": "Mark resolved",
     "noIssues": "No open reports.",
     "noLog": "No activity today.",
-    "ctrlVoice": "Supervisor check"
+    "ctrlVoice": "Supervisor check",
+    "free": "Free to clean",
+    "waitingGuest": "Guest still here",
+    "stayoverGroup": "Stayovers",
+    "ready": "Ready",
+    "guestLeft": "Guest left",
+    "guestLeftAt": "Guest left at {{time}}",
+    "undoLeft": "Undo",
+    "depStill": "Departure · guest still here"
   },
   "stats": {
     "title": "Statistics",
@@ -515,7 +529,20 @@
     "addPhoto": "Add a photo",
     "removePhoto": "Remove photo",
     "needPhotoOrVoice": "Add a photo or a voice message",
-    "ctrlMediaHelp": "A problem? Describe it by voice 🎤 or photograph it 📷 (up to 6 photos)."
+    "ctrlMediaHelp": "A problem? Describe it by voice 🎤 or photograph it 📷 (up to 6 photos).",
+    "freeToDo": "Free rooms to clean",
+    "freeToDoHelp": "Guest gone or room empty: you can go in. Today’s arrivals first.",
+    "waitingGuest": "Departure: guest still in the room",
+    "waitingGuestHelp": "Wait until the guest leaves. Tap the room, then “The guest has left”.",
+    "stayovers": "Stayovers (guest staying)",
+    "allDone": "No room to clean right now ✓",
+    "depStill": "Departure · guest still here",
+    "depLeft": "Departure · guest gone",
+    "arrivalCount_one": "Arriving today ({{count}} guest)",
+    "arrivalCount_other": "Arriving today ({{count}} guests)",
+    "arrivalCount": "Arriving today ({{count}} guests)",
+    "guestStillThere": "The guest hasn’t left yet. Only start cleaning once the room is free.",
+    "guestLeft": "The guest has left"
   },
   "zoho": {
     "setupIntro": "To connect Zoho Books, first create an application at Zoho (once):",
@@ -1048,6 +1075,12 @@
       "help": "On the 1st of each month, last month’s figures.",
       "title": "Monthly report ready",
       "body": "Occupancy {{occupancy}} % · {{revenue}} MAD"
+    },
+    "maintenance_new": {
+      "label": "New issues",
+      "help": "An issue is reported by the team (maintenance).",
+      "title": "New issue: {{title}}",
+      "body": "{{room}} · reported by {{author}}"
     }
   },
   "desktop": {
@@ -1189,7 +1222,7 @@
     "persons": "People",
     "phone": "Phone / WhatsApp",
     "note": "Details (flight, allergies…)",
-    "sendOrder": "Send request · {{total}} MAD",
+    "sendOrder": "Send request · {{total}}",
     "payOnSite": "Pay on site, at the riad.",
     "orderSent": "Request sent! We will confirm shortly.",
     "orderError": "Could not send, please retry or message us on WhatsApp."
@@ -1233,7 +1266,11 @@
     "kind_excursion": "Excursion",
     "kind_cooking": "Cooking class",
     "kind_breakfast": "Breakfast",
-    "kind_other": "Other"
+    "kind_other": "Other",
+    "currencyTitle": "Catalogue currency",
+    "currencyHelp": "Currency shown to guests in the guidebook. Accounting stays in dirhams (converted at the rate here).",
+    "rate": "Exchange rate",
+    "currencyConfirm": "Switch the catalogue to {{to}}? Current prices will be converted automatically (1 € = {{rate}} MAD); you can adjust them afterwards."
   },
   "review": {
     "pageTitle": "Your review",
@@ -1485,13 +1522,16 @@
     "leave": "Leave this riad",
     "leaveConfirm": "Leave {{property}}? You will lose access unless invited again.",
     "mod_stock": "Stock & purchases",
-    "modHelp_stock": "linen, products, shopping"
+    "modHelp_stock": "linen, products, shopping",
+    "adjustedHint": "{{job}} role kept, with adjusted access.",
+    "mod_bookings_create": "Add bookings",
+    "modHelp_bookings_create": "new bookings (planning and list)"
   },
   "invite": {
     "notFound": "This invitation does not exist or was cancelled.",
     "hello": "Hello!",
     "helloName": "Hello {{name}}!",
-    "body": "You are invited to join {{property}} on RiadDesk as {{job}}.",
+    "body": "You are invited to join <b>{{property}}</b> on RiadDesk as <b>{{job}}</b>.",
     "join": "Join {{property}}",
     "signedInAs": "Signed in as {{email}}",
     "createAccount": "Create my account",
@@ -1626,5 +1666,270 @@
     "bannerTitle": "RiadDesk on your phone",
     "bannerBody": "Install the app: one tap to open, full screen and notifications.",
     "iosSteps": "On iPhone: tap the Share button (square with an arrow), then “Add to Home Screen”."
+  },
+  "legal": {
+    "notice": "Legal notice",
+    "privacy": "Privacy policy",
+    "privacyShort": "Privacy",
+    "back": "Back",
+    "updated": "Updated on {{date}}",
+    "frenchOnly": "",
+    "signupConsent": "By creating an account, you agree that your data is processed as described in our"
+  },
+  "wa": {
+    "title": "WhatsApp alerts",
+    "help": "Get a WhatsApp message on your phone as soon as your team (reception, housekeeping) reports an issue.",
+    "on": "On",
+    "off": "Off",
+    "phone": "Your WhatsApp number",
+    "test": "Send a test",
+    "eventMaintenance": "New issue reported",
+    "saved": "Settings saved.",
+    "testSent": "Test requested: the result appears in the log below.",
+    "badPhone": "Invalid number: use the international format, e.g. +212 6 12 34 56 78.",
+    "needPhone": "Enter your WhatsApp number first.",
+    "log": "Latest messages"
+  },
+  "clock": {
+    "title": "Time clock",
+    "tabTeam": "Team & payroll",
+    "tabClock": "Time clock",
+    "notFound": "This time clock link does not exist or was replaced. Ask your manager for the new QR code.",
+    "pickName": "Tap your name, then enter your personal code.",
+    "noStaff": "No active employees.",
+    "onDutySince": "On duty since {{time}}",
+    "notIn": "Not in yet",
+    "willIn": "Arrival — enter your code",
+    "willOut": "Departure — enter your code",
+    "noPin": "You don’t have a time clock code yet: ask your manager.",
+    "badPin_one": "Wrong code: {{count}} try left.",
+    "badPin_other": "Wrong code: {{count}} tries left.",
+    "locked": "Too many attempts: clocking is locked for 15 minutes for this employee.",
+    "tooSoon": "Already recorded less than a minute ago.",
+    "error": "Clocking failed, please try again.",
+    "hello": "Hello {{name}}!",
+    "bye": "Have a good evening {{name}}!",
+    "inAt": "Arrival recorded at {{time}}.",
+    "outAt": "Departure recorded at {{time}} · {{duration}} worked.",
+    "forgot": "Your previous departure was not recorded: your manager will fix it.",
+    "tapToContinue": "Tap to continue",
+    "kioskTitle": "Time clock kiosk",
+    "kioskHelp": "Print this QR code and display it at reception (or open the link on a tablet). Each employee taps their name and enters their personal code to clock in and out.",
+    "openKiosk": "Open kiosk",
+    "print": "Print QR code",
+    "regenerate": "New link",
+    "regenerateConfirm": "Create a new link? The old QR code will stop working and must be replaced.",
+    "pinsTitle": "Personal codes",
+    "pinSet": "Code set",
+    "setPin": "Set code",
+    "pinsMissing_one": "{{count}} employee has no code yet and cannot clock in.",
+    "pinsMissing_other": "{{count}} employees have no code yet and cannot clock in.",
+    "pinPrompt": "Time clock code for {{name}} (4 to 6 digits). Give it to them privately.",
+    "pinInvalid": "The code must have 4 to 6 digits.",
+    "today": "Today",
+    "employee": "Employee",
+    "planned": "Planned",
+    "in": "In",
+    "out": "Out",
+    "worked": "Worked",
+    "status": "Status",
+    "onDuty": "On duty",
+    "left": "Left",
+    "lateMin_one": "{{count}} min late",
+    "lateMin_other": "{{count}} min late",
+    "absent": "Absent",
+    "expected": "Expected at {{time}}",
+    "leave": "Leave",
+    "rest": "Day off",
+    "monthTitle": "Hours this month",
+    "daysWorked": "Days",
+    "hoursWorked": "Clocked",
+    "hoursPlanned": "Planned",
+    "diff": "Difference",
+    "lates": "Late",
+    "absences": "Absences",
+    "toFix_one": "{{count}} to fix",
+    "toFix_other": "{{count}} to fix",
+    "noEntries": "No entries this month.",
+    "manual": "Manual",
+    "addManual": "Add an entry",
+    "editEntry": "Fix entry",
+    "note": "Note",
+    "notePlaceholder": "E.g. forgot to clock out, errand…",
+    "badRange": "Departure must be after arrival.",
+    "alreadyOpen": "This employee already has an open entry (no departure).",
+    "deleteConfirm": "Delete this entry?",
+    "monthHelp": "Planned = team schedule hours (rest days, leave and changes included), up to today. Late counted beyond {{grace}} minutes. Click an employee to see and fix their entries.",
+    "notTracked": "Before the kiosk",
+    "sinceNote": "Counted since the kiosk was set up on {{date}}.",
+    "actTitle": "Link this phone",
+    "actHelp": "This phone will become your clock-in key at {{property}}. You will only be able to clock in from this phone, with your personal code.",
+    "actButton": "Activate this phone",
+    "actInvalid": "Invalid or already used activation link. Ask your manager for a new one.",
+    "actExpired": "This activation link has expired (48 h). Ask your manager for a new one.",
+    "linked": "This phone is linked to your clock-in account.",
+    "notLinkedTitle": "Phone not recognised",
+    "notLinked": "This phone is not linked to any employee. To clock in, open the activation link sent by your manager on your own phone.",
+    "punchIn": "Clock in",
+    "punchOut": "Clock out",
+    "dayDone": "Day recorded",
+    "dayDoneHelp": "Your arrival and departure for today are already recorded. If there is a mistake, see your manager.",
+    "gpsNote": "Your location is checked when you clock in: you must be at the riad.",
+    "locating": "Locating…",
+    "gpsDenied": "Location refused: allow location for this site in your phone settings, then try again.",
+    "gpsFailed": "Location not found: turn on your phone’s location (GPS), then try again.",
+    "tooFar": "You are {{distance}} m from the riad: you can only clock in on site (within {{radius}} m).",
+    "alreadyToday": "You have already clocked in and out today.",
+    "wrongDevice": "Clocking in is only possible from the phone linked to this employee.",
+    "kioskHelpDevice": "Each employee clocks in with their own phone: link it once with “Link a phone”, then the employee opens this link (or scans this QR code) to clock in.",
+    "employeesTitle": "Employees",
+    "phoneLinked": "Phone linked",
+    "unlink": "Unlink",
+    "linkPhone": "Link a phone",
+    "linkPending": "Link sent · resend",
+    "unlinkConfirm": "Unlink {{name}}’s phone? They won’t be able to clock in until a new one is linked.",
+    "phonesMissing_one": "{{count}} employee has no linked phone yet.",
+    "phonesMissing_other": "{{count}} employees have no linked phone yet.",
+    "securityTitle": "Clock-in security",
+    "requireDevice": "Personal phone required",
+    "requireDeviceHelp": "Each employee can only clock in from their own phone, linked once by the manager. Sharing a code is no longer enough.",
+    "requireGps": "GPS location required",
+    "requireGpsHelp": "Clocking in is refused if the phone is not at the riad. The location is saved with each entry.",
+    "noPosition": "Riad location not set",
+    "positionSet": "Riad: {{lat}}, {{lng}}",
+    "useMyPosition": "Use my current location (at the riad)",
+    "seeMap": "See on map",
+    "positionSaved": "Riad location saved (accuracy ± {{accuracy}} m).",
+    "radius": "Allowed distance",
+    "gpsLimit": "A fake-location app can fool GPS: the saved location helps you spot anomalies.",
+    "onePerDay": "One arrival and one departure per day",
+    "onePerDayHelp": "Prevents repeated clock-ins. Night shifts (arrival in the evening, departure the next morning) are handled.",
+    "inviteTitle": "Link {{name}}’s phone",
+    "inviteHelp": "Send this link to the employee: they must open it on THEIR phone and tap “Activate this phone”.",
+    "inviteWa": "Hello {{name}}, here is your link to activate RiadDesk clock-in on your phone (open it on your own phone): {{url}}",
+    "inviteNote": "Valid for 48 h, single use. A new link replaces the previous phone.",
+    "lateHours": "{{h}} h {{m}} late"
+  },
+  "navShort": {
+    "menu": "Menu",
+    "dashboard": "Home",
+    "reservations": "Bookings",
+    "housekeeping": "Cleaning",
+    "maintenance": "Repairs"
+  },
+  "tour": {
+    "skip": "Skip",
+    "prev": "Back",
+    "next": "Next",
+    "start": "Let’s go",
+    "finish": "Get started",
+    "open": "Open this page",
+    "replay": "Replay the tutorial",
+    "welcome": {
+      "title": "Welcome to RiadDesk{{name}}",
+      "body": "In one minute, see how RiadDesk helps you run {{riad}} every day: bookings, housekeeping, team and cash, all in one place."
+    },
+    "planning": {
+      "title": "Calendar and bookings",
+      "body": "All your rooms and stays on a single calendar.",
+      "points": [
+        "One colour per source: Booking.com, Airbnb, Expedia, direct",
+        "Tap an empty cell to create a booking",
+        "Today’s arrivals and departures at a glance"
+      ]
+    },
+    "messages": {
+      "title": "Guest messages",
+      "body": "Ready-to-send WhatsApp messages, in the guest’s language.",
+      "points": [
+        "Confirmation, arrival instructions, review request…",
+        "Your riad’s guidebook shared with one link",
+        "Templates you can edit to match your style"
+      ]
+    },
+    "housekeeping": {
+      "title": "Housekeeping",
+      "body": "The daily plan builds itself from arrivals and departures.",
+      "points": [
+        "Status of each room: to do, in progress, clean",
+        "Dedicated app for housekeepers (QR code)",
+        "Report a lost item or a breakdown"
+      ]
+    },
+    "maintenance": {
+      "title": "Maintenance",
+      "body": "A breakdown reported by reception or housekeeping reaches the manager immediately.",
+      "points": [
+        "Tracking: to do, in progress, waiting, fixed",
+        "Contractor list and periodic upkeep",
+        "Dashboard alert (and WhatsApp if enabled)"
+      ]
+    },
+    "cash": {
+      "title": "Cash and accounting",
+      "body": "Payments, expenses and invoices, without notebooks or spreadsheets.",
+      "points": [
+        "Today’s cash and live balance",
+        "Invoices and tourist tax",
+        "Automatic monthly report"
+      ]
+    },
+    "staff": {
+      "title": "Team and time clock",
+      "body": "Schedules, payroll and working hours of your staff.",
+      "points": [
+        "Clock in by QR code from the employee’s phone",
+        "Lateness and absences calculated automatically",
+        "Weekly team schedule"
+      ]
+    },
+    "grow": {
+      "title": "Reviews and extras",
+      "body": "Grow your riad: more reviews, more services sold.",
+      "points": [
+        "Review request after check-out",
+        "Extras: hammam, shuttle, dinner, excursions…",
+        "Occupancy and revenue statistics"
+      ]
+    },
+    "team": {
+      "title": "Invite your team",
+      "body": "Each team member gets their own access, limited to what they need.",
+      "points": [
+        "Ready-made roles: manager, reception, accountant, housekeeping",
+        "Module-by-module access, changeable any time",
+        "Settings → Team to send an invitation"
+      ]
+    },
+    "mobile": {
+      "title": "On your phone",
+      "body": "Install RiadDesk like an app: one-tap launch, full screen and notifications.",
+      "points": [
+        "iPhone: Share → “Add to Home Screen”",
+        "Android: ⋮ menu → “Install app”",
+        "Turn on notifications so you never miss a thing"
+      ]
+    },
+    "done": {
+      "title": "You’re all set!",
+      "body": "Follow the “Get started” checklist on the dashboard to finish setting up. Need help? The Help page has answers, and you can replay this tutorial at any time."
+    },
+    "art": {
+      "welcomeMsg": "Welcome to the riad! Here is your guidebook 🌿",
+      "thanks": "Thank you so much 😊",
+      "leak": "Leak — Calopsite Suite",
+      "declared": "Reported by reception",
+      "todo": "To do",
+      "doing": "In progress",
+      "fixed": "Fixed",
+      "tax": "Tourist tax",
+      "dinner": "Rooftop dinner",
+      "market": "Market shopping",
+      "balance": "Balance",
+      "review": "A wonderful welcome, we’ll be back!",
+      "hammam": "Hammam",
+      "shuttle": "Shuttle",
+      "dinner2": "Dinner"
+    }
   }
 }

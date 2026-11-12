@@ -54,17 +54,16 @@ export function Planning() {
   const [editing, setEditing] = useState<ReservationDraft | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
-  const [view, setViewState] = useState<View>(() => (VIEWS.includes(localStorage.getItem('planningView') as View) ? (localStorage.getItem('planningView') as View) : '14'))
+  const [view, setViewState] = useState<View>(() =>
+    VIEWS.includes(localStorage.getItem('planningView') as View) ? (localStorage.getItem('planningView') as View) : '14',
+  )
   const [move, setMove] = useState<Move | null>(null)
   const moveRef = useRef<Move | null>(null)
   moveRef.current = move
   const finishRef = useRef<(m: Move) => void>(() => undefined)
 
   const locale = dateLocale(i18n.language)
-  const days = useMemo(
-    () => eachDayOfInterval({ start, end: view === 'month' ? endOfMonth(start) : addDays(start, Number(view) - 1) }),
-    [start, view],
-  )
+  const days = useMemo(() => eachDayOfInterval({ start, end: view === 'month' ? endOfMonth(start) : addDays(start, Number(view) - 1) }), [start, view])
   const DAYS = days.length
   // largeur d'une nuit : minimum selon la vue, étirée pour remplir toute la largeur disponible
   const gridRef = useRef<HTMLDivElement>(null)
@@ -94,17 +93,14 @@ export function Planning() {
   const load = useCallback(async () => {
     if (!property) return
     const [res, rt] = await Promise.all([
-      supabase
-        .from('reservations')
-        .select('*')
-        .eq('property_id', property.id)
-        .neq('status', 'cancelled')
-        .lt('check_in', iso(end))
-        .gt('check_out', iso(start)),
+      supabase.from('reservations').select('*').eq('property_id', property.id).neq('status', 'cancelled').lt('check_in', iso(end)).gt('check_out', iso(start)),
       supabase
         .from('room_rates')
         .select('*')
-        .in('room_id', rooms.map((r) => r.id))
+        .in(
+          'room_id',
+          rooms.map((r) => r.id),
+        )
         .gte('date', iso(start))
         .lt('date', iso(end)),
     ])
@@ -146,8 +142,7 @@ export function Planning() {
     return { value: Number(rooms.find((x) => x.id === roomId)?.base_price_mad ?? 0), custom: false }
   }
 
-  const occupiedOn = (day: Date) =>
-    reservations.filter((r) => r.status !== 'blocked' && parseISO(r.check_in) <= day && parseISO(r.check_out) > day).length
+  const occupiedOn = (day: Date) => reservations.filter((r) => r.status !== 'blocked' && parseISO(r.check_in) <= day && parseISO(r.check_out) > day).length
 
   const range = sel ? [Math.min(sel.anchor, sel.end), Math.max(sel.anchor, sel.end)] : null
   const selRoom = rooms.find((r) => r.id === sel?.roomId)
@@ -254,9 +249,11 @@ export function Planning() {
             <button className="btn-ghost" onClick={() => setSheetOpen(true)}>
               <span className="inline-block h-3 w-3 rounded-sm bg-[#0f9d58]" /> Google Sheet
             </button>
-            <button className="btn-primary" onClick={() => setEditing({})}>
-              + {t('planning.book')}
-            </button>
+            {can('bookings_create') && (
+              <button className="btn-primary" onClick={() => setEditing({})}>
+                + {t('planning.book')}
+              </button>
+            )}
           </div>
         }
       />
@@ -328,7 +325,9 @@ export function Planning() {
                   style={{ width: COL }}
                   className={`shrink-0 border-s border-sand-100 py-2 text-center ${isWeekend(d) ? 'bg-sand-50' : ''}`}
                 >
-                  <div className="text-[10px] font-medium tracking-wider text-stone-400 uppercase">{format(d, view === 'month' ? 'EEEEE' : 'EEE', { locale })}</div>
+                  <div className="text-[10px] font-medium tracking-wider text-stone-400 uppercase">
+                    {format(d, view === 'month' ? 'EEEEE' : 'EEE', { locale })}
+                  </div>
                   <div
                     className={`mx-auto mt-0.5 flex h-7 w-7 items-center justify-center rounded-full text-sm font-semibold ${
                       today ? 'bg-brand-500 text-white' : ''
@@ -344,10 +343,7 @@ export function Planning() {
           {/* Lignes chambres */}
           {rooms.map((room) => (
             <div key={room.id} className="relative flex h-16 border-b border-sand-100 last:border-b-0">
-              <div
-                className="sticky left-0 z-20 flex shrink-0 flex-col justify-center border-e border-sand-100 bg-white px-4"
-                style={{ width: LABEL }}
-              >
+              <div className="sticky left-0 z-20 flex shrink-0 flex-col justify-center border-e border-sand-100 bg-white px-4" style={{ width: LABEL }}>
                 <div className="line-clamp-2 text-sm leading-tight font-medium">{room.name}</div>
                 <div className="text-[11px] text-stone-400">
                   {Number(room.base_price_mad)} MAD {t('planning.perNight')}
@@ -427,20 +423,22 @@ export function Planning() {
                 })}
 
               {/* aperçu de l'emplacement pendant le déplacement */}
-              {move?.moved && move.roomId === room.id && (() => {
-                const nights = differenceInCalendarDays(parseISO(move.r.check_out), parseISO(move.r.check_in))
-                const s0 = move.i - move.grab
-                const left = LABEL + Math.max(0, s0) * COL + (s0 >= 0 ? COL / 2 : 0)
-                const right = Math.min(LABEL + (s0 + nights) * COL + COL / 2, LABEL + DAYS * COL)
-                return right - left > 4 ? (
-                  <div
-                    style={{ left, width: right - left - 3 }}
-                    className="pointer-events-none absolute top-2.5 z-30 flex h-8 items-center truncate rounded-lg border-2 border-dashed border-brand-500 bg-brand-50/80 px-2.5 text-xs font-semibold text-brand-700"
-                  >
-                    {format(addDays(start, s0), 'd MMM', { locale })} → {format(addDays(start, s0 + nights), 'd MMM', { locale })}
-                  </div>
-                ) : null
-              })()}
+              {move?.moved &&
+                move.roomId === room.id &&
+                (() => {
+                  const nights = differenceInCalendarDays(parseISO(move.r.check_out), parseISO(move.r.check_in))
+                  const s0 = move.i - move.grab
+                  const left = LABEL + Math.max(0, s0) * COL + (s0 >= 0 ? COL / 2 : 0)
+                  const right = Math.min(LABEL + (s0 + nights) * COL + COL / 2, LABEL + DAYS * COL)
+                  return right - left > 4 ? (
+                    <div
+                      style={{ left, width: right - left - 3 }}
+                      className="pointer-events-none absolute top-2.5 z-30 flex h-8 items-center truncate rounded-lg border-2 border-dashed border-brand-500 bg-brand-50/80 px-2.5 text-xs font-semibold text-brand-700"
+                    >
+                      {format(addDays(start, s0), 'd MMM', { locale })} → {format(addDays(start, s0 + nights), 'd MMM', { locale })}
+                    </div>
+                  ) : null
+                })()}
             </div>
           ))}
 
@@ -485,22 +483,24 @@ export function Planning() {
               {format(days[range[0]], 'd MMM', { locale })} → {format(addDays(days[range[1]], 1), 'd MMM', { locale })} ·{' '}
               {t('planning.selection', { count: nights, room: selRoom?.name })}
             </span>
-            <button
-              className="btn bg-white px-3 py-1.5 text-ink hover:bg-sand-100"
-              onClick={() => {
-                setEditing({
-                  room_id: sel.roomId,
-                  check_in: iso(days[range[0]]),
-                  check_out: iso(addDays(days[range[1]], 1)),
-                  // montant prérempli = somme des prix des nuits sélectionnées
-                  amount_mad: days.slice(range[0], range[1] + 1).reduce((sum, d) => sum + priceFor(sel.roomId, d).value, 0),
-                })
-                setMenuOpen(false)
-                setSel(null)
-              }}
-            >
-              {t('planning.book')}
-            </button>
+            {can('bookings_create') && (
+              <button
+                className="btn bg-white px-3 py-1.5 text-ink hover:bg-sand-100"
+                onClick={() => {
+                  setEditing({
+                    room_id: sel.roomId,
+                    check_in: iso(days[range[0]]),
+                    check_out: iso(addDays(days[range[1]], 1)),
+                    // montant prérempli = somme des prix des nuits sélectionnées
+                    amount_mad: days.slice(range[0], range[1] + 1).reduce((sum, d) => sum + priceFor(sel.roomId, d).value, 0),
+                  })
+                  setMenuOpen(false)
+                  setSel(null)
+                }}
+              >
+                {t('planning.book')}
+              </button>
+            )}
             {can('pricing') && (
               <button
                 className="btn bg-white/10 px-3 py-1.5 hover:bg-white/20"

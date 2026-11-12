@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { Modal } from './Modal'
 
 /** RiadDesk n'utilise aucun cookie publicitaire ni outil de suivi : seulement le stockage nécessaire au fonctionnement */
@@ -10,7 +11,12 @@ export function CookiesModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal title={t('cookies.title')} onClose={onClose}>
       <div className="space-y-4 text-sm">
-        <p className="text-stone-600">{t('cookies.intro')}</p>
+        <p className="text-stone-600">
+          {t('cookies.intro')}{' '}
+          <Link to="/confidentialite" target="_blank" className="text-brand-600 underline">
+            {t('legal.privacy')}
+          </Link>
+        </p>
         <ul className="divide-y divide-sand-100 rounded-xl border border-sand-200">
           {items.map((k) => (
             <li key={k} className="flex items-start gap-3 px-4 py-3">

@@ -8,7 +8,7 @@ import { dateLocale, mad, todayIso } from '../lib/dates'
 import { confirmDialog } from '../lib/dialog'
 import { pick } from '../lib/guidebook'
 import { whatsappLink } from '../lib/messages'
-import { DEFAULT_SERVICES, SERVICE_ICON, SERVICE_KINDS, type RequestStatus, type Service, type ServiceRequest } from '../lib/services'
+import { DEFAULT_SERVICES, money, SERVICE_ICON, SERVICE_KINDS, type RequestStatus, type Service, type ServiceRequest } from '../lib/services'
 import { supabase } from '../lib/supabase'
 import { LANGS, type Lang, type Reservation } from '../lib/types'
 
@@ -23,7 +23,13 @@ const STATUS_STYLE: Record<RequestStatus, string> = {
 /** Extras & services : demandes des voyageurs (livret d'accueil) et catalogue */
 export function Services() {
   const { t, i18n } = useTranslation()
-  const { property, rooms } = useApp()
+  const { property, rooms, reloadProperties } = useApp()
+  const currency = property?.services_currency ?? 'MAD'
+  const rate = Number(property?.eur_rate ?? 10.8)
+  const [rateDraft, setRateDraft] = useState<string>('')
+  useEffect(() => setRateDraft(String(rate)), [rate])
+  /** montant d'une demande converti en dirhams (comptabilité) */
+  const toMad = (r: ServiceRequest) => Number(r.total_mad) * ((r.currency ?? 'MAD') === 'EUR' ? rate : 1)
   const [params, setParams] = useSearchParams()
   const tab: Tab = params.get('tab') === 'catalog' ? 'catalog' : 'requests'
   const [services, setServices] = useState<Service[]>([])
@@ -38,7 +44,10 @@ export function Services() {
     let { data: sv } = await supabase.from('services').select('*').eq('property_id', property.id).order('position').order('created_at')
     if (sv && sv.length === 0) {
       // premier passage : catalogue de départ (inséré une seule fois côté serveur)
-      await supabase.rpc('services_seed', { p_property: property.id, p_items: DEFAULT_SERVICES })
+      await supabase.rpc('services_seed', {
+        p_property: property.id,
+        p_items: currency === 'EUR' ? DEFAULT_SERVICES.map((d) => ({ ...d, price_mad: Math.round(d.price_mad / rate) })) : DEFAULT_SERVICES,
+      })
       sv = (await supabase.from('services').select('*').eq('property_id', property.id).order('position')).data
     }
     setServices((sv ?? []) as Service[])
@@ -70,9 +79,9 @@ export function Services() {
           property_id: property.id,
           reservation_id: r.reservation_id,
           occurred_on: r.wanted_date ?? todayIso(),
-          label: r.service_name,
+          label: r.currency === 'EUR' ? `${r.service_name} (${money(Number(r.total_mad), 'EUR')})` : r.service_name,
           quantity: qty,
-          unit_price_mad: Number(r.total_mad) / qty,
+          unit_price_mad: Math.round((toMad(r) / qty) * 100) / 100,
           vat_rate: 10,
         })
         .select('id')
@@ -86,7 +95,8 @@ export function Services() {
   }
 
   async function setStatus(r: ServiceRequest, status: RequestStatus) {
-    if (status === 'declined' && !(await confirmDialog(t('services.declineConfirm', { service: r.service_name, guest: r.guest_name }), { danger: true }))) return
+    if (status === 'declined' && !(await confirmDialog(t('services.declineConfirm', { service: r.service_name, guest: r.guest_name }), { danger: true })))
+      return
     await supabase.from('service_requests').update({ status }).eq('id', r.id)
     load()
   }
@@ -99,8 +109,29 @@ export function Services() {
 
   async function addService() {
     if (!property) return
-    await supabase.from('services').insert({ property_id: property.id, kind: 'other', name: { fr: '' }, description: {}, price_mad: 0, per_person: true, position: services.length + 1 })
+    await supabase
+      .from('services')
+      .insert({ property_id: property.id, kind: 'other', name: { fr: '' }, description: {}, price_mad: 0, per_person: true, position: services.length + 1 })
     load()
+  }
+
+  /** Changer la devise du catalogue : les prix existants sont convertis au taux du riad */
+  async function changeCurrency(c: 'MAD' | 'EUR') {
+    if (!property || c === currency) return
+    if (!(await confirmDialog(t('services.currencyConfirm', { to: c === 'EUR' ? '€' : 'MAD', rate })))) return
+    const { error } = await supabase.rpc('services_set_currency', { p_property: property.id, p_currency: c, p_rate: rate, p_convert: true })
+    if (error) return flash(error.message)
+    await reloadProperties()
+    flash(t('services.saved'))
+    load()
+  }
+  async function saveRate() {
+    const r = Number(rateDraft)
+    if (!property || !(r >= 5 && r <= 20)) return setRateDraft(String(rate))
+    const { error } = await supabase.rpc('services_set_currency', { p_property: property.id, p_currency: currency, p_rate: r, p_convert: false })
+    if (error) return flash(error.message)
+    await reloadProperties()
+    flash(t('services.saved'))
   }
 
   async function removeService(s: Service) {
@@ -111,7 +142,7 @@ export function Services() {
 
   const editLocal = (id: string, patch: Partial<Service>) => setServices((cur) => cur.map((x) => (x.id === id ? { ...x, ...patch } : x)))
   const pending = requests.filter((r) => r.status === 'pending').length
-  const confirmedTotal = requests.filter((r) => r.status === 'confirmed' || r.status === 'done').reduce((a, r) => a + Number(r.total_mad), 0)
+  const confirmedTotal = requests.filter((r) => r.status === 'confirmed' || r.status === 'done').reduce((a, r) => a + toMad(r), 0)
 
   return (
     <div className="space-y-6">
@@ -134,7 +165,10 @@ export function Services() {
       {tab === 'requests' && (
         <>
           <p className="text-sm text-stone-500">
-            {t('services.requestsHelp')} · <span className="font-semibold text-ink">{t('services.sold', { amount: mad(confirmedTotal) })}</span>
+            {t('services.requestsHelp')} ·{' '}
+            <span className="font-semibold text-ink">
+              {t('services.sold', { amount: currency === 'EUR' ? money(confirmedTotal / rate, 'EUR') : mad(confirmedTotal) })}
+            </span>
           </p>
           {requests.length === 0 ? (
             <p className="card text-center text-sm text-stone-400">{t('services.noRequests')}</p>
@@ -165,7 +199,7 @@ export function Services() {
                       {!r.reservation_id && <div className="text-xs text-amber-700">{t('services.noReservation')}</div>}
                     </div>
                     <div className="flex flex-col items-end gap-2">
-                      <div className="font-display text-xl font-semibold text-ink">{mad(Number(r.total_mad))}</div>
+                      <div className="font-display text-xl font-semibold text-ink">{money(Number(r.total_mad), r.currency ?? 'MAD')}</div>
                       <div className="flex flex-wrap justify-end gap-2">
                         {phone && (
                           <a
@@ -208,7 +242,11 @@ export function Services() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-stone-500">{t('guide.textsIn')}</span>
             {LANGS.map((l) => (
-              <button key={l} onClick={() => setLang(l)} className={`rounded-lg px-3 py-1.5 text-sm ${lang === l ? 'bg-ink text-sand-100' : 'bg-white text-ink-soft ring-1 ring-sand-200'}`}>
+              <button
+                key={l}
+                onClick={() => setLang(l)}
+                className={`rounded-lg px-3 py-1.5 text-sm ${lang === l ? 'bg-ink text-sand-100' : 'bg-white text-ink-soft ring-1 ring-sand-200'}`}
+              >
                 {l.toUpperCase()}
               </button>
             ))}
@@ -217,6 +255,43 @@ export function Services() {
             </button>
           </div>
           <p className="text-xs text-stone-500">{t('services.catalogHelp')}</p>
+
+          {/* Devise du catalogue (affichée aux voyageurs) */}
+          <section className="card flex flex-wrap items-end gap-4">
+            <div className="min-w-56 flex-1">
+              <div className="font-medium text-ink">{t('services.currencyTitle')}</div>
+              <p className="text-xs text-stone-500">{t('services.currencyHelp')}</p>
+            </div>
+            <div className="segmented">
+              {(['EUR', 'MAD'] as const).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => changeCurrency(c)}
+                  className={`shrink-0 rounded-lg px-4 py-1.5 transition ${currency === c ? 'bg-white font-medium text-ink shadow-sm' : 'text-stone-500 hover:text-ink'}`}
+                >
+                  {c === 'EUR' ? '€ Euro' : 'MAD Dirham'}
+                </button>
+              ))}
+            </div>
+            <label className="text-sm">
+              <span className="label">{t('services.rate')}</span>
+              <span className="flex items-center gap-2">
+                1 € =
+                <input
+                  className="input w-24"
+                  type="number"
+                  step="0.01"
+                  min={5}
+                  max={20}
+                  value={rateDraft}
+                  onChange={(e) => setRateDraft(e.target.value)}
+                  onBlur={() => Number(rateDraft) !== rate && saveRate()}
+                />
+                MAD
+              </span>
+            </label>
+          </section>
           {services.map((s) => (
             <section key={s.id} className={`card grid gap-3 sm:grid-cols-[160px_1fr_140px] ${s.active ? '' : 'opacity-60'}`}>
               <select className="input" value={s.kind} onChange={(e) => editLocal(s.id, { kind: e.target.value as Service['kind'] })}>
@@ -235,7 +310,7 @@ export function Services() {
               />
               <div className="flex items-center gap-2">
                 <input className="input" type="number" min={0} value={s.price_mad} onChange={(e) => editLocal(s.id, { price_mad: Number(e.target.value) })} />
-                <span className="text-xs text-stone-500">MAD</span>
+                <span className="text-xs text-stone-500">{currency === 'EUR' ? '€' : 'MAD'}</span>
               </div>
               <textarea
                 className="input sm:col-span-2"

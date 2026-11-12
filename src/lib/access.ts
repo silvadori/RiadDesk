@@ -2,6 +2,7 @@
 
 export const MODULES = [
   'planning',
+  'bookings_create',
   'messages',
   'cash',
   'housekeeping',
@@ -24,7 +25,7 @@ export type Job = (typeof JOBS)[number]
 /** Accès proposés pour chaque rôle (modifiables case par case) */
 export const JOB_PRESETS: Record<Exclude<Job, 'custom'>, Module[]> = {
   manager: [...MODULES],
-  reception: ['planning', 'messages', 'housekeeping', 'maintenance', 'services', 'reviews'],
+  reception: ['planning', 'bookings_create', 'messages', 'housekeeping', 'maintenance', 'services', 'reviews'],
   accountant: ['accounting', 'cash', 'stats'],
   housekeeping: ['housekeeping', 'maintenance', 'stock'],
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { homePath, PATH_MODULE } from '../lib/access'
@@ -9,6 +9,7 @@ import { CookiesModal } from './CookiesModal'
 import { OtaStatus } from './OtaStatus'
 import { StaysCard } from './StaysCard'
 import { NotificationBell } from './Notifications'
+import { Tour, openTour } from './Tour'
 import { DesktopPrompt } from './DesktopPrompt'
 import { InstallApp } from './InstallApp'
 
@@ -43,7 +44,12 @@ const sections: { key: string; items: Item[] }[] = [
       { to: '/services', key: 'services', icon: 'M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z' },
       { to: '/reviews', key: 'reviews', icon: 'M4 5h16v11H9l-5 4V5zM12 7.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z' },
       { to: '/pricing', key: 'pricing', pro: true, icon: 'M3 17l6-6 4 4 8-8M15 7h6v6' },
-      { to: '/website', key: 'website', pro: true, icon: 'M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z' },
+      {
+        to: '/website',
+        key: 'website',
+        pro: true,
+        icon: 'M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z',
+      },
       { to: '/stats', key: 'stats', icon: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
       { to: '/reports', key: 'reports', icon: 'M7 3h7l5 5v13H7zM14 3v5h5M10 17v-3M13 17v-5M16 17v-2' },
     ],
@@ -52,7 +58,15 @@ const sections: { key: string; items: Item[] }[] = [
 
 function Icon({ d }: { d: string }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      viewBox="0 0 24 24"
+      className="h-[18px] w-[18px] shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d={d} />
     </svg>
   )
@@ -94,15 +108,51 @@ export function Layout() {
   const { property, properties, setPropertyId, session, isPro, isAdmin, isOwner, job, can, accessReady } = useApp()
   const location = useLocation()
   // pages autorisées selon le rôle du collaborateur
-  const visibleSections = sections.map((s) => ({ ...s, items: s.items.filter((l) => !PATH_MODULE[l.to] || can(PATH_MODULE[l.to])) })).filter((s) => s.items.length)
+  const visibleSections = sections
+    .map((s) => ({ ...s, items: s.items.filter((l) => !PATH_MODULE[l.to] || can(PATH_MODULE[l.to])) }))
+    .filter((s) => s.items.length)
   const required = PATH_MODULE[location.pathname]
   const email = session?.user.email ?? ''
   const displayUser = (session?.user.user_metadata?.full_name as string | undefined)?.trim() || email.split('@')[0]
   const [cookiesOpen, setCookiesOpen] = useState(false)
+  // mobile : menu complet ouvert depuis la barre d'onglets
+  const [menuOpen, setMenuOpen] = useState(false)
+  // une seule cloche montée à la fois (canal temps réel, notifications du bureau)
+  const isDesktop = useIsDesktop()
+  useEffect(() => setMenuOpen(false), [location.pathname, location.search])
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : ''
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [menuOpen])
+
+  const allItems = visibleSections.flatMap((s) => s.items)
+  // onglets du bas : les 4 pages les plus utiles parmi celles autorisées pour ce rôle
+  const tabs = MOBILE_TABS.map((to) => allItems.find((l) => l.to === to))
+    .filter((l): l is Item => !!l)
+    .slice(0, 4)
+  const current = [...allItems, ...BOTTOM_ITEMS].find((l) => (l.to === '/' ? location.pathname === '/' : location.pathname.startsWith(l.to)))
+  const logout = async () => {
+    await disablePush()
+    await supabase.auth.signOut()
+  }
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <aside className="flex shrink-0 print:hidden flex-col gap-5 border-b border-sand-200 bg-sand-50 p-4 md:sticky md:top-0 md:h-screen md:w-64 md:overflow-y-auto md:border-e md:border-b-0 md:p-5">
+      {/* Mobile : barre du haut (riad, page en cours, notifications) */}
+      <header className="sticky top-0 z-30 border-b border-sand-200/80 bg-sand-50/95 pt-[env(safe-area-inset-top)] backdrop-blur md:hidden print:hidden">
+        <div className="flex h-14 items-center gap-3 px-4">
+          <Logo className="h-8 w-8" />
+          <div className="min-w-0 flex-1">
+            <div className="truncate font-display text-[17px] leading-tight font-semibold text-ink">{current ? t(`nav.${current.key}`) : 'RiadDesk'}</div>
+            <div className="truncate text-[11px] text-stone-500">{property?.name}</div>
+          </div>
+          {!isDesktop && <NotificationBell />}
+        </div>
+      </header>
+
+      <aside className="hidden shrink-0 flex-col gap-5 border-e border-sand-200 bg-sand-50 p-5 md:sticky md:top-0 md:flex md:h-screen md:w-64 md:overflow-y-auto print:hidden">
         <div className="flex items-center gap-3">
           <Logo className="h-9 w-9" />
           <div className="min-w-0 flex-1">
@@ -123,19 +173,15 @@ export function Layout() {
               <div className="truncate text-xs text-stone-500">{property?.name}</div>
             )}
           </div>
-          <NotificationBell />
+          {isDesktop && <NotificationBell />}
         </div>
 
-        {can('planning') && (
-          <div className="hidden md:block">
-            <StaysCard />
-          </div>
-        )}
+        {can('planning') && <StaysCard />}
 
-        <nav className="flex gap-4 overflow-x-auto md:flex-col md:overflow-visible">
+        <nav className="flex flex-col gap-4">
           {visibleSections.map((s) => (
-            <div key={s.key} className="flex gap-1 md:flex-col">
-              <div className="eyebrow hidden px-3 pb-1 md:block">{t(`nav.${s.key}`)}</div>
+            <div key={s.key} className="flex flex-col gap-1">
+              <div className="eyebrow px-3 pb-1">{t(`nav.${s.key}`)}</div>
               {s.items.map((l) => (
                 <NavLink
                   key={l.to}
@@ -158,12 +204,8 @@ export function Layout() {
 
         {/* Bas du menu : compte, synchronisation OTA, profil */}
         <div className="mt-auto space-y-4">
-          <div className="flex gap-1 md:flex-col">
-            {[
-              { to: '/settings', key: 'settings', icon: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z' },
-              { to: '/support', key: 'support', icon: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M14.5 9.5l3.9-3.9M5.6 18.4l3.9-3.9' },
-              ...(isAdmin ? [{ to: '/admin', key: 'admin', icon: 'M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z' }] : []),
-            ].map((l) => (
+          <div className="flex flex-col gap-1">
+            {[...BOTTOM_ITEMS, ...(isAdmin ? [ADMIN_ITEM] : [])].map((l) => (
               <NavLink
                 key={l.to}
                 to={l.to}
@@ -179,7 +221,7 @@ export function Layout() {
             ))}
           </div>
 
-          <div className="hidden space-y-4 md:block">
+          <div className="space-y-4">
             <InstallApp variant="sidebar" />
             {isOwner && <TrialBadge />}
             {isOwner && <OtaStatus />}
@@ -191,7 +233,9 @@ export function Layout() {
                 <div className="min-w-0">
                   <div className="truncate font-medium">{displayUser}</div>
                   <div className="truncate text-xs text-stone-500">{email}</div>
-                  {accessReady && <div className="truncate text-xs font-medium text-zellige-700">{isOwner ? t('team.job_owner') : t(`team.job_${job ?? 'custom'}`)}</div>}
+                  {accessReady && (
+                    <div className="truncate text-xs font-medium text-zellige-700">{isOwner ? t('team.job_owner') : t(`team.job_${job ?? 'custom'}`)}</div>
+                  )}
                 </div>
               </div>
               <div className="mt-3 flex flex-col items-start gap-1.5 text-xs">
@@ -201,19 +245,25 @@ export function Layout() {
                 <button className="text-stone-600 underline-offset-2 hover:text-ink hover:underline" onClick={() => setCookiesOpen(true)}>
                   {t('settings.manageCookies')}
                 </button>
+                <span className="flex gap-3 text-stone-500">
+                  <Link to="/mentions-legales" target="_blank" className="hover:text-ink hover:underline">
+                    {t('legal.notice')}
+                  </Link>
+                  <Link to="/confidentialite" target="_blank" className="hover:text-ink hover:underline">
+                    {t('legal.privacyShort')}
+                  </Link>
+                </span>
               </div>
-              <button className="btn-ghost mt-3 w-full py-2 text-sm" onClick={async () => {
-                  await disablePush()
-                  await supabase.auth.signOut()
-                }}>
+              <button className="btn-ghost mt-3 w-full py-2 text-sm" onClick={logout}>
                 ↪ {t('nav.logout')}
               </button>
             </div>
           </div>
         </div>
       </aside>
+      <Tour />
       {cookiesOpen && <CookiesModal onClose={() => setCookiesOpen(false)} />}
-      <main className="min-w-0 flex-1 p-4 md:p-8 print:p-0">
+      <main className="min-w-0 flex-1 p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:p-8 print:p-0">
         <div className="mx-auto max-w-7xl">
           <div className="print:hidden">
             <InstallApp variant="banner" />
@@ -223,9 +273,154 @@ export function Layout() {
           {required && !accessReady ? null : required && !can(required) ? <Navigate to={homePath(can)} replace /> : <Outlet />}
         </div>
       </main>
+
+      {/* Mobile : barre d'onglets en bas, comme une application */}
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-sand-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden print:hidden">
+        <div className="mx-auto flex max-w-lg">
+          {tabs.map((l) => (
+            <NavLink
+              key={l.to}
+              to={l.to}
+              end={l.to === '/'}
+              className={({ isActive }) =>
+                `flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 pt-2 pb-1.5 text-[10.5px] font-medium ${isActive && !menuOpen ? 'text-ink' : 'text-stone-400'}`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <span className={`flex h-7 w-12 items-center justify-center rounded-full transition ${isActive && !menuOpen ? 'bg-sand-100' : ''}`}>
+                    <Icon d={l.icon} />
+                  </span>
+                  <span className="max-w-full truncate">{t(`navShort.${l.key}`, { defaultValue: t(`nav.${l.key}`) })}</span>
+                </>
+              )}
+            </NavLink>
+          ))}
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 pt-2 pb-1.5 text-[10.5px] font-medium ${menuOpen || (!tabs.some((l) => l.to === current?.to) && current) ? 'text-ink' : 'text-stone-400'}`}
+          >
+            <span className={`flex h-7 w-12 items-center justify-center rounded-full transition ${menuOpen ? 'bg-sand-100' : ''}`}>
+              <Icon d={menuOpen ? 'M6 6l12 12M18 6L6 18' : 'M4 6h16M4 12h16M4 18h16'} />
+            </span>
+            {t('navShort.menu')}
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile : menu complet (tous les modules, compte, réglages) */}
+      {menuOpen && (
+        <div className="fixed inset-0 z-30 md:hidden" onClick={() => setMenuOpen(false)}>
+          <div className="absolute inset-0 bg-ink/30" />
+          <div
+            className="absolute inset-x-0 top-0 bottom-[calc(3.6rem+env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain bg-sand-50 px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-sand-200/70">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zellige-500 text-sm font-semibold text-white uppercase">
+                {userInitials(displayUser)}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="truncate font-semibold text-ink">{displayUser}</div>
+                <div className="truncate text-xs text-stone-500">
+                  {accessReady && (isOwner ? t('team.job_owner') : t(`team.job_${job ?? 'custom'}`))} · {email}
+                </div>
+                {properties.length > 1 && (
+                  <select
+                    className="mt-1 w-full rounded-lg border border-sand-200 bg-sand-50 px-2 py-1 text-sm"
+                    value={property?.id}
+                    onChange={(e) => setPropertyId(e.target.value)}
+                  >
+                    {properties.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            </div>
+            {can('planning') && (
+              <div className="mb-4">
+                <StaysCard />
+              </div>
+            )}
+            {visibleSections.map((sec) => (
+              <div key={sec.key} className="mb-4">
+                <div className="eyebrow mb-2 px-1">{t(`nav.${sec.key}`)}</div>
+                <div className="grid grid-cols-3 gap-2">
+                  {sec.items.map((l) => (
+                    <NavLink
+                      key={l.to}
+                      to={l.to}
+                      end={l.to === '/'}
+                      className={({ isActive }) =>
+                        `relative flex flex-col items-center gap-1.5 rounded-2xl px-1 py-3 text-center text-[12px] leading-tight font-medium ring-1 transition active:scale-95 ${
+                          isActive ? 'bg-ink text-white ring-ink' : 'bg-white text-ink ring-sand-200/70'
+                        }`
+                      }
+                    >
+                      <Icon d={l.icon} />
+                      <span className="line-clamp-2">{t(`nav.${l.key}`)}</span>
+                      {l.pro && !isPro && (
+                        <span className="absolute top-1.5 end-1.5 rounded bg-brand-100 px-1 text-[9px] font-semibold text-brand-700">PRO</span>
+                      )}
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
+            ))}
+            <div className="mb-4 overflow-hidden rounded-2xl bg-white ring-1 ring-sand-200/70">
+              {[...BOTTOM_ITEMS, ...(isAdmin ? [ADMIN_ITEM] : [])].map((l) => (
+                <NavLink key={l.to} to={l.to} className="flex items-center gap-3 border-b border-sand-100 px-4 py-3.5 text-[15px] text-ink last:border-0">
+                  <Icon d={l.icon} />
+                  <span className="flex-1">{t(`nav.${l.key}`)}</span>
+                  <span className="text-stone-300">›</span>
+                </NavLink>
+              ))}
+            </div>
+            <div className="space-y-3">
+              <InstallApp variant="sidebar" />
+              {isOwner && <TrialBadge />}
+            </div>
+            <button className="btn-ghost mt-4 w-full py-3 text-[15px]" onClick={() => (setMenuOpen(false), openTour())}>
+              🎓 {t('tour.replay')}
+            </button>
+            <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-stone-500">
+              <button onClick={() => setCookiesOpen(true)}>{t('settings.manageCookies')}</button>
+              <Link to="/mentions-legales" target="_blank">
+                {t('legal.notice')}
+              </Link>
+              <Link to="/confidentialite" target="_blank">
+                {t('legal.privacyShort')}
+              </Link>
+            </div>
+            <button className="btn-ghost mt-4 w-full py-3 text-[15px] text-red-600" onClick={logout}>
+              ↪ {t('nav.logout')}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
+
+/** Mobile : ordre de préférence des onglets du bas */
+const MOBILE_TABS = ['/', '/planning', '/reservations', '/housekeeping', '/maintenance', '/cash', '/stock', '/messages', '/accounting', '/staff', '/stats']
+const BOTTOM_ITEMS: Item[] = [
+  {
+    to: '/settings',
+    key: 'settings',
+    icon: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z',
+  },
+  {
+    to: '/support',
+    key: 'support',
+    icon: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M14.5 9.5l3.9-3.9M5.6 18.4l3.9-3.9',
+  },
+]
+const ADMIN_ITEM: Item = { to: '/admin', key: 'admin', icon: 'M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z' }
 
 /** Rappel de l'essai Pro (jours restants) ou de sa fin */
 function TrialBadge() {
@@ -246,4 +441,16 @@ function TrialBadge() {
       <div className="mt-1 text-brand-600">{t('trial.choose')} →</div>
     </Link>
   )
+}
+
+function useIsDesktop() {
+  const query = '(min-width: 768px)'
+  const [v, setV] = useState(() => window.matchMedia(query).matches)
+  useEffect(() => {
+    const m = window.matchMedia(query)
+    const on = () => setV(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+  return v
 }

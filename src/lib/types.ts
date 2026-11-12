@@ -22,6 +22,8 @@ export interface Property {
   patente: string | null
   manager_first_name: string | null
   manager_last_name: string | null
+  services_currency?: 'MAD' | 'EUR'
+  eur_rate?: number
 }
 
 export interface Room {
@@ -61,6 +63,8 @@ export interface Reservation {
   amount_mad: number
   deposit_paid_mad: number
   notes: string | null
+  /** heure à laquelle le client a quitté la chambre le jour du départ */
+  checked_out_at?: string | null
 }
 
 export interface MessageTemplate {

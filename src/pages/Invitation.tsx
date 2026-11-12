@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { Logo, Wordmark } from '../components/Layout'
@@ -81,7 +81,7 @@ export function Invitation() {
           {info.full_name ? t('invite.helloName', { name: info.full_name.split(' ')[0] }) : t('invite.hello')}
         </h1>
         <p className="mt-2 text-[15px] text-ink-soft">
-          {t('invite.body', { property: info.property, job: t(`team.job_${info.job}`) })}
+          <Trans i18nKey="invite.body" values={{ property: info.property, job: t(`team.job_${info.job}`) }} components={{ b: <strong className="font-semibold text-ink" /> }} />
         </p>
         <p className="mt-1 text-xs text-stone-500" dir="ltr">
           {info.email}

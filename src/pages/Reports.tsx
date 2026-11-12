@@ -102,7 +102,13 @@ export function Reports() {
           <button className="btn-ghost px-3" onClick={() => go(-1)} aria-label="‹">
             ‹
           </button>
-          <input type="month" className="input w-40" value={month} max={format(new Date(), 'yyyy-MM')} onChange={(e) => e.target.value && setParams({ month: e.target.value })} />
+          <input
+            type="month"
+            className="input w-40"
+            value={month}
+            max={format(new Date(), 'yyyy-MM')}
+            onChange={(e) => e.target.value && setParams({ month: e.target.value })}
+          />
           <button className="btn-ghost px-3" onClick={() => go(1)} disabled={month >= format(new Date(), 'yyyy-MM')} aria-label="›">
             ›
           </button>
@@ -154,11 +160,17 @@ export function Reports() {
                     <div className="flex justify-between text-sm">
                       <span className="text-ink">{t(`source.${s.source}`)}</span>
                       <span className="font-semibold text-ink">
-                        {mad(s.revenue)} <span className="text-xs font-normal text-stone-500">· {s.nights} {t('reports.nightsShort')}</span>
+                        {mad(s.revenue)}{' '}
+                        <span className="text-xs font-normal text-stone-500">
+                          · {s.nights} {t('reports.nightsShort')}
+                        </span>
                       </span>
                     </div>
                     <div className="mt-1 h-2 rounded-full bg-sand-100">
-                      <div className="h-full rounded-full" style={{ width: `${(Number(s.revenue) / maxSource) * 100}%`, background: SOURCE_HEX[s.source] ?? '#888' }} />
+                      <div
+                        className="h-full rounded-full"
+                        style={{ width: `${(Number(s.revenue) / maxSource) * 100}%`, background: SOURCE_HEX[s.source] ?? '#888' }}
+                      />
                     </div>
                   </div>
                 ))
@@ -187,26 +199,28 @@ export function Reports() {
 
           <section className="card p-0 print:break-inside-avoid">
             <h2 className="section-title border-b border-sand-100 px-5 py-3">{t('reports.byRoom')}</h2>
-            <table className="w-full text-sm">
-              <thead className="text-xs text-stone-500">
-                <tr>
-                  <th className="px-5 py-2 text-start font-medium">{t('reports.room')}</th>
-                  <th className="px-3 py-2 text-end font-medium">{t('reports.nights')}</th>
-                  <th className="px-3 py-2 text-end font-medium">{t('reports.occupancy')}</th>
-                  <th className="px-5 py-2 text-end font-medium">{t('reports.roomRevenue')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-sand-100">
-                {cur.by_room.map((r) => (
-                  <tr key={r.room}>
-                    <td className="px-5 py-2 text-ink">{r.room}</td>
-                    <td className="px-3 py-2 text-end tabular-nums">{r.nights}</td>
-                    <td className="px-3 py-2 text-end tabular-nums">{r.occupancy} %</td>
-                    <td className="px-5 py-2 text-end font-semibold tabular-nums">{mad(r.revenue)}</td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="text-xs text-stone-500">
+                  <tr>
+                    <th className="px-5 py-2 text-start font-medium">{t('reports.room')}</th>
+                    <th className="px-3 py-2 text-end font-medium">{t('reports.nights')}</th>
+                    <th className="px-3 py-2 text-end font-medium">{t('reports.occupancy')}</th>
+                    <th className="px-5 py-2 text-end font-medium">{t('reports.roomRevenue')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-sand-100">
+                  {cur.by_room.map((r) => (
+                    <tr key={r.room}>
+                      <td className="px-5 py-2 text-ink">{r.room}</td>
+                      <td className="px-3 py-2 text-end tabular-nums">{r.nights}</td>
+                      <td className="px-3 py-2 text-end tabular-nums">{r.occupancy} %</td>
+                      <td className="px-5 py-2 text-end font-semibold tabular-nums">{mad(r.revenue)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
 
           <div className="grid gap-4 md:grid-cols-2">
@@ -223,7 +237,12 @@ export function Reports() {
             <section className="card space-y-2 print:break-inside-avoid">
               <h2 className="section-title">🔧 {t('reports.maintenance')}</h2>
               <p className="text-sm text-ink-soft">
-                {t('reports.maintLine', { opened: cur.maintenance.opened, resolved: cur.maintenance.resolved, cost: mad(cur.maintenance.cost), open: cur.maintenance.open_now })}
+                {t('reports.maintLine', {
+                  opened: cur.maintenance.opened,
+                  resolved: cur.maintenance.resolved,
+                  cost: mad(cur.maintenance.cost),
+                  open: cur.maintenance.open_now,
+                })}
               </p>
             </section>
           </div>

@@ -9,7 +9,7 @@ Stack : React 19 + Vite + TypeScript + Tailwind v4, Supabase (Auth, Postgres + R
 
 - Projet : `riaddesk-app` (ref `sqqsumrmwtanutwbirrk`, région eu-west-3 Paris, org Huityou)
 - Migrations appliquées : `init`, `harden` ; Edge Function `ical-export` déployée.
-- Auth > URL Configuration : mettre Site URL à `http://localhost:5173` en dev.
+- Auth > URL Configuration : Site URL = `https://riaddesk-427.netlify.app` (production) ; Redirect URLs = `https://riaddesk-427.netlify.app/**` et `http://localhost:5173/**` (développement).
 
 ## Démarrer (nouveau projet)
 

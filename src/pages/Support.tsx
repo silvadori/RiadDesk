@@ -2,6 +2,7 @@ import { format } from 'date-fns'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { openTour } from '../components/Tour'
 import { PageHeader } from '../components/PageHeader'
 import { useApp } from '../lib/AppContext'
 import { supabase } from '../lib/supabase'
@@ -70,7 +71,14 @@ export function Support() {
     const reqs = (r.data ?? []) as Request[]
     setRequests(reqs)
     if (reqs.length) {
-      const { data: m } = await supabase.from('support_messages').select('*').in('request_id', reqs.map((x) => x.id)).order('created_at')
+      const { data: m } = await supabase
+        .from('support_messages')
+        .select('*')
+        .in(
+          'request_id',
+          reqs.map((x) => x.id),
+        )
+        .order('created_at')
       setMessages((m ?? []) as Message[])
     }
   }, [])
@@ -115,7 +123,15 @@ export function Support() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('nav.support')} subtitle={t('support.subtitle')} />
+      <PageHeader
+        title={t('nav.support')}
+        subtitle={t('support.subtitle')}
+        actions={
+          <button className="btn-primary" onClick={openTour}>
+            🎓 {t('tour.replay')}
+          </button>
+        }
+      />
 
       {/* Contact */}
       <div className="grid gap-4 md:grid-cols-3">
@@ -133,7 +149,10 @@ export function Support() {
             </div>
           </div>
         </a>
-        <a className={`card flex items-center gap-4 transition hover:-translate-y-0.5 ${info?.email ? '' : 'pointer-events-none opacity-60'}`} href={info?.email ? `mailto:${info.email}` : undefined}>
+        <a
+          className={`card flex items-center gap-4 transition hover:-translate-y-0.5 ${info?.email ? '' : 'pointer-events-none opacity-60'}`}
+          href={info?.email ? `mailto:${info.email}` : undefined}
+        >
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-lg text-white">✉️</span>
           <div>
             <div className="font-medium">{t('auth.email')}</div>
@@ -200,7 +219,15 @@ export function Support() {
           </label>
           <label className="block">
             <span className="label">{t('support.message')}</span>
-            <textarea className="input min-h-32" required minLength={5} maxLength={4000} placeholder={t('support.messagePh')} value={message} onChange={(e) => setMessage(e.target.value)} />
+            <textarea
+              className="input min-h-32"
+              required
+              minLength={5}
+              maxLength={4000}
+              placeholder={t('support.messagePh')}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+            />
           </label>
           {msg && <p className={`rounded-xl px-4 py-2 text-sm ${msg.ok ? 'bg-zellige-50 text-zellige-700' : 'bg-red-50 text-red-700'}`}>{msg.text}</p>}
           <button className="btn-primary" disabled={busy}>
@@ -249,7 +276,10 @@ export function Support() {
                     value={drafts[r.id] ?? ''}
                     onChange={(e) => setDrafts((d) => ({ ...d, [r.id]: e.target.value }))}
                   />
-                  <button className="btn bg-zellige-500 px-4 py-2.5 text-white hover:bg-zellige-700" disabled={sendingId === r.id || !(drafts[r.id] ?? '').trim()}>
+                  <button
+                    className="btn bg-zellige-500 px-4 py-2.5 text-white hover:bg-zellige-700"
+                    disabled={sendingId === r.id || !(drafts[r.id] ?? '').trim()}
+                  >
                     {t('support.followUp')}
                   </button>
                 </form>

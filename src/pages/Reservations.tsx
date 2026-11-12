@@ -13,7 +13,7 @@ const LIST_VIEWS: Filter[] = ['upcoming', 'past', 'all']
 
 export function Reservations() {
   const { t } = useTranslation()
-  const { property, rooms } = useApp()
+  const { property, rooms, can } = useApp()
   const [filter, setFilter] = useState<Filter>('upcoming')
   const [rows, setRows] = useState<Reservation[]>([])
   const [loading, setLoading] = useState(true)
@@ -46,26 +46,77 @@ export function Reservations() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="me-auto text-2xl font-semibold">{t('nav.reservations')}</h1>
-        <div className="flex rounded-xl border border-sand-200 bg-white p-1">
+        <div className="flex max-w-full overflow-x-auto rounded-xl border border-sand-200 bg-white p-1 whitespace-nowrap">
           {TODAY_VIEWS.map((f) => (
-            <button key={f} onClick={() => setFilter(f)} className={`rounded-lg px-3 py-1.5 text-sm ${filter === f ? 'bg-brand-500 text-white' : 'text-stone-600 hover:text-ink'}`}>
+            <button
+              key={f}
+              onClick={() => setFilter(f)}
+              className={`rounded-lg px-3 py-1.5 text-sm ${filter === f ? 'bg-brand-500 text-white' : 'text-stone-600 hover:text-ink'}`}
+            >
               {t(`reservation.view_${f}`)}
             </button>
           ))}
         </div>
-        <div className="flex rounded-xl border border-sand-200 bg-white p-1">
+        <div className="flex max-w-full overflow-x-auto rounded-xl border border-sand-200 bg-white p-1 whitespace-nowrap">
           {LIST_VIEWS.map((f) => (
-            <button key={f} onClick={() => setFilter(f)} className={`rounded-lg px-3 py-1.5 text-sm ${filter === f ? 'bg-ink text-sand-100' : 'text-stone-600 hover:text-ink'}`}>
+            <button
+              key={f}
+              onClick={() => setFilter(f)}
+              className={`rounded-lg px-3 py-1.5 text-sm ${filter === f ? 'bg-ink text-sand-100' : 'text-stone-600 hover:text-ink'}`}
+            >
               {t(`reservation.${f}`)}
             </button>
           ))}
         </div>
-        <button className="btn-primary" onClick={() => setEditing({})} disabled={!rooms.length}>
-          + {t('calendar.newReservation')}
-        </button>
+        {can('bookings_create') && (
+          <button className="btn-primary max-md:w-full" onClick={() => setEditing({})} disabled={!rooms.length}>
+            + {t('calendar.newReservation')}
+          </button>
+        )}
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+      {/* Téléphone : une carte par réservation */}
+      <div className="space-y-2 md:hidden">
+        {loading ? (
+          <div className="py-6 text-center text-sm text-stone-400">{t('common.loading')}</div>
+        ) : rows.length === 0 ? (
+          <div className="rounded-2xl bg-white py-8 text-center text-sm text-stone-400 ring-1 ring-sand-200/70">{t('common.none')}</div>
+        ) : (
+          rows.map((r) => {
+            const nights = differenceInCalendarDays(parseISO(r.check_out), parseISO(r.check_in))
+            const due = Number(r.amount_mad) - Number(r.deposit_paid_mad)
+            return (
+              <div key={r.id} role="button" onClick={() => setEditing(r)} className="rounded-2xl bg-white p-4 ring-1 ring-sand-200/70 active:bg-sand-50">
+                <div className="flex items-start gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-semibold text-ink">{r.guest_name || '—'}</div>
+                    <div className="truncate text-xs text-stone-500">
+                      {roomName(r.room_id)} · {r.guests} {r.nationality ? `· ${r.nationality}` : ''}
+                    </div>
+                  </div>
+                  <span className={`shrink-0 rounded px-2 py-0.5 text-[11px] text-white ${SOURCE_COLORS[r.source]}`}>{t(`source.${r.source}`)}</span>
+                </div>
+                <div className="mt-3 flex items-center gap-2 text-sm">
+                  <span className="tabular-nums">{format(parseISO(r.check_in), 'dd/MM')}</span>
+                  <span className="text-stone-300">→</span>
+                  <span className="tabular-nums">{format(parseISO(r.check_out), 'dd/MM/yy')}</span>
+                  <span className="text-xs text-stone-400">· {t('reservation.nights', { count: nights })}</span>
+                  <span className="ms-auto text-xs text-stone-500">{t(`status.${r.status}`)}</span>
+                </div>
+                <div className="mt-2 flex items-center gap-2 border-t border-sand-100 pt-2">
+                  <span className="font-semibold tabular-nums">{Number(r.amount_mad).toLocaleString()} MAD</span>
+                  {due > 0 && <span className="text-xs text-amber-600">−{due.toLocaleString()}</span>}
+                  <Link to={`/messages?reservation=${r.id}`} onClick={(e) => e.stopPropagation()} className="ms-auto py-1 text-xs font-medium text-brand-600">
+                    💬 {t('reservation.sendMessage')}
+                  </Link>
+                </div>
+              </div>
+            )
+          })
+        )}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded-xl border border-stone-200 bg-white md:block">
         <table className="w-full text-sm">
           <thead className="bg-stone-50 text-start text-xs text-stone-500">
             <tr>
@@ -117,11 +168,7 @@ export function Reservations() {
                       {due > 0 && <div className="text-xs text-amber-600">−{due.toLocaleString()}</div>}
                     </td>
                     <td className="px-4 py-2">
-                      <Link
-                        to={`/messages?reservation=${r.id}`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="text-xs text-brand-600 hover:underline"
-                      >
+                      <Link to={`/messages?reservation=${r.id}`} onClick={(e) => e.stopPropagation()} className="text-xs text-brand-600 hover:underline">
                         💬 {t('reservation.sendMessage')}
                       </Link>
                     </td>

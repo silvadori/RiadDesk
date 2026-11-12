@@ -98,9 +98,11 @@ export function Dashboard() {
             <span className="text-stone-500">{property?.name}</span>
           </div>
         </div>
-        <Link to="/planning" className="btn-primary">
-          + {t('planning.book')}
-        </Link>
+        {can('bookings_create') && (
+          <Link to="/planning" className="btn-primary">
+            + {t('planning.book')}
+          </Link>
+        )}
       </div>
 
       {!hideChecklist && done < steps.length && (

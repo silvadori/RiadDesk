@@ -65,11 +65,46 @@ h1, h2, h3, .font-display {
   @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset;
 }
 @utility segmented {
-  @apply inline-flex rounded-xl bg-sand-100 p-1 text-sm;
+  @apply inline-flex max-w-full overflow-x-auto rounded-xl bg-sand-100 p-1 text-sm whitespace-nowrap;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Téléphone : comportement d'application native */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+@media (max-width: 767px) {
+  /* 16 px minimum : évite le zoom automatique d'iOS sur les champs */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+@media (display-mode: standalone) {
+  body {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  input,
+  textarea,
+  [contenteditable] {
+    user-select: text;
+    -webkit-user-select: text;
+  }
 }
 
 @media print {
-  body * {
+  /* seule la zone « print-area » est imprimée quand la page en contient une (facture) ;
+     sinon toute la page (rapport, QR du pointage), sans menu */
+  body:has(.print-area) * {
     visibility: hidden;
   }
   .print-area,
@@ -83,5 +118,17 @@ h1, h2, h3, .font-display {
   }
   .no-print {
     display: none !important;
+  }
+}
+
+/* tutoriel de première utilisation */
+@keyframes tourIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

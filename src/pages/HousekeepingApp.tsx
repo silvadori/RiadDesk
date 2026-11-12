@@ -1,6 +1,7 @@
 import { format, parseISO } from 'date-fns'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { useParams } from 'react-router-dom'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { Logo } from '../components/Layout'
@@ -26,7 +27,10 @@ interface Room {
   name: string
   status: CleanStatus
   departure: boolean
+  /** tous les clients en départ aujourd'hui ont quitté la chambre */
+  guest_left: boolean
   arrival: boolean
+  arrival_guests: number | null
   stayover: boolean
   task: Task | null
 }
@@ -55,6 +59,15 @@ const needsWork = (r: Room) =>
 
 /** Statut affiché : un départ du jour pas encore traité est "à faire", comme dans l'admin */
 const shownStatus = (r: Room): CleanStatus => (r.status === 'clean' && r.departure && !r.task?.finished_at ? 'dirty' : r.status)
+
+/** Départ du jour, client encore dans la chambre : on ne peut pas encore faire le ménage */
+const occupied = (r: Room) => r.departure && r.guest_left === false && !r.task?.started_at
+
+/** Recouche : le client reste, ménage léger quand il est sorti */
+const isStayover = (r: Room) => r.stayover && !r.departure
+
+/** Arrivées du jour d'abord : ce sont les chambres à rendre prêtes en priorité */
+const byPriority = (a: Room, b: Room) => Number(b.arrival) - Number(a.arrival)
 
 export function HousekeepingApp() {
   const { token = '' } = useParams()
@@ -93,8 +106,10 @@ export function HousekeepingApp() {
     )
 
   const open = board.rooms.find((r) => r.id === openId)
-  const todo = board.rooms.filter(needsWork)
-  const rest = board.rooms.filter((r) => !needsWork(r))
+  const free = board.rooms.filter((r) => needsWork(r) && !occupied(r) && !isStayover(r)).sort(byPriority)
+  const waiting = board.rooms.filter(occupied).sort(byPriority)
+  const stay = board.rooms.filter((r) => needsWork(r) && isStayover(r))
+  const rest = board.rooms.filter((r) => !needsWork(r) && !occupied(r))
 
   return (
     <div className="min-h-screen bg-sand-50 pb-10">
@@ -144,15 +159,23 @@ export function HousekeepingApp() {
           <RoomDetail room={open} board={board} token={token} name={name} onBack={() => setOpenId(null)} onChanged={load} />
         ) : (
           <>
+            {free.length === 0 && waiting.length === 0 && stay.length === 0 && (
+              <p className="rounded-2xl bg-white p-4 text-center text-sm text-stone-500 shadow-sm">{t('hkapp.allDone')}</p>
+            )}
             {[
-              { title: t('hkapp.toDo'), rooms: todo },
-              { title: t('hkapp.others'), rooms: rest },
+              { title: t('hkapp.freeToDo'), help: t('hkapp.freeToDoHelp'), rooms: free },
+              { title: t('hkapp.waitingGuest'), help: t('hkapp.waitingGuestHelp'), rooms: waiting },
+              { title: t('hkapp.stayovers'), help: null, rooms: stay },
+              { title: t('hkapp.others'), help: null, rooms: rest },
             ].map(
               (g) =>
                 g.rooms.length > 0 && (
                   <section key={g.title} className="space-y-2">
-                    <div className="eyebrow px-1">
-                      {g.title} · {g.rooms.length}
+                    <div className="px-1">
+                      <div className="eyebrow">
+                        {g.title} · {g.rooms.length}
+                      </div>
+                      {g.help && <p className="text-xs text-stone-500">{g.help}</p>}
                     </div>
                     {g.rooms.map((r) => (
                       <button key={r.id} onClick={() => setOpenId(r.id)} className="flex w-full items-center gap-3 rounded-2xl bg-white p-4 text-start shadow-sm active:scale-[0.99]">
@@ -177,10 +200,11 @@ export function HousekeepingApp() {
   )
 }
 
-function situation(r: Room, t: (k: string) => string) {
-  if (r.departure && r.arrival) return t('hk.turnover')
-  if (r.departure) return t('hk.departure')
-  if (r.arrival) return t('hk.arrival')
+function situation(r: Room, t: TFunction) {
+  const parts: string[] = []
+  if (r.departure) parts.push(t(r.guest_left || r.task?.started_at ? 'hkapp.depLeft' : 'hkapp.depStill'))
+  if (r.arrival) parts.push(r.arrival_guests ? t('hkapp.arrivalCount', { count: r.arrival_guests }) : t('hk.arrival'))
+  if (parts.length) return parts.join(' · ')
   if (r.stayover) return t('hk.stayover')
   return t('hk.vacant')
 }
@@ -328,8 +352,22 @@ function RoomDetail({ room, board, token, name, onBack, onChanged }: { room: Roo
 
       {msg && <p className="rounded-xl bg-white px-4 py-3 text-center text-sm font-medium shadow-sm">{msg}</p>}
 
+      {/* Départ : la femme de chambre confirme que le client a quitté la chambre */}
+      {occupied(room) && (
+        <div className="space-y-2 rounded-2xl bg-amber-50 p-4">
+          <p className="text-sm text-amber-800">{t('hkapp.guestStillThere')}</p>
+          <button
+            className={`${big} bg-white text-ink shadow-sm`}
+            disabled={!!busy}
+            onClick={() => (nameOk ? run('left', async () => supabase.rpc('hk_guest_left', { p_token: token, p_room: room.id, p_name: name })) : setMsg(t('hkapp.needName')))}
+          >
+            🚪 {t('hkapp.guestLeft')}
+          </button>
+        </div>
+      )}
+
       {/* Femme de chambre */}
-      {!started && (
+      {!started && !occupied(room) && (
         <button
           className={`${big} bg-ink text-white`}
           disabled={!!busy}

@@ -106,7 +106,7 @@ export function Messages() {
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="card space-y-3">
           <textarea
-            className="input min-h-48"
+            className="input min-h-72"
             dir={lang === 'ar' ? 'rtl' : 'ltr'}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}

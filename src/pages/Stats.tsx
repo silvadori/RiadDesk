@@ -59,7 +59,8 @@ export function Stats() {
   const adr = stats.nights ? stats.revenue / stats.nights : 0
   const maxRev = Math.max(1, ...stats.months.map((m) => m.revenue))
   const totalSource = Object.values(stats.bySource).reduce((s, v) => s + v, 0)
-  const heat = (pct: number) => (pct === 0 ? 'bg-sand-50 text-stone-300' : pct < 40 ? 'bg-brand-50 text-brand-700' : pct < 70 ? 'bg-brand-100 text-brand-700' : 'bg-brand-500 text-white')
+  const heat = (pct: number) =>
+    pct === 0 ? 'bg-sand-50 text-stone-300' : pct < 40 ? 'bg-brand-50 text-brand-700' : pct < 70 ? 'bg-brand-100 text-brand-700' : 'bg-brand-500 text-white'
 
   return (
     <div className="space-y-6">
@@ -93,14 +94,19 @@ export function Stats() {
         <div className="eyebrow mb-4">
           {t('stats.revenue')} · {t('stats.byMonth')}
         </div>
-        <div className="flex h-56 items-end gap-2" dir="ltr">
+        <div className="flex h-56 items-end gap-1 sm:gap-2" dir="ltr">
           {stats.months.map((m) => {
             const pct = stats.capacity(m.m) ? Math.round((m.nights / stats.capacity(m.m)) * 100) : 0
             return (
-              <div key={m.m} className="group flex flex-1 flex-col items-center gap-1">
-                <div className="text-[10px] text-stone-500 opacity-0 transition group-hover:opacity-100 tabular-nums">{Math.round(m.revenue).toLocaleString('fr-FR')}</div>
+              <div key={m.m} className="group flex min-w-0 flex-1 flex-col items-center gap-1">
+                <div className="text-[10px] text-stone-500 opacity-0 transition group-hover:opacity-100 tabular-nums">
+                  {Math.round(m.revenue).toLocaleString('fr-FR')}
+                </div>
                 <div className="flex h-40 w-full items-end rounded-lg bg-sand-50">
-                  <div className="w-full rounded-lg bg-brand-500 transition-all group-hover:bg-brand-600" style={{ height: `${(m.revenue / maxRev) * 100}%` }} />
+                  <div
+                    className="w-full rounded-lg bg-brand-500 transition-all group-hover:bg-brand-600"
+                    style={{ height: `${(m.revenue / maxRev) * 100}%` }}
+                  />
                 </div>
                 <div className="text-[11px] font-medium text-stone-600 capitalize">{format(new Date(year, m.m, 1), 'MMM', { locale })}</div>
                 <div className="text-[10px] text-zellige-700 tabular-nums">{pct}%</div>

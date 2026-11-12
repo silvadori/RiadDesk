@@ -1,3 +1,4 @@
+import { money } from '../lib/services'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useSearchParams } from 'react-router-dom'
@@ -13,6 +14,7 @@ interface Data {
   whatsapp: string | null
   content: GuidebookContent
   services: PublicService[]
+  currency?: 'MAD' | 'EUR'
 }
 interface PublicService {
   id: string
@@ -86,9 +88,7 @@ export function GuidebookPublic() {
           </div>
         </div>
         <div className="mx-auto mt-6 max-w-xl">
-          <h1 className="font-display text-3xl leading-tight font-semibold">
-            {guest ? t('guide.helloGuest', { name: guest }) : t('guide.hello')}
-          </h1>
+          <h1 className="font-display text-3xl leading-tight font-semibold">{guest ? t('guide.helloGuest', { name: guest }) : t('guide.hello')}</h1>
           <p className="mt-1 text-sand-200/90">
             {data.property}
             {data.city ? ` · ${data.city}` : ''}
@@ -186,7 +186,12 @@ export function GuidebookPublic() {
                       {pick(p.note, lang) && <p className="mt-1 text-sm text-ink-soft">{pick(p.note, lang)}</p>}
                     </div>
                     {p.map_url && (
-                      <a href={p.map_url} target="_blank" rel="noreferrer" className="self-center rounded-lg bg-sand-100 px-3 py-1.5 text-xs font-medium text-ink">
+                      <a
+                        href={p.map_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="self-center rounded-lg bg-sand-100 px-3 py-1.5 text-xs font-medium text-ink"
+                      >
                         📍 {t('guide.map')}
                       </a>
                     )}
@@ -202,7 +207,7 @@ export function GuidebookPublic() {
             <div className="space-y-3">
               <p className="text-sm text-stone-500">{t('guide.servicesHelp')}</p>
               {data.services.map((sv) => (
-                <ServiceItem key={sv.id} sv={sv} lang={lang} token={token} reservation={params.get('r')} guest={guest} />
+                <ServiceItem key={sv.id} sv={sv} cur={data.currency ?? 'MAD'} lang={lang} token={token} reservation={params.get('r')} guest={guest} />
               ))}
             </div>,
           )}
@@ -218,16 +223,28 @@ export function GuidebookPublic() {
           </a>
         )}
 
-        <p className="pt-4 text-center text-xs text-stone-400">
-          {data.property} · RiadDesk
-        </p>
+        <p className="pt-4 text-center text-xs text-stone-400">{data.property} · RiadDesk</p>
       </main>
     </div>
   )
 }
 
 /** Un service du livret, avec son formulaire de demande */
-function ServiceItem({ sv, lang, token, reservation, guest }: { sv: PublicService; lang: string; token: string; reservation: string | null; guest: string | null }) {
+function ServiceItem({
+  sv,
+  cur,
+  lang,
+  token,
+  reservation,
+  guest,
+}: {
+  sv: PublicService
+  cur: 'MAD' | 'EUR'
+  lang: string
+  token: string
+  reservation: string | null
+  guest: string | null
+}) {
   const { t } = useTranslation()
   const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10)
   const [open, setOpen] = useState(false)
@@ -264,7 +281,7 @@ function ServiceItem({ sv, lang, token, reservation, guest }: { sv: PublicServic
           <div className="font-semibold text-ink">{pick(sv.name, lang)}</div>
           {pick(sv.description, lang) && <p className="text-sm text-ink-soft">{pick(sv.description, lang)}</p>}
           <div className="mt-1 text-sm font-semibold text-brand-600">
-            {sv.price_mad} MAD {sv.per_person ? t('guide.perPerson') : ''}
+            {money(sv.price_mad, cur)} {sv.per_person ? t('guide.perPerson') : ''}
           </div>
         </div>
       </div>
@@ -303,8 +320,12 @@ function ServiceItem({ sv, lang, token, reservation, guest }: { sv: PublicServic
             </label>
           </div>
           {state === 'error' && <p className="text-sm text-red-700">{t('guide.orderError')}</p>}
-          <button className="btn w-full bg-brand-500 py-3 text-white hover:bg-brand-600" disabled={state === 'sending' || name.trim().length < 2} onClick={send}>
-            {state === 'sending' ? t('common.loading') : t('guide.sendOrder', { total })}
+          <button
+            className="btn w-full bg-brand-500 py-3 text-white hover:bg-brand-600"
+            disabled={state === 'sending' || name.trim().length < 2}
+            onClick={send}
+          >
+            {state === 'sending' ? t('common.loading') : t('guide.sendOrder', { total: money(total, cur) })}
           </button>
           <p className="text-center text-xs text-stone-400">{t('guide.payOnSite')}</p>
         </div>

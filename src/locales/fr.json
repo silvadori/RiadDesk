@@ -43,7 +43,13 @@
     "switchToSignIn": "Déjà un compte ? Se connecter",
     "checkEmail": "Vérifiez votre e-mail pour confirmer le compte.",
     "firstName": "Prénom",
-    "lastName": "Nom"
+    "lastName": "Nom",
+    "checkEmailTitle": "Vérifiez votre e-mail",
+    "checkEmailBody": "Votre compte est créé. Pour l’activer, cliquez sur le lien de confirmation que nous venons d’envoyer à",
+    "checkEmailSpam": "Rien reçu après quelques minutes ? Regardez dans les courriers indésirables.",
+    "confirmedSignIn": "J’ai confirmé, me connecter",
+    "resend": "Renvoyer l’e-mail de confirmation",
+    "resent": "E-mail renvoyé"
   },
   "setup": {
     "title": "Configuration Supabase manquante",
@@ -290,7 +296,15 @@
     "resolve": "Marquer résolue",
     "noIssues": "Aucune réclamation ouverte.",
     "noLog": "Aucune activité aujourd'hui.",
-    "ctrlVoice": "Contrôle du responsable"
+    "ctrlVoice": "Contrôle du responsable",
+    "free": "Libres à faire",
+    "waitingGuest": "Client encore là",
+    "stayoverGroup": "Recouches",
+    "ready": "Prêtes",
+    "guestLeft": "Client parti",
+    "guestLeftAt": "Client parti à {{time}}",
+    "undoLeft": "Annuler",
+    "depStill": "Départ · client encore là"
   },
   "stats": {
     "title": "Statistiques",
@@ -515,7 +529,20 @@
     "addPhoto": "Ajouter une photo",
     "removePhoto": "Retirer la photo",
     "needPhotoOrVoice": "Ajoutez une photo ou un message vocal",
-    "ctrlMediaHelp": "Problème ? Décrivez-le à la voix 🎤 ou photographiez-le 📷 (jusqu’à 6 photos)."
+    "ctrlMediaHelp": "Problème ? Décrivez-le à la voix 🎤 ou photographiez-le 📷 (jusqu’à 6 photos).",
+    "freeToDo": "Chambres libres à faire",
+    "freeToDoHelp": "Client parti ou chambre vide : vous pouvez y aller. Les arrivées du jour d’abord.",
+    "waitingGuest": "Départ : client encore dans la chambre",
+    "waitingGuestHelp": "Attendez que le client parte. Appuyez sur la chambre puis « Le client est parti ».",
+    "stayovers": "Recouches (le client reste)",
+    "allDone": "Aucune chambre à faire pour le moment ✓",
+    "depStill": "Départ · client encore là",
+    "depLeft": "Départ · client parti",
+    "arrivalCount_one": "Arrivée aujourd’hui ({{count}} pers.)",
+    "arrivalCount_other": "Arrivée aujourd’hui ({{count}} pers.)",
+    "arrivalCount": "Arrivée aujourd’hui ({{count}} pers.)",
+    "guestStillThere": "Le client n’est pas encore parti. Commencez le ménage seulement quand la chambre est libre.",
+    "guestLeft": "Le client est parti"
   },
   "zoho": {
     "setupIntro": "Pour connecter Zoho Books, il faut d'abord créer une application chez Zoho (une seule fois) :",
@@ -1048,6 +1075,12 @@
       "help": "Le 1er de chaque mois, le bilan du mois précédent.",
       "title": "Rapport mensuel disponible",
       "body": "Occupation {{occupancy}} % · {{revenue}} MAD"
+    },
+    "maintenance_new": {
+      "label": "Nouvelles pannes",
+      "help": "Une panne est déclarée par l’équipe (maintenance).",
+      "title": "Nouvelle panne : {{title}}",
+      "body": "{{room}} · signalée par {{author}}"
     }
   },
   "desktop": {
@@ -1189,7 +1222,7 @@
     "persons": "Personnes",
     "phone": "Téléphone / WhatsApp",
     "note": "Précisions (vol, allergies…)",
-    "sendOrder": "Envoyer la demande · {{total}} MAD",
+    "sendOrder": "Envoyer la demande · {{total}}",
     "payOnSite": "Paiement sur place, au riad.",
     "orderSent": "Demande envoyée ! Nous vous confirmons rapidement.",
     "orderError": "Envoi impossible, réessayez ou écrivez-nous sur WhatsApp."
@@ -1233,7 +1266,11 @@
     "kind_excursion": "Excursion",
     "kind_cooking": "Cours de cuisine",
     "kind_breakfast": "Petit-déjeuner",
-    "kind_other": "Autre"
+    "kind_other": "Autre",
+    "currencyTitle": "Devise du catalogue",
+    "currencyHelp": "Devise affichée aux voyageurs dans le livret d’accueil. La comptabilité reste en dirhams (conversion au taux ci-contre).",
+    "rate": "Taux de conversion",
+    "currencyConfirm": "Passer le catalogue en {{to}} ? Les prix actuels seront convertis automatiquement (1 € = {{rate}} MAD) ; vous pourrez les ajuster ensuite."
   },
   "review": {
     "pageTitle": "Votre avis",
@@ -1485,13 +1522,16 @@
     "leave": "Quitter ce riad",
     "leaveConfirm": "Quitter {{property}} ? Vous n’y aurez plus accès sans nouvelle invitation.",
     "mod_stock": "Stock & achats",
-    "modHelp_stock": "linge, produits, courses"
+    "modHelp_stock": "linge, produits, courses",
+    "adjustedHint": "Rôle {{job}} conservé, avec des accès ajustés.",
+    "mod_bookings_create": "Ajouter des réservations",
+    "modHelp_bookings_create": "nouvelles réservations (planning et liste)"
   },
   "invite": {
     "notFound": "Cette invitation n’existe pas ou a été annulée.",
     "hello": "Bonjour !",
     "helloName": "Bonjour {{name}} !",
-    "body": "Vous êtes invité(e) à rejoindre {{property}} sur RiadDesk en tant que {{job}}.",
+    "body": "Vous êtes invité(e) à rejoindre <b>{{property}}</b> sur RiadDesk en tant que <b>{{job}}</b>.",
     "join": "Rejoindre {{property}}",
     "signedInAs": "Connecté(e) avec {{email}}",
     "createAccount": "Créer mon compte",
@@ -1626,5 +1666,271 @@
     "bannerTitle": "RiadDesk sur votre téléphone",
     "bannerBody": "Installez l’application : ouverture en un geste, plein écran et notifications.",
     "iosSteps": "Sur iPhone : touchez le bouton Partager (carré avec une flèche) puis « Sur l’écran d’accueil »."
+  },
+  "legal": {
+    "notice": "Mentions légales",
+    "privacy": "Politique de confidentialité",
+    "privacyShort": "Confidentialité",
+    "back": "Retour",
+    "updated": "Mise à jour le {{date}}",
+    "frenchOnly": "",
+    "signupConsent": "En créant un compte, vous acceptez que vos données soient traitées comme décrit dans notre"
+  },
+  "wa": {
+    "title": "Alertes WhatsApp",
+    "help": "Recevez un message WhatsApp sur votre téléphone dès qu’une panne est déclarée par votre équipe (réception, ménage).",
+    "on": "Activées",
+    "off": "Désactivées",
+    "phone": "Votre numéro WhatsApp",
+    "test": "Envoyer un test",
+    "eventMaintenance": "Nouvelle panne déclarée",
+    "saved": "Réglages enregistrés.",
+    "testSent": "Test demandé : le résultat s’affiche dans le journal ci-dessous.",
+    "badPhone": "Numéro invalide : indiquez-le au format international, par ex. +212 6 12 34 56 78.",
+    "needPhone": "Indiquez d’abord votre numéro WhatsApp.",
+    "log": "Derniers envois"
+  },
+  "clock": {
+    "title": "Pointage",
+    "tabTeam": "Équipe & paie",
+    "tabClock": "Pointage",
+    "notFound": "Ce lien de pointage n’existe pas ou a été remplacé. Demandez le nouveau QR code au gérant.",
+    "pickName": "Touchez votre nom puis tapez votre code personnel.",
+    "noStaff": "Aucun employé actif.",
+    "onDutySince": "En service depuis {{time}}",
+    "notIn": "Pas encore arrivé(e)",
+    "willIn": "Arrivée — tapez votre code",
+    "willOut": "Départ — tapez votre code",
+    "noPin": "Vous n’avez pas encore de code de pointage : demandez-le au gérant.",
+    "badPin_one": "Code incorrect : encore {{count}} essai.",
+    "badPin_other": "Code incorrect : encore {{count}} essais.",
+    "locked": "Trop d’essais : le pointage est bloqué 15 minutes pour cet employé.",
+    "tooSoon": "Pointage déjà enregistré il y a moins d’une minute.",
+    "error": "Pointage impossible pour le moment, réessayez.",
+    "hello": "Bonjour {{name}} !",
+    "bye": "Bonne fin de journée {{name}} !",
+    "inAt": "Arrivée enregistrée à {{time}}.",
+    "outAt": "Départ enregistré à {{time}} · {{duration}} de travail.",
+    "forgot": "Votre départ précédent n’avait pas été pointé : le gérant le corrigera.",
+    "tapToContinue": "Touchez pour continuer",
+    "kioskTitle": "Borne de pointage",
+    "kioskHelp": "Imprimez ce QR code et affichez-le à la réception (ou ouvrez le lien sur une tablette). Chaque employé touche son nom et tape son code personnel pour pointer son arrivée et son départ.",
+    "openKiosk": "Ouvrir la borne",
+    "print": "Imprimer le QR code",
+    "regenerate": "Nouveau lien",
+    "regenerateConfirm": "Créer un nouveau lien ? L’ancien QR code ne fonctionnera plus et devra être remplacé.",
+    "pinsTitle": "Codes personnels",
+    "pinSet": "Code défini",
+    "setPin": "Définir le code",
+    "pinsMissing_one": "{{count}} employé n’a pas encore de code : il ne pourra pas pointer.",
+    "pinsMissing_other": "{{count}} employés n’ont pas encore de code : ils ne pourront pas pointer.",
+    "pinPrompt": "Code de pointage de {{name}} (4 à 6 chiffres). Communiquez-le-lui en privé.",
+    "pinInvalid": "Le code doit contenir 4 à 6 chiffres.",
+    "today": "Aujourd’hui",
+    "employee": "Employé",
+    "planned": "Prévu",
+    "in": "Arrivée",
+    "out": "Départ",
+    "worked": "Travaillé",
+    "status": "Statut",
+    "onDuty": "En service",
+    "left": "Parti",
+    "lateMin_one": "Retard {{count}} min",
+    "lateMin_other": "Retard {{count}} min",
+    "absent": "Absent",
+    "expected": "Attendu à {{time}}",
+    "leave": "Congé",
+    "rest": "Repos",
+    "monthTitle": "Heures du mois",
+    "daysWorked": "Jours",
+    "hoursWorked": "Pointé",
+    "hoursPlanned": "Prévu",
+    "diff": "Écart",
+    "lates": "Retards",
+    "absences": "Absences",
+    "toFix_one": "{{count}} à corriger",
+    "toFix_other": "{{count}} à corriger",
+    "noEntries": "Aucun pointage ce mois-ci.",
+    "manual": "Manuel",
+    "addManual": "Ajouter un pointage",
+    "editEntry": "Corriger le pointage",
+    "note": "Remarque",
+    "notePlaceholder": "Ex. : oubli de pointage, déplacement…",
+    "badRange": "Le départ doit être après l’arrivée.",
+    "alreadyOpen": "Cet employé a déjà un pointage en cours (sans départ).",
+    "deleteConfirm": "Supprimer ce pointage ?",
+    "monthHelp": "Prévu = horaires du planning de l’équipe (repos, congés et changements compris), jusqu’à aujourd’hui. Retard compté au-delà de {{grace}} minutes. Cliquez sur un employé pour voir et corriger ses pointages.",
+    "notTracked": "Avant la borne",
+    "sinceNote": "Comptage depuis la mise en service de la borne, le {{date}}.",
+    "actTitle": "Lier ce téléphone",
+    "actHelp": "Ce téléphone deviendra votre clé de pointage au {{property}}. Vous ne pourrez pointer que depuis ce téléphone, avec votre code personnel.",
+    "actButton": "Activer ce téléphone",
+    "actInvalid": "Lien d’activation invalide ou déjà utilisé. Demandez un nouveau lien au gérant.",
+    "actExpired": "Ce lien d’activation a expiré (48 h). Demandez-en un nouveau au gérant.",
+    "linked": "Ce téléphone est lié à votre compte de pointage.",
+    "notLinkedTitle": "Téléphone non reconnu",
+    "notLinked": "Ce téléphone n’est lié à aucun employé. Pour pointer, ouvrez le lien d’activation envoyé par le gérant sur votre propre téléphone.",
+    "punchIn": "Pointer mon arrivée",
+    "punchOut": "Pointer mon départ",
+    "dayDone": "Journée pointée",
+    "dayDoneHelp": "Votre arrivée et votre départ d’aujourd’hui sont déjà enregistrés. En cas d’erreur, voyez le gérant.",
+    "gpsNote": "Votre position est vérifiée au moment du pointage : vous devez être au riad.",
+    "locating": "Localisation en cours…",
+    "gpsDenied": "Position refusée : autorisez la localisation pour ce site dans les réglages du téléphone, puis réessayez.",
+    "gpsFailed": "Position introuvable : activez la localisation (GPS) du téléphone, puis réessayez.",
+    "tooFar": "Vous êtes à {{distance}} m du riad : le pointage n’est possible que sur place (moins de {{radius}} m).",
+    "alreadyToday": "Vous avez déjà pointé votre arrivée et votre départ aujourd’hui.",
+    "wrongDevice": "Ce pointage n’est possible que depuis le téléphone lié à cet employé.",
+    "kioskHelpDevice": "Chaque employé pointe avec son propre téléphone : liez-le une fois avec « Lier un téléphone », puis l’employé ouvre ce lien (ou scanne ce QR code) pour pointer.",
+    "employeesTitle": "Employés",
+    "phoneLinked": "Téléphone lié",
+    "unlink": "Délier",
+    "linkPhone": "Lier un téléphone",
+    "linkPending": "Lien envoyé · renvoyer",
+    "unlinkConfirm": "Délier le téléphone de {{name}} ? Il ne pourra plus pointer avant d’en lier un nouveau.",
+    "phonesMissing_one": "{{count}} employé n’a pas encore de téléphone lié.",
+    "phonesMissing_other": "{{count}} employés n’ont pas encore de téléphone lié.",
+    "securityTitle": "Sécurité du pointage",
+    "requireDevice": "Téléphone personnel obligatoire",
+    "requireDeviceHelp": "Chaque employé ne peut pointer que depuis son téléphone, lié une fois par le gérant. Prêter son code ne suffit plus.",
+    "requireGps": "Position GPS obligatoire",
+    "requireGpsHelp": "Le pointage est refusé si le téléphone n’est pas au riad. La position est enregistrée avec chaque pointage.",
+    "noPosition": "Position du riad non définie",
+    "positionSet": "Riad : {{lat}}, {{lng}}",
+    "useMyPosition": "Utiliser ma position actuelle (au riad)",
+    "seeMap": "Voir sur la carte",
+    "positionSaved": "Position du riad enregistrée (précision ± {{accuracy}} m).",
+    "radius": "Distance autorisée",
+    "gpsLimit": "Une application de fausse position peut tromper le GPS : la position enregistrée permet de repérer les anomalies.",
+    "onePerDay": "Une seule arrivée et un seul départ par jour",
+    "onePerDayHelp": "Empêche les pointages multiples. Les shifts de nuit (arrivée le soir, départ le lendemain) sont pris en compte.",
+    "inviteTitle": "Lier le téléphone de {{name}}",
+    "inviteHelp": "Envoyez ce lien à l’employé : il doit l’ouvrir sur SON téléphone et toucher « Activer ce téléphone ».",
+    "inviteWa": "Bonjour {{name}}, voici votre lien pour activer le pointage RiadDesk sur votre téléphone (à ouvrir sur votre propre téléphone) : {{url}}",
+    "inviteNote": "Lien valable 48 h, utilisable une seule fois. Un nouveau lien remplace l’ancien téléphone.",
+    "lateHours": "Retard {{h}} h {{m}}"
+  },
+  "navShort": {
+    "menu": "Menu",
+    "dashboard": "Accueil",
+    "reservations": "Résas",
+    "housekeeping": "Ménage",
+    "maintenance": "Pannes",
+    "accounting": "Compta"
+  },
+  "tour": {
+    "skip": "Passer",
+    "prev": "Retour",
+    "next": "Suivant",
+    "start": "C’est parti",
+    "finish": "Commencer",
+    "open": "Ouvrir cette page",
+    "replay": "Revoir le tutoriel",
+    "welcome": {
+      "title": "Bienvenue sur RiadDesk{{name}}",
+      "body": "En 1 minute, découvrez comment RiadDesk vous aide à gérer {{riad}} au quotidien : réservations, ménage, équipe et caisse, au même endroit."
+    },
+    "planning": {
+      "title": "Planning et réservations",
+      "body": "Toutes vos chambres et vos séjours sur un seul calendrier.",
+      "points": [
+        "Une couleur par source : Booking.com, Airbnb, Expedia, direct",
+        "Touchez une case vide pour créer une réservation",
+        "Arrivées et départs du jour en un coup d’œil"
+      ]
+    },
+    "messages": {
+      "title": "Messages aux voyageurs",
+      "body": "Des messages prêts à envoyer sur WhatsApp, dans la langue du voyageur.",
+      "points": [
+        "Confirmation, instructions d’arrivée, demande d’avis…",
+        "Le livret d’accueil du riad partagé en un lien",
+        "Modèles modifiables selon votre style"
+      ]
+    },
+    "housekeeping": {
+      "title": "Ménage",
+      "body": "Le plan du jour se prépare tout seul à partir des arrivées et des départs.",
+      "points": [
+        "Statut de chaque chambre : à faire, en cours, propre",
+        "Application dédiée pour les femmes de ménage (QR code)",
+        "Signalement d’un objet oublié ou d’une panne"
+      ]
+    },
+    "maintenance": {
+      "title": "Maintenance",
+      "body": "Une panne déclarée par la réception ou le ménage arrive tout de suite chez le responsable.",
+      "points": [
+        "Suivi : à faire, en cours, en attente, réparé",
+        "Carnet d’artisans et entretiens périodiques",
+        "Alerte sur le tableau de bord (et WhatsApp si activé)"
+      ]
+    },
+    "cash": {
+      "title": "Caisse et comptabilité",
+      "body": "Encaissements, dépenses et factures, sans cahier ni tableur.",
+      "points": [
+        "Caisse du jour et solde en temps réel",
+        "Factures et taxe de séjour",
+        "Rapport mensuel automatique"
+      ]
+    },
+    "staff": {
+      "title": "Équipe et pointage",
+      "body": "Plannings, paie et heures de travail de vos employés.",
+      "points": [
+        "Pointage par QR code depuis le téléphone de l’employé",
+        "Retards et absences calculés automatiquement",
+        "Planning des équipes de la semaine"
+      ]
+    },
+    "grow": {
+      "title": "Avis et extras",
+      "body": "Faites grandir votre riad : plus d’avis, plus de services vendus.",
+      "points": [
+        "Demande d’avis après le départ",
+        "Extras : hammam, navette, dîner, excursions…",
+        "Statistiques d’occupation et de revenus"
+      ]
+    },
+    "team": {
+      "title": "Invitez votre équipe",
+      "body": "Chaque collaborateur a son propre accès, limité à ce dont il a besoin.",
+      "points": [
+        "Rôles prêts : gérant, réception, comptable, ménage",
+        "Accès module par module, modifiable à tout moment",
+        "Réglages → Équipe pour envoyer une invitation"
+      ]
+    },
+    "mobile": {
+      "title": "Sur votre téléphone",
+      "body": "Installez RiadDesk comme une application : ouverture en un geste, plein écran et notifications.",
+      "points": [
+        "iPhone : Partager → « Sur l’écran d’accueil »",
+        "Android : menu ⋮ → « Installer l’application »",
+        "Activez les notifications pour ne rien manquer"
+      ]
+    },
+    "done": {
+      "title": "Vous êtes prêt !",
+      "body": "Suivez la liste « Bien démarrer » du tableau de bord pour finir la configuration. Besoin d’aide ? La page Aide vous répond, et vous pouvez revoir ce tutoriel à tout moment."
+    },
+    "art": {
+      "welcomeMsg": "Bienvenue au riad ! Voici votre livret d’accueil 🌿",
+      "thanks": "Merci beaucoup 😊",
+      "leak": "Fuite — Suite Calopsite",
+      "declared": "Déclarée par la réception",
+      "todo": "À faire",
+      "doing": "En cours",
+      "fixed": "Réparé",
+      "tax": "Taxe de séjour",
+      "dinner": "Dîner terrasse",
+      "market": "Courses marché",
+      "balance": "Solde",
+      "review": "Un accueil merveilleux, on reviendra !",
+      "hammam": "Hammam",
+      "shuttle": "Navette",
+      "dinner2": "Dîner"
+    }
   }
 }

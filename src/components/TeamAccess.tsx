@@ -59,7 +59,8 @@ function AccessEditor({ job, perms, onChange }: { job: Job; perms: Module[]; onC
               className="mt-0.5"
               onChange={(e) => {
                 const next = e.target.checked ? [...perms, m] : perms.filter((x) => x !== m)
-                onChange(jobFor(next), next)
+                // le rôle choisi est conservé : seuls ses accès sont ajustés
+                onChange(job === 'custom' ? jobFor(next) : job, next)
               }}
             />
             <span>
@@ -69,7 +70,11 @@ function AccessEditor({ job, perms, onChange }: { job: Job; perms: Module[]; onC
           </label>
         ))}
       </div>
-      {job === 'custom' && <p className="text-xs text-stone-500">⚙️ {t('team.customHint')}</p>}
+      {job === 'custom' ? (
+        <p className="text-xs text-stone-500">⚙️ {t('team.customHint')}</p>
+      ) : (
+        jobFor(perms) !== job && <p className="text-xs text-stone-500">✎ {t('team.adjustedHint', { job: t(`team.job_${job}`) })}</p>
+      )}
     </div>
   )
 }
