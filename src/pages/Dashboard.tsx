@@ -85,17 +85,21 @@ export function Dashboard() {
     <div className="space-y-6">
       {/* En-tête : salutation + date du jour en grand (type éphéméride) */}
       <div className="flex flex-wrap items-center gap-4">
-        <div className="flex w-20 shrink-0 flex-col overflow-hidden rounded-2xl border border-sand-200 bg-white text-center shadow-sm">
-          <div className="bg-brand-500 py-1 text-[11px] font-semibold tracking-[0.14em] text-white uppercase">{format(now, 'MMM', { locale })}</div>
-          <div className="pt-1.5 font-display text-4xl leading-none font-semibold text-ink tabular-nums">{format(now, 'd')}</div>
-          <div className="pt-1 pb-2 text-[11px] font-medium text-stone-500 capitalize">{format(now, 'EEEE', { locale })}</div>
-        </div>
-        <div className="me-auto">
-          <h1 className="font-display text-3xl font-semibold tracking-tight">{`${t('dashboard.hello')} ${firstName}`}</h1>
-          <div className="mt-1 text-base text-ink-soft">
-            <span className="inline-block font-semibold first-letter:uppercase">{format(now, 'EEEE d MMMM yyyy', { locale })}</span>
-            <span className="text-stone-400"> · </span>
-            <span className="text-stone-500">{property?.name}</span>
+        {/* calendrier et salutation côte à côte, aussi sur téléphone */}
+        <div className="flex w-full min-w-0 items-center gap-4 sm:w-auto sm:flex-1">
+          <div className="flex w-16 shrink-0 flex-col overflow-hidden rounded-2xl border border-sand-200 bg-white text-center shadow-sm sm:w-20">
+            <div className="bg-brand-500 py-1 text-[10px] font-semibold tracking-[0.14em] text-white uppercase sm:text-[11px]">{format(now, 'MMM', { locale })}</div>
+            <div className="pt-1.5 font-display text-3xl leading-none font-semibold text-ink tabular-nums sm:text-4xl">{format(now, 'd')}</div>
+            <div className="truncate px-1 pt-1 pb-2 text-[10px] font-medium text-stone-500 capitalize sm:text-[11px]">{format(now, 'EEEE', { locale })}</div>
+          </div>
+          <div className="min-w-0">
+            <h1 className="truncate font-display text-2xl font-semibold tracking-tight sm:text-3xl">{`${t('dashboard.hello')} ${firstName}`}</h1>
+            {/* téléphone : date puis riad sur deux lignes ; ordinateur : sur une ligne */}
+            <div className="mt-1 text-sm text-ink-soft sm:text-base">
+              <span className="block font-semibold first-letter:uppercase sm:inline-block">{format(now, 'EEEE d MMMM yyyy', { locale })}</span>
+              <span className="hidden text-stone-400 sm:inline"> · </span>
+              <span className="block truncate text-stone-500 sm:inline">{property?.name}</span>
+            </div>
           </div>
         </div>
         {can('bookings_create') && (
