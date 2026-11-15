@@ -32,7 +32,7 @@ export async function requestDesktopPermission(): Promise<DesktopPermission> {
 /** Affiche une notification sur le bureau ; renvoie false si impossible (pas d'autorisation, navigateur incompatible…) */
 export async function showDesktop(title: string, body: string, link: string | null, tag: string, onClick?: () => void) {
   if (desktopPermission() !== 'granted' || !desktopEnabled()) return false
-  const options: NotificationOptions = { body, tag, icon: '/favicon.svg', badge: '/favicon.svg', data: { link } }
+  const options: NotificationOptions = { body, tag, icon: '/icons/icon-192.png', badge: '/icons/badge-96.png', data: { link } }
   try {
     const reg = await ensureServiceWorker()
     if (reg) {

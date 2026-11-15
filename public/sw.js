@@ -1,6 +1,6 @@
 /* RiadDesk service worker : application installable (hors ligne), notifications du bureau + Web Push */
-const CACHE = 'riaddesk-v1'
-const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png', '/icons/apple-touch-icon.png']
+const CACHE = 'riaddesk-v2'
+const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png', '/icons/apple-touch-icon.png', '/icons/badge-96.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -69,7 +69,8 @@ self.addEventListener('push', (event) => {
       // même tag que l'alerte affichée par l'onglet ouvert : pas de doublon
       tag: d.tag,
       icon: '/icons/icon-192.png',
-      badge: '/icons/maskable-192.png',
+      // barre de notification Android : dessin blanc sur fond transparent (sinon carré blanc)
+      badge: '/icons/badge-96.png',
       lang: d.lang,
       dir: d.lang === 'ar' ? 'rtl' : 'auto',
       data: { link: d.link || '/' },
