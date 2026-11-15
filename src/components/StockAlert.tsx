@@ -24,9 +24,15 @@ export function StockAlert() {
 
   if (!low.length) return null
   return (
-    <section className="card flex flex-wrap items-center gap-3">
-      <div className="section-title">📦 {t('stock.alertTitle')}</div>
-      <div className="flex flex-1 flex-wrap gap-1.5">
+    // titre et lien sur une ligne, pastilles en dessous sur toute la largeur (lisible sur téléphone)
+    <section className="card space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <div className="section-title">📦 {t('stock.alertTitle')}</div>
+        <Link to="/stock?tab=shopping" className="shrink-0 text-xs font-medium text-brand-600 hover:underline">
+          {t('stock.alertSee')} →
+        </Link>
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5">
         {low.slice(0, 6).map((i) => (
           <span key={i.id} className={`chip ${stockLevel(i) === 'out' ? 'bg-red-50 text-red-700 ring-red-200' : 'bg-amber-50 text-amber-800 ring-amber-200'}`}>
             {STOCK_ICON[i.category]} {i.name} · {qty(i.quantity)} {t(`stock.unit_${i.unit}`)}
@@ -34,9 +40,6 @@ export function StockAlert() {
         ))}
         {low.length > 6 && <span className="text-xs text-stone-500">{t('stock.alertMore', { count: low.length - 6 })}</span>}
       </div>
-      <Link to="/stock?tab=shopping" className="text-xs font-medium text-brand-600 hover:underline">
-        {t('stock.alertSee')} →
-      </Link>
     </section>
   )
 }
