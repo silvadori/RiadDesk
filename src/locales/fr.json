@@ -1095,6 +1095,12 @@
     "checkin": {
       "title": "Enregistrement en ligne reçu",
       "body": "{{guest}} a envoyé l'enregistrement de {{count}} voyageur(s). À vérifier dans Réservations."
+    },
+    "announcement": {
+      "label": "Annonces Riadivo",
+      "help": "Nouveautés et nouvelles fonctionnalités de la plateforme.",
+      "title": "Nouveauté : la fiche de police est arrivée",
+      "body": "Fiche de police et enregistrement en ligne sont disponibles. Ouvrez une réservation, envoyez le lien d'enregistrement à votre voyageur (WhatsApp ou copie du lien), vérifiez sa pièce d'identité, puis imprimez la fiche officielle pré-remplie."
     }
   },
   "desktop": {

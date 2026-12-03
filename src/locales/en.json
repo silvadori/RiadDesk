@@ -1095,6 +1095,12 @@
     "checkin": {
       "title": "Online check-in received",
       "body": "{{guest}} sent the check-in for {{count}} guest(s). To verify in Reservations."
+    },
+    "announcement": {
+      "label": "Riadivo announcements",
+      "help": "Platform news and new features.",
+      "title": "New: the police registration form is here",
+      "body": "Police registration form and online check-in are now available. Open a booking, send the check-in link to your guest (WhatsApp or copy link), verify their ID, then print the pre-filled official form."
     }
   },
   "desktop": {

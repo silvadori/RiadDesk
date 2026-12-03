@@ -45,6 +45,8 @@ const T: Record<Lang, Record<string, [string, string]>> = {
     maintenance_new: ['Nouvelle panne : {title}', '{room} · signalée par {author}'],
     monthly_report: ['Rapport mensuel disponible', 'Occupation {occupancy} % · {revenue} MAD — touchez pour l’ouvrir'],
     stock_low: ['Stock bas : {item}', 'Il reste {quantity} (seuil {min}) — voir la liste de courses'],
+    announcement: ['Nouveauté : la fiche de police est arrivée', 'Fiche de police et enregistrement en ligne sont disponibles. Ouvrez une réservation pour envoyer le lien d’enregistrement à votre voyageur.'],
+    checkin: ['Enregistrement en ligne reçu', '{guest} a rempli son enregistrement — vérifiez sa pièce d’identité.'],
   },
   en: {
     booking_request: ['New booking request', '{guest} · {room} · {check_in} → {check_out}'],
@@ -85,6 +87,9 @@ const T: Record<Lang, Record<string, [string, string]>> = {
     maintenance_new: ['عطل جديد: {title}', '{room} · أبلغ عنه {author}'],
     monthly_report: ['التقرير الشهري جاهز', 'نسبة الملء {occupancy} % · {revenue} درهم — المسوا للفتح'],
     stock_low: ['مخزون منخفض: {item}', 'تبقى {quantity} (الحد {min}) — انظر لائحة المشتريات'],
+    announcement: ['جديد: بطاقة الشرطة وصلت', 'بطاقة الشرطة والتسجيل عبر الإنترنت متاحان الآن. افتح حجزًا لإرسال رابط التسجيل إلى ضيفك.'],
+    announcement: ['جديد: بطاقة الشرطة وصلت', 'بطاقة الشرطة والتسجيل عبر الإنترنت متاحان الآن. افتح حجزًا لإرسال رابط التسجيل إلى ضيفك.'],
+    checkin: ['تم استلام التسجيل عبر الإنترنت', 'أكمل {guest} تسجيله — تحقق من وثيقة هويته.'],
   },
 }
 const CATEGORY: Record<Lang, Record<string, string>> = {

@@ -56,6 +56,7 @@ const ICON: Record<string, string> = {
   payment_proof: '🧾',
   push_test: '🔔',
   checkin: '🪪',
+  announcement: '📣',
 }
 
 /** Texte d'une notification dans la langue de l'utilisateur */
