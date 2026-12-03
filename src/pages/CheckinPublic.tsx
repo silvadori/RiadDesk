@@ -152,7 +152,8 @@ export function CheckinPublic() {
   )
 
   return (
-    <div className="mx-auto min-h-dvh w-full max-w-xl px-4 py-6">
+    <div className="checkin-page mx-auto min-h-dvh w-full max-w-xl px-4 py-6">
+      <style>{`.checkin-page .label { color: #111111; font-weight: 700; }`}</style>
       <div className="mb-5 flex items-center justify-between">
         <span className="flex items-center gap-2.5">
           <Logo className="h-10 w-10 shrink-0" />
@@ -191,10 +192,14 @@ export function CheckinPublic() {
 
           {travellers.map((g, i) => (
             <fieldset key={i} className="space-y-3 rounded-2xl bg-white p-4 ring-1 ring-sand-200/70">
-              <legend className="px-1 text-sm font-medium text-ink">
+              <legend className="sr-only">
                 {t('police.guestN', { n: i + 1 })}
                 {i === 0 ? ` · ${t('police.mainGuest')}` : ''}
               </legend>
+              <div className="-mx-4 -mt-4 rounded-t-2xl bg-[#093a2e] px-4 py-2.5 text-sm font-semibold text-[#d9a441]">
+                {t('police.guestN', { n: i + 1 })}
+                {i === 0 ? ` · ${t('police.mainGuest')}` : ''}
+              </div>
               <div className="grid grid-cols-2 gap-3">
                 {text(i, 'last_name', t('police.lastName'))}
                 {text(i, 'first_name', t('police.firstName'))}
