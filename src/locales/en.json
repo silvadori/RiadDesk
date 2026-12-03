@@ -182,14 +182,20 @@
     "cashToday": "Collected today",
     "nextArrival": "Next arrival",
     "bookedUntil": "Booked until",
-    "maintAlerts": "Maintenance alerts",
+    "maintAlerts": "To handle",
     "maintUrgent_one": "{{count}} urgent",
     "maintUrgent_other": "{{count}} urgent",
     "maintNone": "No open issues.",
     "maintNew": "New",
     "maintMore_one": "+ {{count}} more",
     "maintMore_other": "+ {{count}} more",
-    "maintSeeAll": "Open maintenance"
+    "maintSeeAll": "Open maintenance",
+    "tagline": "Your riad at a glance",
+    "arrivalsSub": "Upcoming arrivals and departures",
+    "departuresSub": "Rooms to free up and prepare",
+    "roomsTodaySub": "One glance, no double bookings",
+    "maintAlertsSub": "Priority alerts",
+    "cashTodayHint": "Today's takings, in MAD"
   },
   "planning": {
     "days": "14-day view",
@@ -210,7 +216,8 @@
     "moveConfirm_one": "Move “{{guest}}” to {{room}}, from {{from}} to {{to}} ({{count}} night)?\n\nThe booking amount is not changed.",
     "moveConfirm_other": "Move “{{guest}}” to {{room}}, from {{from}} to {{to}} ({{count}} nights)?\n\nThe booking amount is not changed.",
     "moveOk": "Move",
-    "moveConfirm": "Move “{{guest}}” to {{room}}, from {{from}} to {{to}} ({{count}} nights)?\n\nThe booking amount is not changed."
+    "moveConfirm": "Move “{{guest}}” to {{room}}, from {{from}} to {{to}} ({{count}} nights)?\n\nThe booking amount is not changed.",
+    "tagline": "The week at a glance."
   },
   "cash": {
     "title": "Cash desk",
@@ -246,7 +253,8 @@
     "byMonth": "By month",
     "empty": "No movement in this period.",
     "view": "View",
-    "help": "Cash = affects the cash float · Card = tracked in statistics without touching cash."
+    "help": "Cash = affects the cash float · Card = tracked in statistics without touching cash.",
+    "tagline": "Every dirham, accounted for."
   },
   "cat": {
     "groceries": "Groceries",
@@ -304,7 +312,8 @@
     "guestLeft": "Guest left",
     "guestLeftAt": "Guest left at {{time}}",
     "undoLeft": "Undo",
-    "depStill": "Departure · guest still here"
+    "depStill": "Departure · guest still here",
+    "tagline": "Your rooms, zero paperwork."
   },
   "stats": {
     "title": "Statistics",
@@ -1152,10 +1161,11 @@
     "team_maintenance": "Maintenance",
     "team_other": "Other",
     "empty": "Add your employees to see the team schedule.",
-    "today": "Team today",
+    "today": "Housekeeping & team",
     "off": "Off today",
     "nobody": "Nobody is scheduled today.",
-    "seeAll": "See schedule"
+    "seeAll": "See schedule",
+    "todaySub": "On duty now"
   },
   "voice": {
     "record": "Describe by voice",

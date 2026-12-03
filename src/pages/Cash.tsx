@@ -121,7 +121,7 @@ export function Cash() {
     <div className="space-y-6">
       <PageHeader
         title={`${t('cash.title')} · ${property?.name}`}
-        subtitle={`${format(parseISO(day), 'EEEE d MMMM yyyy', { locale })} · MAD`}
+        subtitle={`${format(parseISO(day), 'EEEE d MMMM yyyy', { locale })} · ${t('cash.tagline')}`}
         actions={<input type="date" className="input w-auto" value={day} max={todayIso()} onChange={(e) => e.target.value && setDay(e.target.value)} />}
       />
 

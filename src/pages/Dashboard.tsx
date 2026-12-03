@@ -94,6 +94,7 @@ export function Dashboard() {
           </div>
           <div className="min-w-0">
             <h1 className="truncate font-display text-2xl font-semibold tracking-tight sm:text-3xl">{`${t('dashboard.hello')} ${firstName}`}</h1>
+            <div className="text-sm text-stone-500">{t('dashboard.tagline')}</div>
             {/* téléphone : date puis riad sur deux lignes ; ordinateur : sur une ligne */}
             <div className="mt-1 text-sm text-ink-soft sm:text-base">
               <span className="block font-semibold first-letter:uppercase sm:inline-block">{format(now, 'EEEE d MMMM yyyy', { locale })}</span>
@@ -169,7 +170,7 @@ export function Dashboard() {
             ) : undefined
           } />
         <Kpi label={t('dashboard.rooms')} value={rooms.length} hint={`${rooms.length - occupiedIds.size} ${t('dashboard.free').toLowerCase()}`} />
-        {can('cash') && <Kpi label={t('dashboard.cashToday')} value={mad(data?.cashToday ?? 0)} />}
+        {can('cash') && <Kpi label={t('dashboard.cashToday')} value={mad(data?.cashToday ?? 0)} hint={t('dashboard.cashTodayHint')} />}
       </div>
 
       {can('maintenance') && <MaintenanceAlerts />}
@@ -178,7 +179,8 @@ export function Dashboard() {
       <div className="grid gap-4 lg:grid-cols-2">
         {(['arrivals', 'departures'] as const).map((k) => (
           <section key={k} className="card">
-            <div className="section-title mb-3">{t(`dashboard.${k}`)}</div>
+            <div className="section-title">{t(`dashboard.${k}`)}</div>
+            <div className="mb-3 text-xs text-stone-500">{t(`dashboard.${k}Sub`)}</div>
             {!data || data[k].length === 0 ? (
               <p className="text-sm text-stone-400">{t('dashboard.noMovement')}</p>
             ) : (
@@ -203,7 +205,8 @@ export function Dashboard() {
       {can('staff') && <TeamToday />}
 
       <section>
-        <div className="section-title mb-3">{t('dashboard.roomsToday')}</div>
+        <div className="section-title">{t('dashboard.roomsToday')}</div>
+        <div className="mb-3 text-xs text-stone-500">{t('dashboard.roomsTodaySub')}</div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {rooms.map((room) => {
             const stay = data?.inHouse.find((r) => r.room_id === room.id)

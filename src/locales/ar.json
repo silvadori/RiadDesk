@@ -182,14 +182,20 @@
     "cashToday": "المحصل اليوم",
     "nextArrival": "الوصول القادم",
     "bookedUntil": "محجوز حتى",
-    "maintAlerts": "تنبيهات الصيانة",
+    "maintAlerts": "للمعالجة",
     "maintUrgent_one": "عطل مستعجل",
     "maintUrgent_other": "{{count}} مستعجلة",
     "maintNone": "لا توجد أعطال جارية.",
     "maintNew": "جديد",
     "maintMore_one": "+ عطل آخر",
     "maintMore_other": "+ {{count}} أخرى",
-    "maintSeeAll": "عرض الصيانة"
+    "maintSeeAll": "عرض الصيانة",
+    "tagline": "رياضك في لمحة واحدة",
+    "arrivalsSub": "الوصول والمغادرة القادمة",
+    "departuresSub": "غرف للإخلاء والتجهيز",
+    "roomsTodaySub": "لمحة واحدة، دون أي حجز مزدوج",
+    "maintAlertsSub": "تنبيهات ذات أولوية",
+    "cashTodayHint": "مداخيل اليوم بالدرهم"
   },
   "planning": {
     "days": "عرض 14 يوما",
@@ -210,7 +216,8 @@
     "moveConfirm_one": "نقل «{{guest}}» إلى {{room}}، من {{from}} إلى {{to}} ({{count}} ليلة)؟\n\nلا يتغير مبلغ الحجز.",
     "moveConfirm_other": "نقل «{{guest}}» إلى {{room}}، من {{from}} إلى {{to}} ({{count}} ليال)؟\n\nلا يتغير مبلغ الحجز.",
     "moveOk": "نقل",
-    "moveConfirm": "نقل «{{guest}}» إلى {{room}}، من {{from}} إلى {{to}} ({{count}} ليال)؟\n\nلا يتغير مبلغ الحجز."
+    "moveConfirm": "نقل «{{guest}}» إلى {{room}}، من {{from}} إلى {{to}} ({{count}} ليال)؟\n\nلا يتغير مبلغ الحجز.",
+    "tagline": "الأسبوع في لمحة."
   },
   "cash": {
     "title": "الصندوق",
@@ -246,7 +253,8 @@
     "byMonth": "حسب الشهر",
     "empty": "لا توجد حركات في هذه الفترة.",
     "view": "عرض",
-    "help": "نقدا = يؤثر على رصيد الصندوق · بطاقة = يتابع في الإحصائيات دون المساس بالنقد."
+    "help": "نقدا = يؤثر على رصيد الصندوق · بطاقة = يتابع في الإحصائيات دون المساس بالنقد.",
+    "tagline": "كل درهم واضح."
   },
   "cat": {
     "groceries": "مشتريات",
@@ -304,7 +312,8 @@
     "guestLeft": "غادر الضيف",
     "guestLeftAt": "غادر الضيف على {{time}}",
     "undoLeft": "إلغاء",
-    "depStill": "مغادرة · الضيف ما زال هنا"
+    "depStill": "مغادرة · الضيف ما زال هنا",
+    "tagline": "غرفكم، دون أي ورق."
   },
   "stats": {
     "title": "الإحصائيات",
@@ -1152,10 +1161,11 @@
     "team_maintenance": "الصيانة",
     "team_other": "أخرى",
     "empty": "أضف موظفيك لرؤية جدول الفريق.",
-    "today": "الفريق اليوم",
+    "today": "التنظيف والفريق",
     "off": "الغائبون اليوم",
     "nobody": "لا أحد مبرمج اليوم.",
-    "seeAll": "عرض الجدول"
+    "seeAll": "عرض الجدول",
+    "todaySub": "في الخدمة الآن"
   },
   "voice": {
     "record": "وصف بالصوت",

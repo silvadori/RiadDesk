@@ -243,7 +243,7 @@ export function Planning() {
             ? format(start, 'MMMM yyyy', { locale }).replace(/^./, (c) => c.toUpperCase())
             : `${format(start, 'd MMM', { locale })} → ${format(addDays(start, DAYS - 1), 'd MMM yyyy', { locale })}`
         }
-        subtitle={`${property?.name} · ${t('planning.stays', { count: stays })}`}
+        subtitle={`${property?.name} · ${t('planning.stays', { count: stays })} · ${t('planning.tagline')}`}
         actions={
           <div className="flex gap-2">
             <button className="btn-ghost" onClick={() => setSheetOpen(true)}>

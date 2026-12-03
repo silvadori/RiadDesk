@@ -57,7 +57,10 @@ export function MaintenanceAlerts() {
   return (
     <section className={`card ${urgent ? 'ring-2 ring-red-200' : ''}`}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <div className="section-title">🔧 {t('dashboard.maintAlerts')}</div>
+        <div>
+          <div className="section-title">🔧 {t('dashboard.maintAlerts')}</div>
+          <div className="text-xs text-stone-500">{t('dashboard.maintAlertsSub')}</div>
+        </div>
         {urgent > 0 && <span className="chip bg-red-600 text-white ring-red-600">{t('dashboard.maintUrgent', { count: urgent })}</span>}
         <div className="ms-auto flex flex-wrap gap-1.5 text-xs">
           {counts.map(({ s, n }) => (

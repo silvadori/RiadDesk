@@ -182,14 +182,20 @@
     "cashToday": "Encaissé aujourd'hui",
     "nextArrival": "Prochaine arrivée",
     "bookedUntil": "Réservé jusqu’au",
-    "maintAlerts": "Alertes maintenance",
+    "maintAlerts": "À traiter",
     "maintUrgent_one": "{{count}} urgente",
     "maintUrgent_other": "{{count}} urgentes",
     "maintNone": "Aucune panne en cours.",
     "maintNew": "Nouveau",
     "maintMore_one": "+ {{count}} autre",
     "maintMore_other": "+ {{count}} autres",
-    "maintSeeAll": "Voir la maintenance"
+    "maintSeeAll": "Voir la maintenance",
+    "tagline": "Votre riad en un coup d'œil",
+    "arrivalsSub": "Prochains arrivées et départs",
+    "departuresSub": "Chambres à libérer et à préparer",
+    "roomsTodaySub": "Un coup d'œil, aucune double réservation",
+    "maintAlertsSub": "Alertes prioritaires",
+    "cashTodayHint": "Encaissements du jour, en MAD"
   },
   "planning": {
     "days": "Vue sur 14 jours",
@@ -210,7 +216,8 @@
     "moveConfirm_one": "Déplacer « {{guest}} » vers {{room}}, du {{from}} au {{to}} ({{count}} nuit) ?\n\nLe montant de la réservation n’est pas modifié.",
     "moveConfirm_other": "Déplacer « {{guest}} » vers {{room}}, du {{from}} au {{to}} ({{count}} nuits) ?\n\nLe montant de la réservation n’est pas modifié.",
     "moveOk": "Déplacer",
-    "moveConfirm": "Déplacer « {{guest}} » vers {{room}}, du {{from}} au {{to}} ({{count}} nuits) ?\n\nLe montant de la réservation n’est pas modifié."
+    "moveConfirm": "Déplacer « {{guest}} » vers {{room}}, du {{from}} au {{to}} ({{count}} nuits) ?\n\nLe montant de la réservation n’est pas modifié.",
+    "tagline": "La semaine en un regard."
   },
   "cash": {
     "title": "Caisse",
@@ -246,7 +253,8 @@
     "byMonth": "Par mois",
     "empty": "Aucun mouvement sur cette période.",
     "view": "Voir",
-    "help": "Espèces = impacte le fond de caisse · TPE = suivi dans les statistiques sans toucher aux espèces."
+    "help": "Espèces = impacte le fond de caisse · TPE = suivi dans les statistiques sans toucher aux espèces.",
+    "tagline": "Chaque dirham, au clair."
   },
   "cat": {
     "groceries": "Courses",
@@ -304,7 +312,8 @@
     "guestLeft": "Client parti",
     "guestLeftAt": "Client parti à {{time}}",
     "undoLeft": "Annuler",
-    "depStill": "Départ · client encore là"
+    "depStill": "Départ · client encore là",
+    "tagline": "Vos chambres, zéro papier."
   },
   "stats": {
     "title": "Statistiques",
@@ -1152,10 +1161,11 @@
     "team_maintenance": "Maintenance",
     "team_other": "Autre",
     "empty": "Ajoutez vos employés pour voir le planning de l'équipe.",
-    "today": "L'équipe aujourd'hui",
+    "today": "Ménage et équipe",
     "off": "Absents aujourd’hui",
     "nobody": "Personne n'est prévu aujourd'hui.",
-    "seeAll": "Voir le planning"
+    "seeAll": "Voir le planning",
+    "todaySub": "En service maintenant"
   },
   "voice": {
     "record": "Décrire à la voix",

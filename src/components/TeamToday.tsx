@@ -50,7 +50,10 @@ export function TeamToday() {
   return (
     <section className="card">
       <div className="mb-3 flex items-center gap-2">
-        <div className="section-title">{t('shift.today')}</div>
+        <div>
+          <div className="section-title">{t('shift.today')}</div>
+          <div className="text-xs text-stone-500">{t('shift.todaySub')}</div>
+        </div>
         <Link to="/staff#planning-equipe" className="ms-auto text-xs text-brand-600 hover:underline">
           {t('shift.seeAll')} →
         </Link>

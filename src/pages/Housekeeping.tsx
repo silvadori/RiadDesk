@@ -120,7 +120,7 @@ export function Housekeeping() {
     <div className="space-y-6">
       <PageHeader
         title={t('hk.title')}
-        subtitle={`${t('hk.subtitle', { date: format(parseISO(day), 'EEEE d MMMM', { locale: dateLocale(i18n.language) }) })} · ${t('hk.summary', counts)}`}
+        subtitle={`${t('hk.subtitle', { date: format(parseISO(day), 'EEEE d MMMM', { locale: dateLocale(i18n.language) }) })} · ${t('hk.summary', counts)} · ${t('hk.tagline')}`}
         actions={<input type="date" className="input w-auto" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} />}
       />
 
