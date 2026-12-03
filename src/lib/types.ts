@@ -65,6 +65,8 @@ export interface Reservation {
   notes: string | null
   /** heure à laquelle le client a quitté la chambre le jour du départ */
   checked_out_at?: string | null
+  /** jeton du lien privé d'enregistrement en ligne */
+  checkin_token?: string
 }
 
 export type IdDocumentType = 'cin' | 'passport' | 'other'
@@ -87,6 +89,9 @@ export interface ReservationGuest {
   id_issued_place: string | null
   is_main: boolean
   position: number
+  photo_path?: string | null
+  verified?: boolean
+  submitted_at?: string | null
 }
 
 export interface MessageTemplate {

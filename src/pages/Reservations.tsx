@@ -20,6 +20,7 @@ export function Reservations() {
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState<ReservationDraft | null>(null)
   const [policeFor, setPoliceFor] = useState<Reservation | null>(null)
+  const [checkinStatus, setCheckinStatus] = useState<Record<string, 'toVerify' | 'verified'>>({})
 
   const load = useCallback(async () => {
     if (!property) return
@@ -36,6 +37,20 @@ export function Reservations() {
     const { data } = await q.limit(200)
     setRows(data ?? [])
     setLoading(false)
+    // statut d'enregistrement en ligne par réservation
+    const ids = (data ?? []).map((r) => r.id)
+    if (ids.length) {
+      const { data: gs } = await supabase
+        .from('reservation_guests')
+        .select('reservation_id, verified, submitted_at')
+        .in('reservation_id', ids)
+      const map: Record<string, 'toVerify' | 'verified'> = {}
+      for (const g of gs ?? []) {
+        if (!g.submitted_at) continue
+        map[g.reservation_id] = map[g.reservation_id] === 'toVerify' || !g.verified ? 'toVerify' : 'verified'
+      }
+      setCheckinStatus(map)
+    }
   }, [property, filter])
 
   useEffect(() => {
@@ -108,6 +123,15 @@ export function Reservations() {
                 <div className="mt-2 flex items-center gap-2 border-t border-sand-100 pt-2">
                   <span className="font-semibold tabular-nums">{Number(r.amount_mad).toLocaleString()} MAD</span>
                   {due > 0 && <span className="text-xs text-amber-600">−{due.toLocaleString()}</span>}
+                  {checkinStatus[r.id] && (
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                        checkinStatus[r.id] === 'verified' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      {t(checkinStatus[r.id] === 'verified' ? 'police.statusVerified' : 'police.statusToVerify')}
+                    </span>
+                  )}
                   <button
                     onClick={(e) => {
                       e.stopPropagation()
@@ -179,6 +203,15 @@ export function Reservations() {
                       {due > 0 && <div className="text-xs text-amber-600">−{due.toLocaleString()}</div>}
                     </td>
                     <td className="px-4 py-2 whitespace-nowrap">
+                      {checkinStatus[r.id] && (
+                        <span
+                          className={`me-2 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                            checkinStatus[r.id] === 'verified' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {t(checkinStatus[r.id] === 'verified' ? 'police.statusVerified' : 'police.statusToVerify')}
+                        </span>
+                      )}
                       <button
                         onClick={(e) => {
                           e.stopPropagation()

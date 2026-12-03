@@ -17,6 +17,7 @@ import { Messages } from './pages/Messages'
 import { Guidebook } from './pages/Guidebook'
 import { Services } from './pages/Services'
 import { GuidebookPublic } from './pages/GuidebookPublic'
+import { CheckinPublic } from './pages/CheckinPublic'
 import { ReviewPublic } from './pages/ReviewPublic'
 import { Reviews } from './pages/Reviews'
 import { Maintenance } from './pages/Maintenance'
@@ -109,6 +110,7 @@ export default function App() {
         <Route path="/pointage/:token" element={<TimeClockApp />} />
         <Route path="/livret/:token" element={<GuidebookPublic />} />
         <Route path="/avis/:token" element={<ReviewPublic />} />
+        <Route path="/enregistrement/:token" element={<CheckinPublic />} />
         <Route path="/landing" element={<Landing />} />
         <Route path="/mentions-legales" element={<LegalNotice />} />
         <Route path="/confidentialite" element={<PrivacyPolicy />} />

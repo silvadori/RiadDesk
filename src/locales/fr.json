@@ -1091,6 +1091,10 @@
       "help": "Une panne est déclarée par l’équipe (maintenance).",
       "title": "Nouvelle panne : {{title}}",
       "body": "{{room}} · signalée par {{author}}"
+    },
+    "checkin": {
+      "title": "Enregistrement en ligne reçu",
+      "body": "{{guest}} a envoyé l'enregistrement de {{count}} voyageur(s). À vérifier dans Réservations."
     }
   },
   "desktop": {
@@ -1972,6 +1976,40 @@
     "signature": "Signature du voyageur",
     "hotelStamp": "Cachet de l'établissement",
     "print": "Imprimer la fiche",
-    "popupBlocked": "La fenêtre d'impression a été bloquée par le navigateur. Autorisez les fenêtres pop-up pour ce site, puis réessayez."
+    "popupBlocked": "La fenêtre d'impression a été bloquée par le navigateur. Autorisez les fenêtres pop-up pour ce site, puis réessayez.",
+    "statusToSend": "À envoyer",
+    "statusToVerify": "À vérifier",
+    "statusVerified": "Vérifié",
+    "copyLink": "Copier le lien d'enregistrement",
+    "copied": "Lien copié !",
+    "sendWhatsApp": "Envoyer par WhatsApp",
+    "waMessage": "Bonjour {{guest}}, pour préparer votre arrivée au {{property}}, merci de remplir votre enregistrement en ligne (2 minutes) : {{link}}",
+    "verify": "Marquer vérifié",
+    "unverify": "Retirer la vérification",
+    "verifiedBadge": "Vérifié ✓",
+    "viewPhoto": "Voir la pièce",
+    "noPhoto": "Aucune photo reçue",
+    "rotateLeft": "Pivoter à gauche",
+    "rotateRight": "Pivoter à droite",
+    "crop": "Recadrer",
+    "cropHint": "Faites glisser les coins pour recadrer, puis validez.",
+    "applyCrop": "Valider le recadrage",
+    "closePhoto": "Fermer",
+    "submittedByGuest": "Envoyé par le voyageur le {{date}}"
+  },
+  "checkin": {
+    "title": "Enregistrement en ligne — {{property}}",
+    "intro": "Merci de renseigner l'identité de chaque voyageur avant votre arrivée. Cela prend deux minutes et vous évite l'attente à la réception.",
+    "alreadySubmitted": "Vous avez déjà envoyé votre enregistrement. Vous pouvez le corriger ci-dessous si besoin.",
+    "photoLabel": "Photo de la pièce d'identité",
+    "photoReceived": "Photo déjà reçue. Vous pouvez la remplacer ci-dessous.",
+    "photoHint": "Photo nette, sans reflet, de la page d'identité. Elle est supprimée automatiquement après votre séjour.",
+    "submit": "Envoyer mon enregistrement",
+    "privacy": "Vos informations servent uniquement à votre enregistrement à l'arrivée et à la fiche d'hébergement réglementaire. Elles ne sont visibles que par l'équipe de l'établissement.",
+    "doneTitle": "Enregistrement envoyé, merci !",
+    "doneBody": "L'équipe de {{property}} a bien reçu vos informations. Il ne vous restera qu'à présenter votre pièce d'identité à l'arrivée.",
+    "notFound": "Ce lien d'enregistrement n'est plus valide.",
+    "notFoundHint": "Contactez l'établissement pour recevoir un nouveau lien.",
+    "error": "L'envoi a échoué. Vérifiez votre connexion et réessayez."
   }
 }

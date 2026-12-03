@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useApp } from '../lib/AppContext'
 import { supabase } from '../lib/supabase'
 import type { IdDocumentType, Reservation, ReservationGuest } from '../lib/types'
+import { IdPhotoEditor } from './IdPhotoEditor'
 import { Dialog } from './Modal'
 
 type GuestDraft = Omit<ReservationGuest, 'id' | 'reservation_id' | 'property_id'> & { id?: string }
@@ -22,6 +23,9 @@ const emptyGuest = (position: number): GuestDraft => ({
   id_issued_place: null,
   is_main: position === 0,
   position,
+  photo_path: null,
+  verified: false,
+  submitted_at: null,
 })
 
 /** Pré-remplit le premier voyageur depuis les champs de la réservation. */
@@ -123,8 +127,17 @@ export function PoliceFiche({
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
+  const [photoFor, setPhotoFor] = useState<string | null>(null)
+  const [photoNonce, setPhotoNonce] = useState(0)
 
   const roomName = rooms.find((r) => r.id === reservation.room_id)?.name ?? '—'
+  const checkinLink = reservation.checkin_token
+    ? `${window.location.origin}/enregistrement/${reservation.checkin_token}${reservation.language !== 'fr' ? `?lang=${reservation.language}` : ''}`
+    : null
+  const anySubmitted = guests.some((g) => g.submitted_at)
+  const allVerified = guests.length > 0 && guests.every((g) => g.verified)
+  const status = allVerified ? 'verified' : anySubmitted ? 'toVerify' : 'toSend'
   const propertyAddress = [property?.address, property?.city].filter(Boolean).join(', ')
 
   useEffect(() => {
@@ -174,6 +187,9 @@ export function PoliceFiche({
       id_issued_place: g.id_issued_place?.trim() || null,
       is_main: i === 0,
       position: i,
+      photo_path: g.photo_path ?? null,
+      verified: g.verified ?? false,
+      submitted_at: g.submitted_at ?? null,
     }))
     // Remplacement complet de la liste : simple et sans état incohérent.
     const del = await supabase.from('reservation_guests').delete().eq('reservation_id', reservation.id)
@@ -257,6 +273,48 @@ export function PoliceFiche({
 
         <p className="rounded-xl bg-sand-50 px-3 py-2 text-xs text-stone-600 ring-1 ring-sand-200/70">{t('police.hint')}</p>
 
+        {checkinLink && (
+          <div className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-sand-200">
+            <span
+              className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                status === 'verified'
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : status === 'toVerify'
+                    ? 'bg-amber-100 text-amber-800'
+                    : 'bg-stone-100 text-stone-600'
+              }`}
+            >
+              {t(`police.status${status === 'verified' ? 'Verified' : status === 'toVerify' ? 'ToVerify' : 'ToSend'}`)}
+            </span>
+            <button
+              className="btn-ghost"
+              onClick={async () => {
+                await navigator.clipboard.writeText(checkinLink)
+                setCopied(true)
+                setTimeout(() => setCopied(false), 2000)
+              }}
+            >
+              🔗 {copied ? t('police.copied') : t('police.copyLink')}
+            </button>
+            {reservation.guest_phone && (
+              <a
+                className="btn-ghost"
+                href={`https://wa.me/${reservation.guest_phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                  t('police.waMessage', {
+                    guest: (reservation.guest_name || '').split(' ')[0],
+                    property: property?.name ?? '',
+                    link: checkinLink,
+                  }),
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                💬 {t('police.sendWhatsApp')}
+              </a>
+            )}
+          </div>
+        )}
+
         {loading ? (
           <div className="py-6 text-center text-sm text-stone-400">{t('common.loading')}</div>
         ) : (
@@ -292,6 +350,34 @@ export function PoliceFiche({
                 {text(i, 'id_issued_date', t('police.idIssuedDate'), 'date')}
                 {text(i, 'id_issued_place', t('police.idIssuedPlace'))}
               </div>
+              <div className="flex flex-wrap items-center gap-2 border-t border-sand-100 pt-3">
+                {g.photo_path ? (
+                  <button className="btn-ghost" onClick={() => setPhotoFor(g.photo_path ?? null)}>
+                    🪪 {t('police.viewPhoto')}
+                  </button>
+                ) : (
+                  <span className="text-xs text-stone-400">{t('police.noPhoto')}</span>
+                )}
+                {g.submitted_at && (
+                  <span className="text-xs text-stone-400">
+                    {t('police.submittedByGuest', { date: format(parseISO(g.submitted_at), 'dd/MM HH:mm') })}
+                  </span>
+                )}
+                {g.verified ? (
+                  <>
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-800">
+                      {t('police.verifiedBadge')}
+                    </span>
+                    <button className="text-xs text-stone-500 hover:underline" onClick={() => set(i, 'verified', false)}>
+                      {t('police.unverify')}
+                    </button>
+                  </>
+                ) : (
+                  <button className="btn-ghost ms-auto" onClick={() => set(i, 'verified', true)}>
+                    ✓ {t('police.verify')}
+                  </button>
+                )}
+              </div>
               {guests.length > 1 && (
                 <button className="text-xs font-medium text-red-600 hover:underline" onClick={() => removeGuest(i)}>
                   {t('police.removeGuest')}
@@ -317,6 +403,14 @@ export function PoliceFiche({
           </div>
         </div>
       </div>
+      {photoFor && (
+        <IdPhotoEditor
+          key={`${photoFor}-${photoNonce}`}
+          path={photoFor}
+          onClose={() => setPhotoFor(null)}
+          onSaved={() => setPhotoNonce((n) => n + 1)}
+        />
+      )}
     </Dialog>
   )
 }

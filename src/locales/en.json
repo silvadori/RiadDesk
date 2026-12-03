@@ -1091,6 +1091,10 @@
       "help": "An issue is reported by the team (maintenance).",
       "title": "New issue: {{title}}",
       "body": "{{room}} · reported by {{author}}"
+    },
+    "checkin": {
+      "title": "Online check-in received",
+      "body": "{{guest}} sent the check-in for {{count}} guest(s). To verify in Reservations."
     }
   },
   "desktop": {
@@ -1971,6 +1975,40 @@
     "signature": "Guest signature",
     "hotelStamp": "Property stamp",
     "print": "Print the form",
-    "popupBlocked": "The print window was blocked by the browser. Allow pop-ups for this site, then try again."
+    "popupBlocked": "The print window was blocked by the browser. Allow pop-ups for this site, then try again.",
+    "statusToSend": "To send",
+    "statusToVerify": "To verify",
+    "statusVerified": "Verified",
+    "copyLink": "Copy the check-in link",
+    "copied": "Link copied!",
+    "sendWhatsApp": "Send by WhatsApp",
+    "waMessage": "Hello {{guest}}, to prepare your arrival at {{property}}, please complete your online check-in (2 minutes): {{link}}",
+    "verify": "Mark as verified",
+    "unverify": "Remove verification",
+    "verifiedBadge": "Verified ✓",
+    "viewPhoto": "View document",
+    "noPhoto": "No photo received",
+    "rotateLeft": "Rotate left",
+    "rotateRight": "Rotate right",
+    "crop": "Crop",
+    "cropHint": "Drag the corners to crop, then confirm.",
+    "applyCrop": "Apply crop",
+    "closePhoto": "Close",
+    "submittedByGuest": "Sent by the guest on {{date}}"
+  },
+  "checkin": {
+    "title": "Online check-in — {{property}}",
+    "intro": "Please fill in each guest's identity before you arrive. It takes two minutes and saves you waiting at reception.",
+    "alreadySubmitted": "You have already sent your check-in. You can correct it below if needed.",
+    "photoLabel": "Photo of the ID document",
+    "photoReceived": "Photo already received. You can replace it below.",
+    "photoHint": "A clear photo, without glare, of the identity page. It is automatically deleted after your stay.",
+    "submit": "Send my check-in",
+    "privacy": "Your information is used only for your arrival registration and the regulatory accommodation form. It is visible only to the property's team.",
+    "doneTitle": "Check-in sent, thank you!",
+    "doneBody": "The {{property}} team has received your information. You will only need to show your ID document on arrival.",
+    "notFound": "This check-in link is no longer valid.",
+    "notFoundHint": "Contact the property to receive a new link.",
+    "error": "Sending failed. Check your connection and try again."
   }
 }
