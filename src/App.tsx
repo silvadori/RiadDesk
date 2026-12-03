@@ -9,6 +9,7 @@ import { Dashboard } from './pages/Dashboard'
 import { Housekeeping } from './pages/Housekeeping'
 import { HousekeepingApp } from './pages/HousekeepingApp'
 import { Landing } from './pages/Landing'
+import { Demo } from './pages/Demo'
 import { Settings } from './pages/Settings'
 import { Support } from './pages/Support'
 import { Admin } from './pages/Admin'
@@ -110,6 +111,7 @@ export default function App() {
         <Route path="/livret/:token" element={<GuidebookPublic />} />
         <Route path="/avis/:token" element={<ReviewPublic />} />
         <Route path="/landing" element={<Landing />} />
+        <Route path="/demo" element={<Demo />} />
         <Route path="/mentions-legales" element={<LegalNotice />} />
         <Route path="/confidentialite" element={<PrivacyPolicy />} />
         <Route
