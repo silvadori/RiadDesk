@@ -112,8 +112,6 @@ export const STOCK_IMAGE: Record<string, string> = {
   "Farine (msemen, baghrir)": 'farine',
   "Flour (msemen, baghrir)": 'farine',
   "دقيق (مسمن، بغرير)": 'farine',
-}
-
   "Taies d’oreiller": 'taies-oreiller',
   "Pillowcases": 'taies-oreiller',
   "أغطية الوسائد": 'taies-oreiller',
