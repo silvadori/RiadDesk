@@ -2009,6 +2009,9 @@
     "doneBody": "The {{property}} team has received your information. You will only need to show your ID document on arrival.",
     "notFound": "This check-in link is no longer valid.",
     "notFoundHint": "Contact the property to receive a new link.",
-    "error": "Sending failed. Check your connection and try again."
+    "error": "Sending failed. Check your connection and try again.",
+    "takePhoto": "Take a photo of my ID",
+    "retake": "Retake the photo",
+    "fromGallery": "or choose an existing photo"
   }
 }

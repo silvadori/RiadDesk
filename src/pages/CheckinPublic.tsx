@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
-import { Logo } from '../components/Layout'
+import { Logo, Wordmark } from '../components/Layout'
 import { supabase } from '../lib/supabase'
 import type { IdDocumentType } from '../lib/types'
 
@@ -154,7 +154,10 @@ export function CheckinPublic() {
   return (
     <div className="mx-auto min-h-dvh w-full max-w-xl px-4 py-6">
       <div className="mb-5 flex items-center justify-between">
-        <Logo />
+        <span className="flex items-center gap-2.5">
+          <Logo className="h-10 w-10 shrink-0" />
+          <Wordmark className="text-xl text-ink" />
+        </span>
         <LanguageSwitcher />
       </div>
 
@@ -221,18 +224,40 @@ export function CheckinPublic() {
               <div>
                 <label className="label">{t('checkin.photoLabel')}</label>
                 {g.photoPreview ? (
-                  <img src={g.photoPreview} alt="" className="mb-2 max-h-40 rounded-xl ring-1 ring-sand-200" />
+                  <img src={g.photoPreview} alt="" className="mb-2 max-h-48 w-full rounded-xl object-cover ring-1 ring-sand-200" />
                 ) : g.has_photo ? (
                   <p className="mb-2 text-xs text-emerald-700">✅ {t('checkin.photoReceived')}</p>
                 ) : null}
+                <label
+                  htmlFor={`photo-cam-${i}`}
+                  className="flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border-2 border-dashed border-brand-300 bg-brand-50/50 px-4 py-5 text-center active:bg-brand-50"
+                >
+                  <span className="text-3xl" aria-hidden>
+                    📷
+                  </span>
+                  <span className="text-sm font-semibold text-brand-700">
+                    {g.photoPreview || g.has_photo ? t('checkin.retake') : t('checkin.takePhoto')}
+                  </span>
+                  <span className="text-xs text-stone-500">{t('checkin.photoHint')}</span>
+                </label>
                 <input
-                  className="input"
+                  id={`photo-cam-${i}`}
+                  className="sr-only"
                   type="file"
                   accept="image/*"
                   capture="environment"
                   onChange={(e) => onPhoto(i, e.target.files?.[0] ?? null)}
                 />
-                <p className="mt-1 text-xs text-stone-400">{t('checkin.photoHint')}</p>
+                <label htmlFor={`photo-gal-${i}`} className="mt-2 block cursor-pointer text-center text-xs font-medium text-brand-600 underline">
+                  {t('checkin.fromGallery')}
+                </label>
+                <input
+                  id={`photo-gal-${i}`}
+                  className="sr-only"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => onPhoto(i, e.target.files?.[0] ?? null)}
+                />
               </div>
               {travellers.length > 1 && (
                 <button

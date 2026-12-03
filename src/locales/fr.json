@@ -2010,6 +2010,9 @@
     "doneBody": "L'équipe de {{property}} a bien reçu vos informations. Il ne vous restera qu'à présenter votre pièce d'identité à l'arrivée.",
     "notFound": "Ce lien d'enregistrement n'est plus valide.",
     "notFoundHint": "Contactez l'établissement pour recevoir un nouveau lien.",
-    "error": "L'envoi a échoué. Vérifiez votre connexion et réessayez."
+    "error": "L'envoi a échoué. Vérifiez votre connexion et réessayez.",
+    "takePhoto": "Prendre en photo ma pièce",
+    "retake": "Reprendre la photo",
+    "fromGallery": "ou choisir une photo existante"
   }
 }

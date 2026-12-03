@@ -1,5 +1,5 @@
 /* Riadivo service worker : application installable (hors ligne), notifications du bureau + Web Push */
-const CACHE = 'riadivo-v6'
+const CACHE = 'riadivo-v7'
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png', '/icons/apple-touch-icon.png', '/icons/badge-96.png']
 
 self.addEventListener('install', (event) => {
