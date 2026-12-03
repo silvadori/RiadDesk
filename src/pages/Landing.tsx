@@ -12,7 +12,6 @@ type Lang = 'fr' | 'en' | 'ar'
 // Icônes (traits fins, style de la charte)
 // ---------------------------------------------------------------------------
 const ICONS = {
-  eye: 'M2.06 12.35a1 1 0 010-.7 10.75 10.75 0 0119.88 0 1 1 0 010 .7 10.75 10.75 0 01-19.88 0M12 15a3 3 0 100-6 3 3 0 000 6z',
   calendar: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z',
   link: 'M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71',
   message: 'M7.9 20A9 9 0 104 16.1L2 22z',
@@ -206,7 +205,6 @@ const COPY = {
       { icon: 'help', title: 'Une aide toujours là', text: 'Guides pas à pas et support depuis l’app, en français et en arabe.' },
     ] as Feature[],
     demo: 'Parler à un hôtelier',
-    seeDemo: 'Voir la démo',
     demoMsg: 'Bonjour, j’aimerais une démo de Riadivo pour mon riad.',
     modulesKicker: 'Dans le détail',
     modulesTitle: 'Chaque outil, ',
@@ -548,7 +546,6 @@ const COPY = {
       { icon: 'help', title: 'Help, always there', text: 'Step-by-step guides and support from the app, in French and Arabic.' },
     ] as Feature[],
     demo: 'Talk to a hotelier',
-    seeDemo: 'See the demo',
     demoMsg: 'Hello, I would like a Riadivo demo for my riad.',
     modulesKicker: 'In detail',
     modulesTitle: 'Every tool, ',
@@ -844,7 +841,6 @@ const COPY = {
       { icon: 'help', title: 'مساعدة دائما', text: 'أدلة خطوة بخطوة ودعم من التطبيق بالعربية والفرنسية.' },
     ] as Feature[],
     demo: 'تحدث مع صاحب رياض',
-    seeDemo: 'شاهد العرض التجريبي',
     demoMsg: 'مرحبا، أود عرضا تجريبيا لـ Riadivo لرياضي.',
     modulesKicker: 'بالتفصيل',
     modulesTitle: 'كل أداة ',
@@ -1477,13 +1473,6 @@ export function Landing() {
             <Link to="/signup?plan=free" className="btn-primary rounded-lg px-6 py-3.5 text-base">
               {c.hero.cta}
               <Icon name="arrowRight" className="h-4 w-4" />
-            </Link>
-            <Link
-              to="/demo"
-              className="btn rounded-lg border border-brand-600 bg-brand-600 px-5 py-3.5 text-base text-white hover:bg-brand-700"
-            >
-              <Icon name="eye" className="h-4 w-4" />
-              {c.seeDemo}
             </Link>
             {demoLink && (
               <a
