@@ -67,6 +67,28 @@ export interface Reservation {
   checked_out_at?: string | null
 }
 
+export type IdDocumentType = 'cin' | 'passport' | 'other'
+
+/** Voyageur hébergé, pour la fiche de police (fiche d'hébergement DGSN) */
+export interface ReservationGuest {
+  id: string
+  reservation_id: string
+  property_id: string
+  first_name: string
+  last_name: string
+  birth_date: string | null
+  birth_place: string | null
+  nationality: string | null
+  profession: string | null
+  home_address: string | null
+  id_type: IdDocumentType
+  id_number: string | null
+  id_issued_date: string | null
+  id_issued_place: string | null
+  is_main: boolean
+  position: number
+}
+
 export interface MessageTemplate {
   id: string
   property_id: string

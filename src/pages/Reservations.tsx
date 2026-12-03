@@ -2,6 +2,7 @@ import { differenceInCalendarDays, format, parseISO } from 'date-fns'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { PoliceFiche } from '../components/PoliceFiche'
 import { ReservationForm, type ReservationDraft } from '../components/ReservationForm'
 import { useApp } from '../lib/AppContext'
 import { supabase } from '../lib/supabase'
@@ -18,6 +19,7 @@ export function Reservations() {
   const [rows, setRows] = useState<Reservation[]>([])
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState<ReservationDraft | null>(null)
+  const [policeFor, setPoliceFor] = useState<Reservation | null>(null)
 
   const load = useCallback(async () => {
     if (!property) return
@@ -106,7 +108,16 @@ export function Reservations() {
                 <div className="mt-2 flex items-center gap-2 border-t border-sand-100 pt-2">
                   <span className="font-semibold tabular-nums">{Number(r.amount_mad).toLocaleString()} MAD</span>
                   {due > 0 && <span className="text-xs text-amber-600">−{due.toLocaleString()}</span>}
-                  <Link to={`/messages?reservation=${r.id}`} onClick={(e) => e.stopPropagation()} className="ms-auto py-1 text-xs font-medium text-brand-600">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setPoliceFor(r)
+                    }}
+                    className="ms-auto py-1 text-xs font-medium text-brand-600"
+                  >
+                    🪪 {t('reservation.policeFiche')}
+                  </button>
+                  <Link to={`/messages?reservation=${r.id}`} onClick={(e) => e.stopPropagation()} className="py-1 text-xs font-medium text-brand-600">
                     💬 {t('reservation.sendMessage')}
                   </Link>
                 </div>
@@ -167,7 +178,16 @@ export function Reservations() {
                       {Number(r.amount_mad).toLocaleString()} MAD
                       {due > 0 && <div className="text-xs text-amber-600">−{due.toLocaleString()}</div>}
                     </td>
-                    <td className="px-4 py-2">
+                    <td className="px-4 py-2 whitespace-nowrap">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setPoliceFor(r)
+                        }}
+                        className="me-3 text-xs text-brand-600 hover:underline"
+                      >
+                        🪪 {t('reservation.policeFiche')}
+                      </button>
                       <Link to={`/messages?reservation=${r.id}`} onClick={(e) => e.stopPropagation()} className="text-xs text-brand-600 hover:underline">
                         💬 {t('reservation.sendMessage')}
                       </Link>
@@ -179,6 +199,8 @@ export function Reservations() {
           </tbody>
         </table>
       </div>
+
+      {policeFor && <PoliceFiche reservation={policeFor} onClose={() => setPoliceFor(null)} />}
 
       {editing && (
         <ReservationForm

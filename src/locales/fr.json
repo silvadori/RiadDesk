@@ -106,7 +106,8 @@
     "sendMessage": "Envoyer un message",
     "view_arrivals": "Arrivées du jour",
     "view_departures": "Départs du jour",
-    "view_inhouse": "En séjour"
+    "view_inhouse": "En séjour",
+    "policeFiche": "Fiche de police"
   },
   "source": {
     "direct": "Direct",
@@ -1942,5 +1943,35 @@
       "shuttle": "Navette",
       "dinner2": "Dîner"
     }
+  },
+  "police": {
+    "title": "Fiche de police",
+    "hint": "Renseignez l'identité de chaque voyageur hébergé, puis imprimez la fiche d'hébergement à remettre ou à déclarer aux autorités. Les données restent dans votre riad, visibles uniquement par votre équipe.",
+    "guestN": "Voyageur {{n}}",
+    "mainGuest": "titulaire",
+    "addGuest": "Ajouter un voyageur",
+    "removeGuest": "Retirer ce voyageur",
+    "lastName": "Nom",
+    "firstName": "Prénom",
+    "birthDate": "Date de naissance",
+    "birthPlace": "Lieu de naissance",
+    "nationality": "Nationalité",
+    "profession": "Profession",
+    "homeAddress": "Adresse du domicile",
+    "idType": "Pièce d'identité",
+    "id_cin": "Carte d'identité nationale (CIN)",
+    "id_passport": "Passeport",
+    "id_other": "Autre pièce",
+    "idNumber": "N° de la pièce",
+    "idIssuedDate": "Délivrée le",
+    "idIssuedPlace": "Délivrée à",
+    "room": "Chambre",
+    "guestsCount": "Nombre de voyageurs",
+    "arrival": "Date d'arrivée",
+    "departure": "Date de départ",
+    "signature": "Signature du voyageur",
+    "hotelStamp": "Cachet de l'établissement",
+    "print": "Imprimer la fiche",
+    "popupBlocked": "La fenêtre d'impression a été bloquée par le navigateur. Autorisez les fenêtres pop-up pour ce site, puis réessayez."
   }
 }

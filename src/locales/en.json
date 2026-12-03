@@ -106,7 +106,8 @@
     "sendMessage": "Send message",
     "view_arrivals": "Today’s arrivals",
     "view_departures": "Today’s departures",
-    "view_inhouse": "In house"
+    "view_inhouse": "In house",
+    "policeFiche": "Police form"
   },
   "source": {
     "direct": "Direct",
@@ -1941,5 +1942,35 @@
       "shuttle": "Shuttle",
       "dinner2": "Dinner"
     }
+  },
+  "police": {
+    "title": "Police registration form",
+    "hint": "Fill in the identity of each hosted guest, then print the registration form to hand over or declare to the authorities. Data stays within your riad, visible only to your team.",
+    "guestN": "Guest {{n}}",
+    "mainGuest": "main guest",
+    "addGuest": "Add a guest",
+    "removeGuest": "Remove this guest",
+    "lastName": "Last name",
+    "firstName": "First name",
+    "birthDate": "Date of birth",
+    "birthPlace": "Place of birth",
+    "nationality": "Nationality",
+    "profession": "Occupation",
+    "homeAddress": "Home address",
+    "idType": "ID document",
+    "id_cin": "National ID card (CIN)",
+    "id_passport": "Passport",
+    "id_other": "Other document",
+    "idNumber": "Document number",
+    "idIssuedDate": "Issued on",
+    "idIssuedPlace": "Issued in",
+    "room": "Room",
+    "guestsCount": "Number of guests",
+    "arrival": "Arrival date",
+    "departure": "Departure date",
+    "signature": "Guest signature",
+    "hotelStamp": "Property stamp",
+    "print": "Print the form",
+    "popupBlocked": "The print window was blocked by the browser. Allow pop-ups for this site, then try again."
   }
 }
