@@ -13,6 +13,45 @@ import { confirmDialog } from '../lib/dialog'
 import { supabase } from '../lib/supabase'
 import { SOURCE_CHIPS, SOURCE_COLORS, SOURCES, type Reservation, type RoomRate } from '../lib/types'
 
+/** Petites icônes de canal affichées devant le nom du voyageur (style des logos officiels) */
+function SourceIcon({ source }: { source: Reservation['source'] }) {
+  const base = 'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] text-[9px] font-bold leading-none'
+  switch (source) {
+    case 'booking':
+      return (
+        <span className={`${base} bg-white text-[#003b95]`} aria-hidden>
+          B.
+        </span>
+      )
+    case 'expedia':
+      return (
+        <span className={`${base} bg-[#141d38]`} aria-hidden>
+          <svg viewBox="0 0 24 24" className="h-3 w-3" fill="#ffc72c" aria-hidden>
+            <path d="M21.5 3.5 10.2 14.8l-2.4-5.9L3 12.5l6.6 2.7 2.7 6.6 3.6-4.8-5.9-2.4L21.5 3.5Z" transform="rotate(45 12 12)" />
+          </svg>
+        </span>
+      )
+    case 'direct':
+      return (
+        <span className={`${base} bg-white/25 text-white`} aria-hidden>
+          ★
+        </span>
+      )
+    case 'agency':
+      return (
+        <span className={`${base} bg-white/25 text-white`} aria-hidden>
+          A
+        </span>
+      )
+    default:
+      return (
+        <span className={`${base} bg-white/25 text-white`} aria-hidden>
+          •
+        </span>
+      )
+  }
+}
+
 const LABEL = 200
 type View = '7' | '14' | 'month'
 const VIEWS: View[] = ['7', '14', 'month']
@@ -418,14 +457,7 @@ export function Planning() {
                       title={`${r.guest_name} · ${t(`source.${r.source}`)}`}
                     >
                       <span className="flex items-center gap-1.5">
-                        {!blocked && (r.source === 'booking' || r.source === 'expedia') && (
-                          <span
-                            className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-white/25 text-[10px] font-bold leading-none"
-                            aria-hidden
-                          >
-                            {r.source === 'booking' ? 'B' : 'E'}
-                          </span>
-                        )}
+                        {!blocked && <SourceIcon source={r.source} />}
                         <span className="truncate">
                           {blocked ? r.notes || t('planning.closed') : r.guest_name || t(`source.${r.source}`)}
                         </span>
