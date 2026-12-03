@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useInstall } from '../lib/pwa'
 
 /**
- * Invitation à installer RiadDesk sur le téléphone ou l'ordinateur.
+ * Invitation à installer Riadivo sur le téléphone ou l'ordinateur.
  * « sidebar » : bouton discret dans le menu ; « banner » : bandeau en haut des pages sur mobile.
  */
 export function InstallApp({ variant }: { variant: 'sidebar' | 'banner' }) {

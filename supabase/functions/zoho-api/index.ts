@@ -1,4 +1,4 @@
-// API Zoho Books de RiadDesk (appelée par l'app, utilisateur connecté et propriétaire du riad).
+// API Zoho Books de Riadivo (appelée par l'app, utilisateur connecté et propriétaire du riad).
 // Actions : status-config | auth-url | accounts | organizations | save-settings | sync | disconnect
 // Secrets requis : ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
@@ -176,7 +176,7 @@ Deno.serve(async (req) => {
 })
 
 // ---------------------------------------------------------------------------
-// Synchronisation RiadDesk -> Zoho Books
+// Synchronisation Riadivo -> Zoho Books
 // ---------------------------------------------------------------------------
 async function sync(admin: SupabaseClient, c: Conn) {
   const pid = c.property_id
@@ -227,7 +227,7 @@ async function sync(admin: SupabaseClient, c: Conn) {
       if (Number(inv.tourist_tax) > 0) lineItems.push({ name: 'Taxe de séjour', description: 'Taxe de séjour', rate: Number(inv.tourist_tax), quantity: 1 })
       const created = await zoho(admin, c, 'POST', '/invoices', {
         query: { ignore_auto_number_generation: 'true' },
-        body: { customer_id: cust, invoice_number: inv.number, date: inv.issued_on, is_inclusive_tax: true, reference_number: 'RiadDesk', line_items: lineItems, notes: inv.notes ?? undefined },
+        body: { customer_id: cust, invoice_number: inv.number, date: inv.issued_on, is_inclusive_tax: true, reference_number: 'Riadivo', line_items: lineItems, notes: inv.notes ?? undefined },
       })
       const zid = created.invoice.invoice_id as string
       await zoho(admin, c, 'POST', `/invoices/${zid}/status/sent`)
@@ -318,7 +318,7 @@ async function sync(admin: SupabaseClient, c: Conn) {
             date: m.occurred_on,
             amount: Number(m.amount_mad),
             description: String(m.label).slice(0, 100),
-            reference_number: (m.category ?? 'RiadDesk').slice(0, 100),
+            reference_number: (m.category ?? 'Riadivo').slice(0, 100),
             ...(tax_id ? { tax_id, is_inclusive_tax: true } : {}),
           },
         })

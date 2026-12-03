@@ -134,7 +134,7 @@ export function NotificationBell() {
         setToasts((prev) => [...prev, n].slice(-3))
         setTimeout(() => setToasts((prev) => prev.filter((x) => x.id !== n.id)), 7000)
         if (localStorage.getItem('notifSound') !== 'off') playChime()
-        // sur le bureau (macOS / Windows), même quand RiadDesk est ouvert
+        // sur le bureau (macOS / Windows), même quand Riadivo est ouvert
         const { title, body } = text(n)
         showDesktop(title, body, n.link, n.id, () => n.link && navigate(n.link))
       })

@@ -1,5 +1,5 @@
-/* RiadDesk service worker : application installable (hors ligne), notifications du bureau + Web Push */
-const CACHE = 'riaddesk-v2'
+/* Riadivo service worker : application installable (hors ligne), notifications du bureau + Web Push */
+const CACHE = 'riadivo-v2'
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png', '/icons/apple-touch-icon.png', '/icons/badge-96.png']
 
 self.addEventListener('install', (event) => {
@@ -64,7 +64,7 @@ self.addEventListener('push', (event) => {
     d = { body: event.data ? event.data.text() : '' }
   }
   event.waitUntil(
-    self.registration.showNotification(d.title || 'RiadDesk', {
+    self.registration.showNotification(d.title || 'Riadivo', {
       body: d.body || '',
       // même tag que l'alerte affichée par l'onglet ouvert : pas de doublon
       tag: d.tag,

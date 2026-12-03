@@ -1,4 +1,4 @@
-// Web Push : envoie une notification RiadDesk aux appareils abonnés de son destinataire.
+// Web Push : envoie une notification Riadivo aux appareils abonnés de son destinataire.
 //
 // Appels :
 //  - déclencheur Postgres (pg_net) après chaque insertion dans `notifications`
@@ -38,7 +38,7 @@ const T: Record<Lang, Record<string, [string, string]>> = {
     pro_activated: ['Votre pack Pro est actif', 'Jusqu’au {until}'],
     support_new: ['Nouvelle demande de support', '« {subject} » — {email}'],
     payment_proof: ['Reçu de paiement à valider', '{property} · {reference} · {amount} MAD'],
-    push_test: ['Test RiadDesk', 'Les notifications arrivent même navigateur fermé.'],
+    push_test: ['Test Riadivo', 'Les notifications arrivent même navigateur fermé.'],
     service_request: ['Nouvelle demande : {service}', '{guest} · {persons} pers. · {date}'],
     review: ['Nouvel avis : {rating}/5 ⭐', '{guest} · {comment}'],
     review_low: ['Avis à traiter : {rating}/5', '{guest} · {comment}'],
@@ -58,7 +58,7 @@ const T: Record<Lang, Record<string, [string, string]>> = {
     pro_activated: ['Your Pro plan is active', 'Until {until}'],
     support_new: ['New support request', '“{subject}” — {email}'],
     payment_proof: ['Payment receipt to approve', '{property} · {reference} · {amount} MAD'],
-    push_test: ['RiadDesk test', 'Notifications arrive even with the browser closed.'],
+    push_test: ['Riadivo test', 'Notifications arrive even with the browser closed.'],
     service_request: ['New request: {service}', '{guest} · {persons} pax · {date}'],
     review: ['New review: {rating}/5 ⭐', '{guest} · {comment}'],
     review_low: ['Review to handle: {rating}/5', '{guest} · {comment}'],
@@ -78,7 +78,7 @@ const T: Record<Lang, Record<string, [string, string]>> = {
     pro_activated: ['باقة Pro مفعلة', 'حتى {until}'],
     support_new: ['طلب دعم جديد', '«{subject}» — {email}'],
     payment_proof: ['وصل أداء للتحقق', '{property} · {reference} · {amount} درهم'],
-    push_test: ['تجربة RiadDesk', 'تصل الإشعارات حتى والمتصفح مغلق.'],
+    push_test: ['تجربة Riadivo', 'تصل الإشعارات حتى والمتصفح مغلق.'],
     service_request: ['طلب جديد: {service}', '{guest} · {persons} أشخاص · {date}'],
     review: ['تقييم جديد: {rating}/5 ⭐', '{guest} · {comment}'],
     review_low: ['تقييم يحتاج متابعة: {rating}/5', '{guest} · {comment}'],
@@ -94,7 +94,7 @@ const CATEGORY: Record<Lang, Record<string, string>> = {
 }
 
 function render(type: string, data: Record<string, unknown>, lang: Lang) {
-  const [title, body] = T[lang][type] ?? T.fr[type] ?? ['RiadDesk', '']
+  const [title, body] = T[lang][type] ?? T.fr[type] ?? ['Riadivo', '']
   const params: Record<string, string> = {}
   for (const [k, v] of Object.entries(data ?? {})) {
     params[k] = typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? `${v.slice(8, 10)}/${v.slice(5, 7)}` : v == null ? '' : String(v)
@@ -151,7 +151,7 @@ Deno.serve(async (req) => {
     const { data: subs } = await admin.from('push_subscriptions').select('id, endpoint, p256dh, auth, lang').eq('user_id', notif.user_id)
     if (!subs?.length) return json({ sent: 0 })
 
-    const server = await webpush.ApplicationServer.new({ contactInformation: 'mailto:support@riaddesk.ma', vapidKeys: keys })
+    const server = await webpush.ApplicationServer.new({ contactInformation: 'mailto:support@riadivo.ma', vapidKeys: keys })
     let sent = 0
     const gone: string[] = []
     const ok: string[] = []

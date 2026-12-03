@@ -29,7 +29,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Shell({ title, children }: { title: string; children: ReactNode }) {
   const { t, i18n } = useTranslation()
   useEffect(() => {
-    document.title = `${title} · RiadDesk`
+    document.title = `${title} · Riadivo`
     window.scrollTo(0, 0)
   }, [title])
   const date = new Date(LEGAL.updated).toLocaleDateString(i18n.language.slice(0, 2) === 'ar' ? 'ar-MA' : i18n.language.slice(0, 2) === 'en' ? 'en-GB' : 'fr-FR', {
@@ -77,7 +77,7 @@ export function LegalFooter() {
       <Link to="/confidentialite" className="hover:text-ink">
         {t('legal.privacy')}
       </Link>
-      <span>© {new Date().getFullYear()} RiadDesk</span>
+      <span>© {new Date().getFullYear()} Riadivo</span>
     </div>
   )
 }
@@ -94,7 +94,7 @@ export function LegalNotice() {
         <>
           <Section title="Publisher">
             <p>
-              The RiadDesk website and application are published by <V k="company" /> (<V k="legalForm" />), registered office: <V k="address" />.
+              The Riadivo website and application are published by <V k="company" /> (<V k="legalForm" />), registered office: <V k="address" />.
             </p>
             <ul>
               <li>
@@ -123,13 +123,13 @@ export function LegalNotice() {
           </Section>
           <Section title="Intellectual property">
             <p>
-              The RiadDesk name, logo, interface, texts and visuals are protected. Any reproduction or use without written permission is forbidden. Content entered by users (riads, rooms, photos,
+              The Riadivo name, logo, interface, texts and visuals are protected. Any reproduction or use without written permission is forbidden. Content entered by users (riads, rooms, photos,
               guest data) remains their property.
             </p>
           </Section>
           <Section title="Liability">
             <p>
-              RiadDesk is a management tool: each riad remains responsible for the information it enters, the prices it publishes and its relationships with its guests, staff and booking platforms.
+              Riadivo is a management tool: each riad remains responsible for the information it enters, the prices it publishes and its relationships with its guests, staff and booking platforms.
               We do our best to keep the service available and accurate but cannot guarantee uninterrupted operation.
             </p>
           </Section>
@@ -152,7 +152,7 @@ export function LegalNotice() {
         <>
           <Section title="Éditeur">
             <p>
-              Le site et l’application RiadDesk sont édités par <V k="company" /> (<V k="legalForm" />), dont le siège est situé : <V k="address" />.
+              Le site et l’application Riadivo sont édités par <V k="company" /> (<V k="legalForm" />), dont le siège est situé : <V k="address" />.
             </p>
             <ul>
               <li>
@@ -181,13 +181,13 @@ export function LegalNotice() {
           </Section>
           <Section title="Propriété intellectuelle">
             <p>
-              Le nom RiadDesk, son logo, son interface, ses textes et ses visuels sont protégés. Toute reproduction ou utilisation sans autorisation écrite est interdite. Les contenus saisis par les
+              Le nom Riadivo, son logo, son interface, ses textes et ses visuels sont protégés. Toute reproduction ou utilisation sans autorisation écrite est interdite. Les contenus saisis par les
               utilisateurs (riads, chambres, photos, données des voyageurs) restent leur propriété.
             </p>
           </Section>
           <Section title="Responsabilité">
             <p>
-              RiadDesk est un outil de gestion : chaque riad reste responsable des informations qu’il saisit, des prix qu’il publie et de ses relations avec ses voyageurs, son équipe et les
+              Riadivo est un outil de gestion : chaque riad reste responsable des informations qu’il saisit, des prix qu’il publie et de ses relations avec ses voyageurs, son équipe et les
               plateformes de réservation. Nous faisons le nécessaire pour que le service soit disponible et exact, sans pouvoir garantir un fonctionnement ininterrompu.
             </p>
           </Section>
@@ -223,10 +223,10 @@ function PrivacyFr() {
     <>
       <Section title="1. Qui est responsable de vos données ?">
         <p>
-          <V k="company" />, éditeur de RiadDesk (<V k="address" />), est responsable des données des comptes utilisateurs (gérants, collaborateurs) et du site RiadDesk.
+          <V k="company" />, éditeur de Riadivo (<V k="address" />), est responsable des données des comptes utilisateurs (gérants, collaborateurs) et du site Riadivo.
         </p>
         <p>
-          Pour les données que chaque riad enregistre sur ses voyageurs et son équipe, le riad est responsable du traitement et RiadDesk agit comme sous-traitant : nous traitons ces données
+          Pour les données que chaque riad enregistre sur ses voyageurs et son équipe, le riad est responsable du traitement et Riadivo agit comme sous-traitant : nous traitons ces données
           uniquement pour fournir le service, sur instruction du riad.
         </p>
         <p>
@@ -293,7 +293,7 @@ function PrivacyFr() {
             <strong>Zoho Books et Google Sheets</strong> : uniquement si le riad active ces connexions, pour y envoyer ses factures, dépenses ou réservations.
           </li>
           <li>
-            <strong>WhatsApp</strong> : RiadDesk prépare des messages que vous envoyez vous-même ; aucun message n’est envoyé automatiquement.
+            <strong>WhatsApp</strong> : Riadivo prépare des messages que vous envoyez vous-même ; aucun message n’est envoyé automatiquement.
           </li>
         </ul>
       </Section>
@@ -335,7 +335,7 @@ function PrivacyFr() {
 
       <Section title="9. Cookies et stockage">
         <p>
-          RiadDesk n’utilise aucun cookie publicitaire ni de mesure d’audience. Seul le stockage nécessaire au fonctionnement est utilisé : votre session de connexion, votre langue et quelques
+          Riadivo n’utilise aucun cookie publicitaire ni de mesure d’audience. Seul le stockage nécessaire au fonctionnement est utilisé : votre session de connexion, votre langue et quelques
           préférences d’affichage. Vous pouvez les consulter et les effacer depuis « Gérer les cookies » dans l’application.
         </p>
       </Section>
@@ -352,10 +352,10 @@ function PrivacyEn() {
     <>
       <Section title="1. Who is responsible for your data?">
         <p>
-          <V k="company" />, publisher of RiadDesk (<V k="address" />), is the controller for user account data (managers, team members) and for the RiadDesk website.
+          <V k="company" />, publisher of Riadivo (<V k="address" />), is the controller for user account data (managers, team members) and for the Riadivo website.
         </p>
         <p>
-          For the data each riad records about its guests and staff, the riad is the controller and RiadDesk acts as a processor: we process that data only to provide the service, on the riad’s
+          For the data each riad records about its guests and staff, the riad is the controller and Riadivo acts as a processor: we process that data only to provide the service, on the riad’s
           instructions.
         </p>
         <p>
@@ -422,7 +422,7 @@ function PrivacyEn() {
             <strong>Zoho Books and Google Sheets</strong>: only if the riad enables these connections, to send invoices, expenses or bookings.
           </li>
           <li>
-            <strong>WhatsApp</strong>: RiadDesk prepares messages that you send yourself; no message is sent automatically.
+            <strong>WhatsApp</strong>: Riadivo prepares messages that you send yourself; no message is sent automatically.
           </li>
         </ul>
       </Section>
@@ -464,7 +464,7 @@ function PrivacyEn() {
 
       <Section title="9. Cookies and storage">
         <p>
-          RiadDesk uses no advertising or analytics cookies. Only storage needed for the service is used: your sign-in session, your language and a few display preferences. You can review and
+          Riadivo uses no advertising or analytics cookies. Only storage needed for the service is used: your sign-in session, your language and a few display preferences. You can review and
           clear them from “Manage cookies” in the app.
         </p>
       </Section>

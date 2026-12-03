@@ -1,7 +1,7 @@
 import { format } from 'date-fns'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import scriptTemplate from '../../integrations/google-sheet/RiadDesk.gs?raw'
+import scriptTemplate from '../../integrations/google-sheet/Riadivo.gs?raw'
 import { useApp } from '../lib/AppContext'
 import { supabase } from '../lib/supabase'
 import { Modal } from './Modal'

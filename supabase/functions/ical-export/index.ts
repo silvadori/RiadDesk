@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
   const events = (rows ?? []).map((r) =>
     [
       'BEGIN:VEVENT',
-      `UID:${r.id}@riaddesk`,
+      `UID:${r.id}@riadivo`,
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${fmt(r.check_in)}`,
       `DTEND;VALUE=DATE:${fmt(r.check_out)}`,
@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
   const body = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//RiadDesk//FR',
+    'PRODID:-//Riadivo//FR',
     'CALSCALE:GREGORIAN',
     ...events,
     'END:VCALENDAR',

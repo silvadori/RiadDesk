@@ -207,7 +207,7 @@ export function Billing({ embedded = false }: { embedded?: boolean }) {
                 {t('billing.cancelRequest')}
               </button>
               {payment?.whatsapp && (
-                <a className="text-[#128C7E] hover:underline" href={`https://wa.me/${payment.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`RiadDesk Pro — ${subscription.payment_reference}`)}`} target="_blank" rel="noreferrer">
+                <a className="text-[#128C7E] hover:underline" href={`https://wa.me/${payment.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`Riadivo Pro — ${subscription.payment_reference}`)}`} target="_blank" rel="noreferrer">
                   💬 {t('billing.whatsapp')}
                 </a>
               )}

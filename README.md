@@ -1,4 +1,4 @@
-# RiadDesk
+# Riadivo
 
 SaaS de gestion pour riads et locations courte durée au Maroc : calendrier unique par chambre,
 synchro iCal Booking / Expedia, messages aux voyageurs en FR / AR / EN envoyés par WhatsApp.
@@ -7,9 +7,9 @@ Stack : React 19 + Vite + TypeScript + Tailwind v4, Supabase (Auth, Postgres + R
 
 ## Projet Supabase
 
-- Projet : `riaddesk-app` (ref `sqqsumrmwtanutwbirrk`, région eu-west-3 Paris, org Huityou)
+- Projet : `riadivo-app` (ref `sqqsumrmwtanutwbirrk`, région eu-west-3 Paris, org Huityou)
 - Migrations appliquées : `init`, `harden` ; Edge Function `ical-export` déployée.
-- Auth > URL Configuration : Site URL = `https://riaddesk-427.netlify.app` (production) ; Redirect URLs = `https://riaddesk-427.netlify.app/**` et `http://localhost:5173/**` (développement).
+- Auth > URL Configuration : Site URL = `https://riadivo-427.netlify.app` (production) ; Redirect URLs = `https://riadivo-427.netlify.app/**` et `http://localhost:5173/**` (développement).
 
 ## Démarrer (nouveau projet)
 
@@ -55,7 +55,7 @@ Stack : React 19 + Vite + TypeScript + Tailwind v4, Supabase (Auth, Postgres + R
 
 ## Zoho Books (Comptabilité → onglet Zoho Books)
 
-Synchronisation à sens unique RiadDesk → Zoho Books, lancée par « Synchroniser maintenant » (25 éléments par passage) :
+Synchronisation à sens unique Riadivo → Zoho Books, lancée par « Synchroniser maintenant » (25 éléments par passage) :
 factures (client créé si besoin, numéro F2026-xxxx conservé, TVA reliée par taux, taxe de séjour), paiements des factures « Payées »,
 factures annulées → « void », dépenses de la caisse (+ photo du justificatif). Journal dans `zoho_sync_log`.
 
@@ -69,13 +69,13 @@ Edge Functions : `zoho-api` (JWT requis) et `zoho-callback` (`--no-verify-jwt`).
 
 ## Synchronisation Planning ↔ Google Sheet
 
-Planning → bouton « Google Sheet » : copie du script `integrations/google-sheet/RiadDesk.gs` (adresse + jeton déjà remplis),
-à coller dans la feuille (Extensions → Apps Script), puis menu « RiadDesk → Installer la synchronisation ».
+Planning → bouton « Google Sheet » : copie du script `integrations/google-sheet/Riadivo.gs` (adresse + jeton déjà remplis),
+à coller dans la feuille (Extensions → Apps Script), puis menu « Riadivo → Installer la synchronisation ».
 
-- Feuille → RiadDesk : à chaque modification d'une case, l'onglet du mois est envoyé (`sheet-sync` / `push_month`) ;
+- Feuille → Riadivo : à chaque modification d'une case, l'onglet du mois est envoyé (`sheet-sync` / `push_month`) ;
   couleur = source (vert Booking, jaune Direct, or Agence, orange Expedia, rouge = annulée, « Fermé » = fermé à la vente).
-- RiadDesk → feuille : toutes les minutes, `pull` lit `reservation_changes` (hors changements venus de la feuille) et écrit les cases, puis `ack`.
-- Jamais d'écrasement : case occupée par un autre client = note « conflit » + journal ; une modification faite dans RiadDesk
+- Riadivo → feuille : toutes les minutes, `pull` lit `reservation_changes` (hors changements venus de la feuille) et écrit les cases, puis `ack`.
+- Jamais d'écrasement : case occupée par un autre client = note « conflit » + journal ; une modification faite dans Riadivo
   et pas encore écrite dans la feuille (`sheet_synced_at` nul) ne peut pas être écrasée par la feuille.
 
 ## Landing page et abonnements

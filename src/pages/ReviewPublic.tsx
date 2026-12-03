@@ -222,7 +222,7 @@ export function ReviewPublic() {
         )}
 
         <p className="pt-2 text-center text-xs text-stone-400">
-          {data.property} · RiadDesk
+          {data.property} · Riadivo
         </p>
       </main>
     </div>

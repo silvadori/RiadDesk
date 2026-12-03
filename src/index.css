@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* Charte RiadDesk : vert profond, terracotta, sable */
+  /* Charte Riadivo : vert profond, terracotta, sable */
   --color-ink: oklch(33.8% 0.032 170.5);
   --color-ink-soft: oklch(36.2% 0.019 163.7);
   --color-sand-50: oklch(98.3% 0.007 78);

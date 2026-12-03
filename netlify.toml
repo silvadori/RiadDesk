@@ -1,4 +1,4 @@
-# Déploiement Netlify de RiadDesk (application React / Vite)
+# Déploiement Netlify de Riadivo (application React / Vite)
 [build]
   command = "npm run build"
   publish = "dist"

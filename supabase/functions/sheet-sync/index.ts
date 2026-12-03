@@ -1,6 +1,6 @@
-// Synchronisation Planning RiadDesk <-> Google Sheet (appelée par le Google Apps Script de la feuille).
+// Synchronisation Planning Riadivo <-> Google Sheet (appelée par le Google Apps Script de la feuille).
 // Authentification : jeton secret du riad (table sheet_links). Déployer avec --no-verify-jwt.
-// Actions : config | push_month (feuille -> RiadDesk) | pull + ack (RiadDesk -> feuille)
+// Actions : config | push_month (feuille -> Riadivo) | pull + ack (Riadivo -> feuille)
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
 
 type Source = 'direct' | 'booking' | 'expedia' | 'agency' | 'other'
@@ -130,7 +130,7 @@ Deno.serve(async (req) => {
 })
 
 // ---------------------------------------------------------------------------
-// Feuille -> RiadDesk : la feuille envoie tout un mois ; on aligne les réservations dessus
+// Feuille -> Riadivo : la feuille envoie tout un mois ; on aligne les réservations dessus
 // ---------------------------------------------------------------------------
 async function pushMonth(
   admin: SupabaseClient,
@@ -172,7 +172,7 @@ async function pushMonth(
       else stays.push({ key, name: closed ? '' : displayName(value).slice(0, 120), start: c.day, end: c.day, color, closed, cancelled })
     }
 
-    // 2. Réservations RiadDesk de cette chambre qui touchent le mois
+    // 2. Réservations Riadivo de cette chambre qui touchent le mois
     const { data: existingRows } = await admin
       .from('reservations')
       .select('id, room_id, guest_name, check_in, check_out, status, source, sheet_synced_at')
@@ -203,7 +203,7 @@ async function pushMonth(
       const source: Source = (kind && kind !== 'cancelled' ? kind : null) ?? match?.source ?? 'other'
       const status: Res['status'] = s.closed ? 'blocked' : match && match.status !== 'blocked' ? match.status : 'confirmed'
       if (match) {
-        // modifiée dans RiadDesk et pas encore écrite dans la feuille : RiadDesk a la priorité
+        // modifiée dans Riadivo et pas encore écrite dans la feuille : Riadivo a la priorité
         if (!match.sheet_synced_at) continue
         const same = match.check_in === newCi && match.check_out === newCo && match.source === source && match.status === status
         if (!same) plan.push({ kind: 'update', res: match, ci: newCi, co: newCo, name: match.guest_name || s.name, source, status })
@@ -237,7 +237,7 @@ async function pushMonth(
         p_source: p.source,
         p_status: p.status,
       })
-      if (error) out.conflicts.push(`${room.name} · ${p.name || 'Fermé'} ${p.ci} → ${p.co} : ${error.code === '23P01' ? 'déjà occupée dans RiadDesk' : error.message}`)
+      if (error) out.conflicts.push(`${room.name} · ${p.name || 'Fermé'} ${p.ci} → ${p.co} : ${error.code === '23P01' ? 'déjà occupée dans Riadivo' : error.message}`)
       else if (p.kind === 'create') out.created++
       else out.updated++
     }
@@ -257,7 +257,7 @@ async function pushMonth(
 }
 
 // ---------------------------------------------------------------------------
-// RiadDesk -> feuille : changements faits dans RiadDesk depuis le dernier passage
+// Riadivo -> feuille : changements faits dans Riadivo depuis le dernier passage
 // ---------------------------------------------------------------------------
 async function pull(admin: SupabaseClient, pid: string, rooms: Room[], cursor: number) {
   const { data: rows } = await admin

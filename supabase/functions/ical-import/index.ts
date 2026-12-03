@@ -100,7 +100,7 @@ async function syncFeed(feed: Feed) {
   const result = { feed_id: feed.id, imported: 0, updated: 0, cancelled: 0, conflicts: 0, error: null as string | null }
   try {
     const res = await fetch(feed.url, {
-      headers: { 'User-Agent': 'RiadDesk iCal sync', Accept: 'text/calendar, text/plain, */*' },
+      headers: { 'User-Agent': 'Riadivo iCal sync', Accept: 'text/calendar, text/plain, */*' },
       signal: AbortSignal.timeout(20_000),
     })
     if (!res.ok) throw new Error(`HTTP ${res.status} en téléchargeant le calendrier`)

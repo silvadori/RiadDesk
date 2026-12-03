@@ -1,4 +1,4 @@
--- Connexion Zoho Books (synchronisation RiadDesk -> Zoho : factures, paiements, dépenses)
+-- Connexion Zoho Books (synchronisation Riadivo -> Zoho : factures, paiements, dépenses)
 
 -- Jetons Zoho : jamais lisibles depuis l'app (aucune policy) ; seules les Edge Functions (service role) y accèdent
 create table public.zoho_connections (

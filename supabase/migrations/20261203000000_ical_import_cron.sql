@@ -23,4 +23,4 @@ $$;
 revoke execute on function private.ical_import_call() from public, anon, authenticated;
 
 -- Toutes les 30 minutes (les plateformes rafraîchissent leurs iCal à ce rythme)
-select cron.schedule('riaddesk-ical-import', '*/30 * * * *', 'select private.ical_import_call()');
+select cron.schedule('riadivo-ical-import', '*/30 * * * *', 'select private.ical_import_call()');

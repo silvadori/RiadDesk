@@ -137,7 +137,7 @@ export function Support() {
       <div className="grid gap-4 md:grid-cols-3">
         <a
           className={`card flex items-center gap-4 transition motion-safe:hover:-translate-y-0.5 ${wa ? '' : 'pointer-events-none opacity-60'}`}
-          href={wa ? `https://wa.me/${wa}?text=${encodeURIComponent(`RiadDesk — ${property?.name ?? ''}`)}` : undefined}
+          href={wa ? `https://wa.me/${wa}?text=${encodeURIComponent(`Riadivo — ${property?.name ?? ''}`)}` : undefined}
           target="_blank"
           rel="noreferrer"
         >

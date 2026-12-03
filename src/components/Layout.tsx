@@ -73,7 +73,7 @@ function Icon({ d }: { d: string }) {
 }
 
 export function Logo({ className = '' }: { className?: string }) {
-  // Marque RiadDesk : façade de riad sur fond vert profond
+  // Marque Riadivo : façade de riad sur fond vert profond
   return (
     <svg viewBox="0 0 32 32" className={className} fill="none" aria-hidden>
       <rect width="32" height="32" rx="8" className="fill-ink" />
@@ -145,7 +145,7 @@ export function Layout() {
         <div className="flex h-14 items-center gap-3 px-4">
           <Logo className="h-8 w-8" />
           <div className="min-w-0 flex-1">
-            <div className="truncate font-display text-[17px] leading-tight font-semibold text-ink">{current ? t(`nav.${current.key}`) : 'RiadDesk'}</div>
+            <div className="truncate font-display text-[17px] leading-tight font-semibold text-ink">{current ? t(`nav.${current.key}`) : 'Riadivo'}</div>
             <div className="truncate text-[11px] text-stone-500">{property?.name}</div>
           </div>
           {!isDesktop && <NotificationBell />}

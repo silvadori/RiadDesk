@@ -5,7 +5,7 @@ export type DesktopPermission = NotificationPermission | 'unsupported'
 
 export const desktopPermission = (): DesktopPermission => ('Notification' in window ? Notification.permission : 'unsupported')
 
-/** Activées par l'utilisateur dans RiadDesk (en plus de l'autorisation du navigateur) */
+/** Activées par l'utilisateur dans Riadivo (en plus de l'autorisation du navigateur) */
 export const desktopEnabled = () => localStorage.getItem('notifDesktop') !== 'off'
 
 let registration: Promise<ServiceWorkerRegistration | null> | null = null
@@ -52,7 +52,7 @@ export async function showDesktop(title: string, body: string, link: string | nu
 }
 
 // ---------------------------------------------------------------------------
-// Web Push : alertes même quand RiadDesk / le navigateur est fermé
+// Web Push : alertes même quand Riadivo / le navigateur est fermé
 // ---------------------------------------------------------------------------
 export const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
 

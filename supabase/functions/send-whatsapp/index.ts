@@ -6,7 +6,7 @@
 // Secrets à définir dans Supabase (Edge Functions → Secrets) :
 //   WHATSAPP_TOKEN            jeton d'accès permanent (utilisateur système Meta Business)
 //   WHATSAPP_PHONE_NUMBER_ID  identifiant du numéro d'envoi WhatsApp Business
-//   WHATSAPP_TEMPLATE         nom du modèle approuvé (défaut : riaddesk_nouvelle_panne)
+//   WHATSAPP_TEMPLATE         nom du modèle approuvé (défaut : riadivo_nouvelle_panne)
 //   WHATSAPP_TEMPLATE_LANG    langue du modèle (défaut : fr)
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
     // paramètres du modèle : {{1}} riad · {{2}} panne · {{3}} lieu · {{4}} priorité · {{5}} signalée par
     let params: string[]
     if (event === 'test') {
-      params = [prop?.name ?? 'Riad', 'Test des alertes RiadDesk', 'Réception', 'Normale', 'RiadDesk']
+      params = [prop?.name ?? 'Riad', 'Test des alertes Riadivo', 'Réception', 'Normale', 'Riadivo']
     } else {
       const { data: tk } = await admin
         .from('maintenance_tickets')
@@ -67,13 +67,13 @@ Deno.serve(async (req) => {
         body: JSON.stringify({ messaging_product: 'whatsapp', to: ws.phone, type: 'template', template }),
       }).then(async (r) => ({ ok: r.ok, status: r.status, body: await r.json().catch(() => ({})) }))
 
-    const templateName = Deno.env.get('WHATSAPP_TEMPLATE') ?? 'riaddesk_nouvelle_panne'
+    const templateName = Deno.env.get('WHATSAPP_TEMPLATE') ?? 'riadivo_nouvelle_panne'
     let res = await send({
       name: templateName,
       language: { code: Deno.env.get('WHATSAPP_TEMPLATE_LANG') ?? 'fr' },
       components: [{ type: 'body', parameters: params.map((text) => ({ type: 'text', text: text.slice(0, 200) })) }],
     })
-    // test avant validation du modèle RiadDesk : message « Hello World » de Meta pour vérifier la connexion
+    // test avant validation du modèle Riadivo : message « Hello World » de Meta pour vérifier la connexion
     if (!res.ok && event === 'test' && res.body?.error?.code === 132001) {
       res = await send({ name: 'hello_world', language: { code: 'en_US' } })
       if (res.ok) {

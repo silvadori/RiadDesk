@@ -1,4 +1,4 @@
--- Une modification faite dans RiadDesk rend la réservation "en attente" pour la feuille (sheet_synced_at = null)
+-- Une modification faite dans Riadivo rend la réservation "en attente" pour la feuille (sheet_synced_at = null)
 -- jusqu'à ce que le script l'ait écrite (ack). Pendant ce temps, la feuille ne peut pas l'écraser.
 create or replace function private.reset_sheet_sync()
 returns trigger language plpgsql set search_path = public

@@ -149,4 +149,4 @@ end $$;
 
 -- Tâche planifiée : le 1er de chaque mois à 8 h UTC (9 h au Maroc)
 create extension if not exists pg_cron;
-select cron.schedule('riaddesk-monthly-report', '0 8 1 * *', 'select private.send_monthly_reports()');
+select cron.schedule('riadivo-monthly-report', '0 8 1 * *', 'select private.send_monthly_reports()');

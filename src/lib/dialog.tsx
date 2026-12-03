@@ -1,5 +1,5 @@
 /**
- * Boîtes de dialogue RiadDesk (remplacent window.confirm / window.prompt,
+ * Boîtes de dialogue Riadivo (remplacent window.confirm / window.prompt,
  * bloqués dans certaines fenêtres intégrées et peu esthétiques ailleurs).
  *
  *   if (!(await confirmDialog('Supprimer ?', { danger: true }))) return

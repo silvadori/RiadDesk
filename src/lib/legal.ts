@@ -1,12 +1,12 @@
 /**
- * Informations légales de l'éditeur de RiadDesk.
+ * Informations légales de l'éditeur de Riadivo.
  * À COMPLÉTER : chaque valeur vide s'affiche « [à compléter] » en surbrillance sur les pages
  * Mentions légales et Politique de confidentialité.
  */
 export const LEGAL = {
   /** Nom commercial */
-  brand: 'RiadDesk',
-  /** Raison sociale (ex. « RiadDesk SARL AU ») ou nom de l'entrepreneur */
+  brand: 'Riadivo',
+  /** Raison sociale (ex. « Riadivo SARL AU ») ou nom de l'entrepreneur */
   company: '',
   /** Forme juridique et capital (ex. « SARL AU au capital de 10 000 MAD ») */
   legalForm: '',
@@ -21,7 +21,7 @@ export const LEGAL = {
   /** Directeur de la publication */
   publisher: '',
   /** E-mail de contact (support et données personnelles) */
-  email: 'support@riaddesk.ma',
+  email: 'support@riadivo.ma',
   /** Téléphone / WhatsApp de contact */
   phone: '',
   /** Numéro de déclaration ou d'autorisation CNDP (loi 09-08) */

@@ -473,7 +473,7 @@
     "rooms": "Our rooms",
     "upTo": "up to {{count}} guests",
     "contact": "Contact",
-    "poweredBy": "Direct booking powered by RiadDesk",
+    "poweredBy": "Direct booking powered by Riadivo",
     "pendingNote": "Requests land in your planning with the status “Pending”."
   },
   "hkapp": {
@@ -547,7 +547,7 @@
   "zoho": {
     "setupIntro": "To connect Zoho Books, first create an application at Zoho (once):",
     "step1": "Open the Zoho API console:",
-    "step2": "“Add Client” → “Server-based Applications”, name: RiadDesk, homepage: your app's address.",
+    "step2": "“Add Client” → “Server-based Applications”, name: Riadivo, homepage: your app's address.",
     "step3": "“Authorized Redirect URI”: paste exactly this address",
     "step4": "In the client settings, enable “Multi-DC” (.com, .eu, .in accounts…).",
     "step5": "In Supabase → Edge Functions → Secrets, add the Client ID and Client Secret under these names:",
@@ -589,22 +589,22 @@
   },
   "sheet": {
     "title": "Google Sheet sync",
-    "intro": "Your RiadDesk planning and your Google Sheet stay identical: a booking added on one side appears on the other.",
+    "intro": "Your Riadivo planning and your Google Sheet stay identical: a booking added on one side appears on the other.",
     "status": "Status",
     "connected": "Sheet connected",
     "notConnected": "Not connected yet",
-    "lastPush": "Last sheet → RiadDesk",
+    "lastPush": "Last sheet → Riadivo",
     "lastPull": "Last sheet update",
     "step1": "Open your planning Google Sheet → Extensions → Apps Script.",
     "step2": "Clear the content, paste the script (button below), then save.",
-    "step3": "Go back to the sheet and reload it: a “RiadDesk” menu appears.",
-    "step4": "Click “RiadDesk → Installer la synchronisation” and accept Google's permissions (once).",
+    "step3": "Go back to the sheet and reload it: a “Riadivo” menu appears.",
+    "step4": "Click “Riadivo → Installer la synchronisation” and accept Google's permissions (once).",
     "copyScript": "Copy script",
     "regenerate": "New token",
     "regenerateConfirm": "The old script will stop working: you'll need to paste the new one. Continue?",
     "rulesTitle": "How it works",
-    "rule1": "Sheet → RiadDesk: as soon as a name is typed, changed or cleared, the month is sent (color = source: green Booking, yellow Direct, gold Agency, red = cancelled; “Fermé” = closed).",
-    "rule2": "RiadDesk → sheet: every minute (or “Synchroniser maintenant”), bookings added or changed in RiadDesk are written into the right tabs with their source color.",
+    "rule1": "Sheet → Riadivo: as soon as a name is typed, changed or cleared, the month is sent (color = source: green Booking, yellow Direct, gold Agency, red = cancelled; “Fermé” = closed).",
+    "rule2": "Riadivo → sheet: every minute (or “Synchroniser maintenant”), bookings added or changed in Riadivo are written into the right tabs with their source color.",
     "rule3": "Never overwrites: if a cell already holds another guest, nothing is replaced; a “conflict” note is added and the error shows here.",
     "rule4": "One tab per month (“NOVEMBRE 26”, “DECEMBRE 26”…) with the “Nom de la chambre” row: create the month tab before receiving bookings into it.",
     "log": "Log",
@@ -688,11 +688,11 @@
     },
     "sheet": {
       "title": "Google Sheet sync",
-      "text": "Keep your Google Sheet and RiadDesk planning identical, both ways."
+      "text": "Keep your Google Sheet and Riadivo planning identical, both ways."
     }
   },
   "admin": {
-    "title": "RiadDesk admin",
+    "title": "Riadivo admin",
     "subtitle": "{{riads}} riad(s) · {{pro}} on Pro · {{pending}} payment(s) to approve",
     "subscriptions": "Subscriptions",
     "col_riad": "Riad",
@@ -858,7 +858,7 @@
   },
   "cookies": {
     "title": "Cookies and storage",
-    "intro": "RiadDesk uses no advertising cookies and no tracking tools. Only the storage needed to run the app is used, on your device.",
+    "intro": "Riadivo uses no advertising cookies and no tracking tools. Only the storage needed to run the app is used, on your device.",
     "session": "Login session",
     "sessionHelp": "Keeps you signed in (Supabase Auth).",
     "language": "Language",
@@ -906,8 +906,8 @@
       "title": "Connect Booking.com and Expedia (Pro)",
       "steps": [
         "In Booking.com / Expedia, copy each room’s calendar export (iCal) link.",
-        "In RiadDesk → Rooms, paste it under “Imported calendars”.",
-        "Copy the room’s RiadDesk export link and paste it into the platform so it blocks your dates."
+        "In Riadivo → Rooms, paste it under “Imported calendars”.",
+        "Copy the room’s Riadivo export link and paste it into the platform so it blocks your dates."
       ]
     },
     "g_messages": {
@@ -942,7 +942,7 @@
         "Send a photo of the receipt: Pro is activated within 24 h."
       ]
     },
-    "team": "RiadDesk team",
+    "team": "Riadivo team",
     "you": "You",
     "followUp": "Reply",
     "followUpPh": "Reply on this request…",
@@ -971,7 +971,7 @@
     "sound": "Sound",
     "soundHelp": "Short chime when a notification arrives.",
     "browser": "Browser notifications",
-    "browserHelp": "Get notified even when the RiadDesk tab is in the background.",
+    "browserHelp": "Get notified even when the Riadivo tab is in the background.",
     "browserOn": "Enabled on this device",
     "browserDenied": "Blocked in browser settings: allow notifications for this site, then reload.",
     "browserUnsupported": "Not available in this browser.",
@@ -1043,7 +1043,7 @@
       "body": "{{property}} · {{reference}} · {{amount}} MAD"
     },
     "push_test": {
-      "title": "RiadDesk test",
+      "title": "Riadivo test",
       "body": "Notifications arrive even with the browser closed."
     },
     "service_request": {
@@ -1091,9 +1091,9 @@
     "welcomeTitle": "Notifications enabled",
     "welcomeBody": "You will be alerted here about your riad.",
     "title": "Show on desktop",
-    "help": "A macOS / Windows alert for every notification, even while RiadDesk is open.",
+    "help": "A macOS / Windows alert for every notification, even while Riadivo is open.",
     "test": "Send a test notification",
-    "testTitle": "RiadDesk test",
+    "testTitle": "Riadivo test",
     "testBody": "If you can read this on your desktop, everything works.",
     "testSent": "Sent: it should appear at the top right of your screen.",
     "testFailed": "Unable to show the notification in this browser.",
@@ -1101,7 +1101,7 @@
   },
   "push": {
     "title": "Even with the browser closed (Web Push)",
-    "help": "Get alerts on this device even when RiadDesk or the browser is closed.",
+    "help": "Get alerts on this device even when Riadivo or the browser is closed.",
     "on": "Web Push active on this device",
     "test": "Test (sent from the server)",
     "testSent": "Sent by the server: close the tab or browser to check, it arrives within seconds.",
@@ -1506,8 +1506,8 @@
     "copyLink": "Copy link",
     "copied": "Copied",
     "byEmail": "Email",
-    "shareText": "Hello {{name}}, I’m inviting you to join {{property}} on RiadDesk as {{job}}. Create your account with this link: {{url}}",
-    "mailSubject": "Invitation to join {{property}} on RiadDesk",
+    "shareText": "Hello {{name}}, I’m inviting you to join {{property}} on Riadivo as {{job}}. Create your account with this link: {{url}}",
+    "mailSubject": "Invitation to join {{property}} on Riadivo",
     "created": "Invitation created",
     "createdHelp": "Send this link to your colleague. They must create their account (or sign in) with {{email}}.",
     "invite": "Invite a colleague",
@@ -1531,7 +1531,7 @@
     "notFound": "This invitation does not exist or was cancelled.",
     "hello": "Hello!",
     "helloName": "Hello {{name}}!",
-    "body": "You are invited to join <b>{{property}}</b> on RiadDesk as <b>{{job}}</b>.",
+    "body": "You are invited to join <b>{{property}}</b> on Riadivo as <b>{{job}}</b>.",
     "join": "Join {{property}}",
     "signedInAs": "Signed in as {{email}}",
     "createAccount": "Create my account",
@@ -1663,7 +1663,7 @@
   "pwa": {
     "install": "Install the app",
     "installShort": "Install",
-    "bannerTitle": "RiadDesk on your phone",
+    "bannerTitle": "Riadivo on your phone",
     "bannerBody": "Install the app: one tap to open, full screen and notifications.",
     "iosSteps": "On iPhone: tap the Share button (square with an arrow), then “Add to Home Screen”."
   },
@@ -1806,7 +1806,7 @@
     "onePerDayHelp": "Prevents repeated clock-ins. Night shifts (arrival in the evening, departure the next morning) are handled.",
     "inviteTitle": "Link {{name}}’s phone",
     "inviteHelp": "Send this link to the employee: they must open it on THEIR phone and tap “Activate this phone”.",
-    "inviteWa": "Hello {{name}}, here is your link to activate RiadDesk clock-in on your phone (open it on your own phone): {{url}}",
+    "inviteWa": "Hello {{name}}, here is your link to activate Riadivo clock-in on your phone (open it on your own phone): {{url}}",
     "inviteNote": "Valid for 48 h, single use. A new link replaces the previous phone.",
     "lateHours": "{{h}} h {{m}} late"
   },
@@ -1826,8 +1826,8 @@
     "open": "Open this page",
     "replay": "Replay the tutorial",
     "welcome": {
-      "title": "Welcome to RiadDesk{{name}}",
-      "body": "In one minute, see how RiadDesk helps you run {{riad}} every day: bookings, housekeeping, team and cash, all in one place."
+      "title": "Welcome to Riadivo{{name}}",
+      "body": "In one minute, see how Riadivo helps you run {{riad}} every day: bookings, housekeeping, team and cash, all in one place."
     },
     "planning": {
       "title": "Calendar and bookings",
@@ -1903,7 +1903,7 @@
     },
     "mobile": {
       "title": "On your phone",
-      "body": "Install RiadDesk like an app: one-tap launch, full screen and notifications.",
+      "body": "Install Riadivo like an app: one-tap launch, full screen and notifications.",
       "points": [
         "iPhone: Share → “Add to Home Screen”",
         "Android: ⋮ menu → “Install app”",

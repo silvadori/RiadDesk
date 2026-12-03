@@ -7,14 +7,14 @@ import type { Module } from '../lib/access'
 import { Dialog } from './Modal'
 
 /**
- * Tutoriel de première utilisation : quelques écrans qui présentent RiadDesk,
+ * Tutoriel de première utilisation : quelques écrans qui présentent Riadivo,
  * adaptés au rôle (on ne montre que les modules auxquels la personne a accès).
  * Vu une fois par compte (mémorisé dans le profil, donc aussi sur un autre appareil).
  */
 
 const TOUR_VERSION = 1
-const OPEN_EVENT = 'riaddesk:tour'
-const localKey = (uid: string) => `riaddesk.tour.v${TOUR_VERSION}.${uid}`
+const OPEN_EVENT = 'riadivo:tour'
+const localKey = (uid: string) => `riadivo.tour.v${TOUR_VERSION}.${uid}`
 
 /** Rouvrir le tutoriel depuis n'importe où (page Aide, menu) */
 export const openTour = () => window.dispatchEvent(new Event(OPEN_EVENT))

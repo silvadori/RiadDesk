@@ -80,14 +80,14 @@ type Demo = { icon: string; title: string; body: string; time: string }
 
 const COPY = {
   fr: {
-    nav: { features: 'Fonctionnalités', pricing: 'Tarifs', faq: 'Questions', login: 'Se connecter', start: 'Essayer RiadDesk' },
+    nav: { features: 'Fonctionnalités', pricing: 'Tarifs', faq: 'Questions', login: 'Se connecter', start: 'Essayer Riadivo' },
     hero: {
       kicker: 'Le quotidien d’un riad, en mieux',
       title: 'Votre riad mérite une gestion ',
       titleAccent: 'sans mille onglets.',
       sub: 'Réservations, planning, voyageurs et équipe : le bon aperçu, au bon moment, pour accueillir l’esprit tranquille.',
       cta: 'Commencer gratuitement',
-      cta2: 'Découvrir RiadDesk',
+      cta2: 'Découvrir Riadivo',
       trust: ['15 jours de Pro offerts', 'Sans carte bancaire · Pensé pour les riads au Maroc'],
       floatTitle: 'Tout votre riad.',
       floatSub: 'Réuni au même endroit.',
@@ -105,7 +105,7 @@ const COPY = {
     featuresKicker: 'Moins de dispersion, plus d’accueil',
     featuresTitle: 'Le riad tourne.',
     featuresAccent: 'Vous respirez.',
-    featuresSub: 'Les petits détails font les grands séjours. RiadDesk les rassemble pour que votre équipe garde le plaisir de bien recevoir.',
+    featuresSub: 'Les petits détails font les grands séjours. Riadivo les rassemble pour que votre équipe garde le plaisir de bien recevoir.',
     overview: {
       label: 'Vue d’ensemble',
       title: 'Une seule vue.\nToute la maison.',
@@ -117,7 +117,7 @@ const COPY = {
       {
         icon: 'link',
         title: 'Booking.com & Expedia',
-        text: 'Vos calendriers se mettent à jour entre RiadDesk et les plateformes : une réservation bloque la chambre partout.',
+        text: 'Vos calendriers se mettent à jour entre Riadivo et les plateformes : une réservation bloque la chambre partout.',
         pro: true,
       },
       { icon: 'message', title: 'WhatsApp, naturellement', text: 'Confirmation, arrivée, rappel et avis : vos messages prêts en français, anglais ou arabe.' },
@@ -205,7 +205,7 @@ const COPY = {
       { icon: 'help', title: 'Une aide toujours là', text: 'Guides pas à pas et support depuis l’app, en français et en arabe.' },
     ] as Feature[],
     demo: 'Parler à un hôtelier',
-    demoMsg: 'Bonjour, j’aimerais une démo de RiadDesk pour mon riad.',
+    demoMsg: 'Bonjour, j’aimerais une démo de Riadivo pour mon riad.',
     modulesKicker: 'Dans le détail',
     modulesTitle: 'Chaque outil, ',
     modulesAccent: 'pensé pour le riad.',
@@ -214,7 +214,7 @@ const COPY = {
         key: 'planning',
         kicker: 'Planning & canaux',
         title: 'Zéro double réservation, zéro calendrier à recopier',
-        text: 'Toutes vos chambres sur un seul planning. Les calendriers Booking.com et Expedia se mettent à jour avec RiadDesk, et votre Google Sheet reste synchronisé dans les deux sens.',
+        text: 'Toutes vos chambres sur un seul planning. Les calendriers Booking.com et Expedia se mettent à jour avec Riadivo, et votre Google Sheet reste synchronisé dans les deux sens.',
         points: [
           'Deux séjours sur la même nuit refusés automatiquement',
           'Booking.com et Expedia reliés à chaque chambre (Pro)',
@@ -297,7 +297,7 @@ const COPY = {
       kicker: 'Construit par des hôteliers',
       title: 'Né dans un riad ',
       accent: 'de Marrakech.',
-      text: 'RiadDesk a été conçu au quotidien avec le Riad Dar El Assafir, à Marrakech : son planning Google Sheet, son équipe de ménage, sa caisse et ses voyageurs. Chaque écran a été pensé pour de vraies arrivées et de vraies saisons, puis ouvert aux autres maisons.',
+      text: 'Riadivo a été conçu au quotidien avec le Riad Dar El Assafir, à Marrakech : son planning Google Sheet, son équipe de ménage, sa caisse et ses voyageurs. Chaque écran a été pensé pour de vraies arrivées et de vraies saisons, puis ouvert aux autres maisons.',
       points: ['Conçu avec un riad en activité', 'Support en français et en arabe, depuis le Maroc', 'Vos remarques deviennent les prochaines fonctionnalités'],
       cardKicker: 'Le riad pilote',
       cardName: 'Riad Dar El Assafir',
@@ -307,7 +307,7 @@ const COPY = {
       kicker: 'Application mobile',
       title: 'Votre riad, ',
       accent: 'dans votre poche.',
-      text: 'Installez RiadDesk sur votre téléphone en un geste, sans passer par un store. Le planning, les arrivées, les pannes et la caisse vous suivent partout, avec les notifications même téléphone verrouillé.',
+      text: 'Installez Riadivo sur votre téléphone en un geste, sans passer par un store. Le planning, les arrivées, les pannes et la caisse vous suivent partout, avec les notifications même téléphone verrouillé.',
       points: [
         'Comme une appli native : onglets en bas, plein écran, icône sur l’écran d’accueil',
         'Alertes maintenance et stock bas dès l’ouverture',
@@ -399,7 +399,7 @@ const COPY = {
     paySub: 'Vos habitudes, votre monnaie, vos moyens de paiement : pas de carte bancaire, votre Pro est activé sous 24 h.',
     paySteps: ['Choisissez votre formule', 'Payez avec votre référence', 'Envoyez la photo du reçu', 'Pro activé sous 24 h'],
     pay: [
-      { icon: 'bank', title: 'Virement bancaire', text: 'Depuis n’importe quelle banque marocaine, avec votre référence RiadDesk en motif.' },
+      { icon: 'bank', title: 'Virement bancaire', text: 'Depuis n’importe quelle banque marocaine, avec votre référence Riadivo en motif.' },
       { icon: 'wallet', title: 'CashPlus', text: 'En agence ou depuis l’application CashPlus, avec votre référence.' },
     ] as Point[],
     faqKicker: 'Les réponses, sans détour',
@@ -413,14 +413,14 @@ const COPY = {
       },
       {
         q: 'Y a-t-il un essai gratuit du Pro ?',
-        a: 'Oui. En cliquant sur « Essayer RiadDesk », votre riad profite de toutes les fonctions Pro pendant 15 jours, sans carte bancaire. À la fin de l’essai, il repasse au pack Gratuit sans rien perdre ; vous passez au Pro seulement si vous le souhaitez.',
+        a: 'Oui. En cliquant sur « Essayer Riadivo », votre riad profite de toutes les fonctions Pro pendant 15 jours, sans carte bancaire. À la fin de l’essai, il repasse au pack Gratuit sans rien perdre ; vous passez au Pro seulement si vous le souhaitez.',
       },
       {
         q: 'Comment fonctionnent les connexions Booking.com et Expedia ?',
-        a: 'Vous collez le lien de calendrier (iCal) de chaque chambre. RiadDesk bloque les dates réservées et envoie vos disponibilités aux plateformes. Cette connexion fait partie du pack Pro.',
+        a: 'Vous collez le lien de calendrier (iCal) de chaque chambre. Riadivo bloque les dates réservées et envoie vos disponibilités aux plateformes. Cette connexion fait partie du pack Pro.',
       },
       {
-        q: 'Serai-je prévenu si je ne suis pas sur RiadDesk ?',
+        q: 'Serai-je prévenu si je ne suis pas sur Riadivo ?',
         a: 'Oui. Autorisez les notifications une fois : les nouvelles demandes et réclamations s’affichent sur votre ordinateur, même onglet ou navigateur fermé (Chrome, Edge, Firefox).',
       },
       {
@@ -449,14 +449,14 @@ const COPY = {
     footerLogin: 'Connexion',
   },
   en: {
-    nav: { features: 'Features', pricing: 'Pricing', faq: 'FAQ', login: 'Log in', start: 'Try RiadDesk' },
+    nav: { features: 'Features', pricing: 'Pricing', faq: 'FAQ', login: 'Log in', start: 'Try Riadivo' },
     hero: {
       kicker: 'Riad life, made easier',
       title: 'Your riad deserves management ',
       titleAccent: 'without a thousand tabs.',
       sub: 'Bookings, planning, guests and team: the right overview at the right time, so you can welcome guests with peace of mind.',
       cta: 'Start for free',
-      cta2: 'Discover RiadDesk',
+      cta2: 'Discover Riadivo',
       trust: ['15 days of Pro for free', 'No credit card · Built for riads in Morocco'],
       floatTitle: 'Your whole riad.',
       floatSub: 'In one place.',
@@ -467,7 +467,7 @@ const COPY = {
     featuresKicker: 'Less scattering, more hospitality',
     featuresTitle: 'The riad runs.',
     featuresAccent: 'You breathe.',
-    featuresSub: 'Small details make great stays. RiadDesk brings them together so your team keeps the joy of hosting.',
+    featuresSub: 'Small details make great stays. Riadivo brings them together so your team keeps the joy of hosting.',
     overview: {
       label: 'Overview',
       title: 'One view.\nThe whole house.',
@@ -479,7 +479,7 @@ const COPY = {
       {
         icon: 'link',
         title: 'Booking.com & Expedia',
-        text: 'Your calendars stay in sync between RiadDesk and the platforms: a booking blocks the room everywhere.',
+        text: 'Your calendars stay in sync between Riadivo and the platforms: a booking blocks the room everywhere.',
         pro: true,
       },
       { icon: 'message', title: 'WhatsApp, naturally', text: 'Confirmation, arrival, reminder and review: messages ready in French, English or Arabic.' },
@@ -546,7 +546,7 @@ const COPY = {
       { icon: 'help', title: 'Help, always there', text: 'Step-by-step guides and support from the app, in French and Arabic.' },
     ] as Feature[],
     demo: 'Talk to a hotelier',
-    demoMsg: 'Hello, I would like a RiadDesk demo for my riad.',
+    demoMsg: 'Hello, I would like a Riadivo demo for my riad.',
     modulesKicker: 'In detail',
     modulesTitle: 'Every tool, ',
     modulesAccent: 'built for riads.',
@@ -555,7 +555,7 @@ const COPY = {
         key: 'planning',
         kicker: 'Planning & channels',
         title: 'No double bookings, no calendars to copy',
-        text: 'All your rooms on one planning. Booking.com and Expedia calendars stay in sync with RiadDesk, and your Google Sheet stays synced both ways.',
+        text: 'All your rooms on one planning. Booking.com and Expedia calendars stay in sync with Riadivo, and your Google Sheet stays synced both ways.',
         points: [
           'Two stays on the same night rejected automatically',
           'Booking.com and Expedia linked to each room (Pro)',
@@ -638,7 +638,7 @@ const COPY = {
       kicker: 'Built by hoteliers',
       title: 'Born in a riad ',
       accent: 'in Marrakech.',
-      text: 'RiadDesk was built day after day with Riad Dar El Assafir in Marrakech: its Google Sheet planning, its housekeeping team, its cash desk and its guests. Every screen was designed for real arrivals and real seasons, then opened to other houses.',
+      text: 'Riadivo was built day after day with Riad Dar El Assafir in Marrakech: its Google Sheet planning, its housekeeping team, its cash desk and its guests. Every screen was designed for real arrivals and real seasons, then opened to other houses.',
       points: ['Built with a working riad', 'Support in French and Arabic, from Morocco', 'Your feedback becomes the next features'],
       cardKicker: 'The pilot riad',
       cardName: 'Riad Dar El Assafir',
@@ -648,7 +648,7 @@ const COPY = {
       kicker: 'Mobile app',
       title: 'Your riad, ',
       accent: 'in your pocket.',
-      text: 'Install RiadDesk on your phone in one tap, no app store needed. Planning, arrivals, repairs and cash follow you everywhere, with notifications even when the phone is locked.',
+      text: 'Install Riadivo on your phone in one tap, no app store needed. Planning, arrivals, repairs and cash follow you everywhere, with notifications even when the phone is locked.',
       points: [
         'Feels native: bottom tabs, full screen, home-screen icon',
         'Maintenance and low-stock alerts as soon as you open it',
@@ -740,7 +740,7 @@ const COPY = {
     paySub: 'Your habits, your currency, your payment methods: no credit card, your Pro is activated within 24 h.',
     paySteps: ['Choose your plan', 'Pay with your reference', 'Send a photo of the receipt', 'Pro activated within 24 h'],
     pay: [
-      { icon: 'bank', title: 'Bank transfer', text: 'From any Moroccan bank, with your RiadDesk reference as the description.' },
+      { icon: 'bank', title: 'Bank transfer', text: 'From any Moroccan bank, with your Riadivo reference as the description.' },
       { icon: 'wallet', title: 'CashPlus', text: 'In a branch or from the CashPlus app, with your reference.' },
     ] as Point[],
     faqKicker: 'Straight answers',
@@ -751,14 +751,14 @@ const COPY = {
       { q: 'Is the Free plan really free?', a: 'Yes, with no time limit and no credit card, up to {{n}} rooms. You only upgrade to Pro if you need it.' },
       {
         q: 'Is there a free Pro trial?',
-        a: 'Yes. When you click “Try RiadDesk”, your riad gets every Pro feature for 15 days, no credit card. When the trial ends it goes back to Free without losing anything; you only go Pro if you want to.',
+        a: 'Yes. When you click “Try Riadivo”, your riad gets every Pro feature for 15 days, no credit card. When the trial ends it goes back to Free without losing anything; you only go Pro if you want to.',
       },
       {
         q: 'How do the Booking.com and Expedia connections work?',
-        a: 'You paste each room’s calendar link (iCal). RiadDesk blocks booked dates and sends your availability to the platforms. This connection is part of Pro.',
+        a: 'You paste each room’s calendar link (iCal). Riadivo blocks booked dates and sends your availability to the platforms. This connection is part of Pro.',
       },
       {
-        q: 'Will I be alerted when I am not on RiadDesk?',
+        q: 'Will I be alerted when I am not on Riadivo?',
         a: 'Yes. Allow notifications once: new requests and reports appear on your computer, even with the tab or browser closed (Chrome, Edge, Firefox).',
       },
       {
@@ -781,14 +781,14 @@ const COPY = {
     footerLogin: 'Log in',
   },
   ar: {
-    nav: { features: 'المزايا', pricing: 'الأسعار', faq: 'أسئلة', login: 'تسجيل الدخول', start: 'جرب RiadDesk' },
+    nav: { features: 'المزايا', pricing: 'الأسعار', faq: 'أسئلة', login: 'تسجيل الدخول', start: 'جرب Riadivo' },
     hero: {
       kicker: 'يوميات الرياض، بشكل أفضل',
       title: 'رياضك يستحق تسييرا ',
       titleAccent: 'بدون ألف تبويب.',
       sub: 'الحجوزات، التخطيط، الضيوف والفريق: النظرة الصحيحة في الوقت المناسب، لتستقبل ضيوفك براحة بال.',
       cta: 'ابدأ مجانا',
-      cta2: 'اكتشف RiadDesk',
+      cta2: 'اكتشف Riadivo',
       trust: ['15 يوما من Pro مجانا', 'بدون بطاقة · مصمم لرياضات المغرب'],
       floatTitle: 'رياضك كله.',
       floatSub: 'في مكان واحد.',
@@ -799,7 +799,7 @@ const COPY = {
     featuresKicker: 'تشتت أقل، ضيافة أكثر',
     featuresTitle: 'الرياض يشتغل.',
     featuresAccent: 'وأنت تتنفس.',
-    featuresSub: 'التفاصيل الصغيرة تصنع الإقامات الكبيرة. RiadDesk يجمعها ليحافظ فريقك على متعة الاستقبال.',
+    featuresSub: 'التفاصيل الصغيرة تصنع الإقامات الكبيرة. Riadivo يجمعها ليحافظ فريقك على متعة الاستقبال.',
     overview: {
       label: 'نظرة شاملة',
       title: 'نظرة واحدة.\nالبيت كله.',
@@ -808,7 +808,7 @@ const COPY = {
       days: 'الإثنين · الثلاثاء · الأربعاء · الخميس',
     },
     features: [
-      { icon: 'link', title: 'Booking.com و Expedia', text: 'تقاويمك متزامنة بين RiadDesk والمنصات: كل حجز يغلق الغرفة في كل مكان.', pro: true },
+      { icon: 'link', title: 'Booking.com و Expedia', text: 'تقاويمك متزامنة بين Riadivo والمنصات: كل حجز يغلق الغرفة في كل مكان.', pro: true },
       { icon: 'message', title: 'واتساب، بكل بساطة', text: 'تأكيد، وصول، تذكير وتقييم: رسائل جاهزة بالعربية والفرنسية والإنجليزية.' },
       { icon: 'qr', title: 'التنظيف برمز QR', text: 'عاملة التنظيف المبرمجة اليوم تمسح الرمز، تبدأ وتبلغ عن المشاكل. المسؤول يصادق على كل غرفة.' },
       { icon: 'wallet', title: 'الصندوق والفواتير', text: 'نقدا، بالبطاقة، مصاريف مع الوصل، فواتير مع الضريبة وضريبة الإقامة.' },
@@ -841,7 +841,7 @@ const COPY = {
       { icon: 'help', title: 'مساعدة دائما', text: 'أدلة خطوة بخطوة ودعم من التطبيق بالعربية والفرنسية.' },
     ] as Feature[],
     demo: 'تحدث مع صاحب رياض',
-    demoMsg: 'مرحبا، أود عرضا تجريبيا لـ RiadDesk لرياضي.',
+    demoMsg: 'مرحبا، أود عرضا تجريبيا لـ Riadivo لرياضي.',
     modulesKicker: 'بالتفصيل',
     modulesTitle: 'كل أداة ',
     modulesAccent: 'مصممة للرياض.',
@@ -850,7 +850,7 @@ const COPY = {
         key: 'planning',
         kicker: 'التخطيط والقنوات',
         title: 'بدون حجز مزدوج وبدون نسخ التقاويم',
-        text: 'كل غرفك في تخطيط واحد. تقاويم Booking.com و Expedia تتحدث مع RiadDesk، وتبقى ورقة Google Sheet متزامنة في الاتجاهين.',
+        text: 'كل غرفك في تخطيط واحد. تقاويم Booking.com و Expedia تتحدث مع Riadivo، وتبقى ورقة Google Sheet متزامنة في الاتجاهين.',
         points: [
           'رفض أي حجزين في نفس الليلة تلقائيا',
           'ربط Booking.com و Expedia بكل غرفة (Pro)',
@@ -928,7 +928,7 @@ const COPY = {
       kicker: 'بناه أصحاب رياضات',
       title: 'ولد في رياض ',
       accent: 'بمراكش.',
-      text: 'صمم RiadDesk يوما بعد يوم مع رياض دار العصافير بمراكش: تخطيطه على Google Sheet، فريق التنظيف، الصندوق والضيوف. كل شاشة صممت لوصول حقيقي ومواسم حقيقية، ثم فتحت لباقي الدور.',
+      text: 'صمم Riadivo يوما بعد يوم مع رياض دار العصافير بمراكش: تخطيطه على Google Sheet، فريق التنظيف، الصندوق والضيوف. كل شاشة صممت لوصول حقيقي ومواسم حقيقية، ثم فتحت لباقي الدور.',
       points: ['مصمم مع رياض يشتغل فعليا', 'دعم بالعربية والفرنسية من المغرب', 'ملاحظاتك تصبح المزايا القادمة'],
       cardKicker: 'الرياض النموذجي',
       cardName: 'Riad Dar El Assafir',
@@ -938,7 +938,7 @@ const COPY = {
       kicker: 'تطبيق الهاتف',
       title: 'رياضك، ',
       accent: 'في جيبك.',
-      text: 'ثبت RiadDesk على هاتفك بلمسة واحدة، بدون متجر تطبيقات. التخطيط والوصول والأعطال والصندوق ترافقك في كل مكان، مع الإشعارات حتى والهاتف مقفل.',
+      text: 'ثبت Riadivo على هاتفك بلمسة واحدة، بدون متجر تطبيقات. التخطيط والوصول والأعطال والصندوق ترافقك في كل مكان، مع الإشعارات حتى والهاتف مقفل.',
       points: [
         'مثل تطبيق أصلي: تبويبات في الأسفل، شاشة كاملة، أيقونة على الشاشة الرئيسية',
         'تنبيهات الصيانة والمخزون المنخفض عند الفتح',
@@ -1030,7 +1030,7 @@ const COPY = {
     paySub: 'عاداتك، عملتك، وسائل أدائك: بدون بطاقة بنكية، يفعل Pro خلال 24 ساعة.',
     paySteps: ['اختر باقتك', 'ادفع بمرجعك', 'أرسل صورة الوصل', 'تفعيل Pro خلال 24 ساعة'],
     pay: [
-      { icon: 'bank', title: 'تحويل بنكي', text: 'من أي بنك مغربي، مع مرجع RiadDesk في البيان.' },
+      { icon: 'bank', title: 'تحويل بنكي', text: 'من أي بنك مغربي، مع مرجع Riadivo في البيان.' },
       { icon: 'wallet', title: 'CashPlus', text: 'في الوكالة أو من تطبيق CashPlus، مع مرجعك.' },
     ] as Point[],
     faqKicker: 'أجوبة واضحة',
@@ -1041,14 +1041,14 @@ const COPY = {
       { q: 'هل الباقة المجانية مجانية فعلا؟', a: 'نعم، بدون مدة محددة وبدون بطاقة، حتى {{n}} غرف. تنتقل إلى Pro فقط عند الحاجة.' },
       {
         q: 'هل توجد تجربة مجانية لـ Pro؟',
-        a: 'نعم. بالنقر على «جرب RiadDesk» يستفيد رياضك من كل مزايا Pro لمدة 15 يوما بدون بطاقة بنكية. عند نهاية التجربة يعود إلى الباقة المجانية دون فقدان أي شيء؛ تنتقل إلى Pro فقط إن أردت.',
+        a: 'نعم. بالنقر على «جرب Riadivo» يستفيد رياضك من كل مزايا Pro لمدة 15 يوما بدون بطاقة بنكية. عند نهاية التجربة يعود إلى الباقة المجانية دون فقدان أي شيء؛ تنتقل إلى Pro فقط إن أردت.',
       },
       {
         q: 'كيف يعمل الربط مع Booking.com و Expedia؟',
-        a: 'تلصق رابط تقويم (iCal) لكل غرفة. يغلق RiadDesk التواريخ المحجوزة ويرسل توفرك إلى المنصات. هذا الربط ضمن باقة Pro.',
+        a: 'تلصق رابط تقويم (iCal) لكل غرفة. يغلق Riadivo التواريخ المحجوزة ويرسل توفرك إلى المنصات. هذا الربط ضمن باقة Pro.',
       },
       {
-        q: 'هل سيتم تنبيهي إذا لم أكن على RiadDesk؟',
+        q: 'هل سيتم تنبيهي إذا لم أكن على Riadivo؟',
         a: 'نعم. اسمح بالإشعارات مرة واحدة: تظهر الطلبات والشكايات الجديدة على حاسوبك حتى والتبويب أو المتصفح مغلق (Chrome و Edge و Firefox).',
       },
       { q: 'كيف أدفع Pro؟', a: 'بتحويل بنكي أو CashPlus. يعطيك فضاؤك المبلغ ومرجعا؛ ترسل صورة الوصل ويفعل Pro خلال 24 ساعة.' },
@@ -1156,7 +1156,7 @@ function useDemoLink(message: string) {
   }, [])
   const wa = contact?.whatsapp?.replace(/\D/g, '')
   if (wa) return `https://wa.me/${wa}?text=${encodeURIComponent(message)}`
-  if (contact?.email) return `mailto:${contact.email}?subject=${encodeURIComponent('Démo RiadDesk')}&body=${encodeURIComponent(message)}`
+  if (contact?.email) return `mailto:${contact.email}?subject=${encodeURIComponent('Démo Riadivo')}&body=${encodeURIComponent(message)}`
   return null
 }
 
@@ -1225,7 +1225,7 @@ function IPhone({ children, className = '' }: { children: ReactNode; className?:
   )
 }
 
-/** QR code réel (lien vers RiadDesk), généré dans la page */
+/** QR code réel (lien vers Riadivo), généré dans la page */
 function QrCard({ label }: { label: string }) {
   const [src, setSrc] = useState<string | null>(null)
   useEffect(() => {
@@ -1798,7 +1798,7 @@ export function Landing() {
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink text-lg">{d.icon}</span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-2">
-                      <span className="text-[11px] font-semibold tracking-wide text-stone-400 uppercase">RiadDesk</span>
+                      <span className="text-[11px] font-semibold tracking-wide text-stone-400 uppercase">Riadivo</span>
                       <span className="ms-auto text-[11px] text-stone-400">{d.time}</span>
                     </div>
                     <div className="truncate text-sm font-semibold text-ink">{d.title}</div>
@@ -2119,7 +2119,7 @@ export function Landing() {
             <Wordmark />
           </Link>
           <span className="mx-auto text-xs">
-            © {new Date().getFullYear()} RiadDesk · {c.footer}
+            © {new Date().getFullYear()} Riadivo · {c.footer}
           </span>
           <div className="flex gap-5 text-xs">
             <a href="#faq" className="hover:text-ink">

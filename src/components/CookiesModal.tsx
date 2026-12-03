@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Modal } from './Modal'
 
-/** RiadDesk n'utilise aucun cookie publicitaire ni outil de suivi : seulement le stockage nécessaire au fonctionnement */
+/** Riadivo n'utilise aucun cookie publicitaire ni outil de suivi : seulement le stockage nécessaire au fonctionnement */
 export function CookiesModal({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const items = ['session', 'language', 'preferences'] as const

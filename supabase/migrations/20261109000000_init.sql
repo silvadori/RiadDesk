@@ -1,4 +1,4 @@
--- RiadDesk : schéma initial (multi-riads, RLS)
+-- Riadivo : schéma initial (multi-riads, RLS)
 -- Chaque riad (property) a ses membres ; un utilisateur ne voit que les riads dont il est membre.
 
 create extension if not exists btree_gist;

@@ -1,6 +1,6 @@
 /**
- * RiadDesk <-> Google Sheet — synchronisation du planning
- * À coller dans la feuille : Extensions > Apps Script. Puis menu « RiadDesk > Installer la synchronisation ».
+ * Riadivo <-> Google Sheet — synchronisation du planning
+ * À coller dans la feuille : Extensions > Apps Script. Puis menu « Riadivo > Installer la synchronisation ».
  *
  * Feuille attendue : un onglet par mois nommé « NOVEMBRE 26 », « DECEMBRE 26 »… ;
  * une ligne « Nom de la chambre » avec les chambres en colonnes ; une ligne par jour (date en colonne A) ;
@@ -15,9 +15,9 @@ const COLORS = { booking: '#00ff00', direct: '#ffff00', agency: '#f1c232', exped
 // ---------- Menu ----------
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('RiadDesk')
+    .createMenu('Riadivo')
     .addItem('Synchroniser maintenant', 'syncNow')
-    .addItem('Envoyer cet onglet vers RiadDesk', 'pushActiveSheet')
+    .addItem('Envoyer cet onglet vers Riadivo', 'pushActiveSheet')
     .addSeparator()
     .addItem('Installer la synchronisation', 'setup')
     .addToUi();
@@ -31,24 +31,24 @@ function setup() {
   props.setProperty('rooms', JSON.stringify(res.rooms || []));
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('onEditSync').forSpreadsheet(SpreadsheetApp.getActive()).onEdit().create();
-  ScriptApp.newTrigger('pullFromRiadDesk').timeBased().everyMinutes(1).create();
+  ScriptApp.newTrigger('pullFromRiadivo').timeBased().everyMinutes(1).create();
   // notification non bloquante (une alerte attendrait un clic dans la feuille et ferait expirer le script lancé depuis l'éditeur)
   const msg = 'Synchronisation installée avec « ' + res.property + ' » (' + res.rooms.length + ' chambres).';
   Logger.log(msg);
-  SpreadsheetApp.getActive().toast(msg, 'RiadDesk', 10);
+  SpreadsheetApp.getActive().toast(msg, 'Riadivo', 10);
 }
 
 function syncNow() {
   pushSheet_(SpreadsheetApp.getActiveSheet());
-  pullFromRiadDesk();
+  pullFromRiadivo();
 }
 
 function pushActiveSheet() {
   const r = pushSheet_(SpreadsheetApp.getActiveSheet());
-  if (r) SpreadsheetApp.getActive().toast(summary_(r), 'RiadDesk', 8);
+  if (r) SpreadsheetApp.getActive().toast(summary_(r), 'Riadivo', 8);
 }
 
-// ---------- Feuille -> RiadDesk ----------
+// ---------- Feuille -> Riadivo ----------
 function onEditSync(e) {
   const sheet = e.range.getSheet();
   if (!parseMonth_(sheet.getName())) return;
@@ -59,7 +59,7 @@ function onEditSync(e) {
   const touchesDay = Object.keys(lay.rowByDay).some(function (d) { const r = lay.rowByDay[d]; return r >= r1 && r <= r2; });
   if (!touchesRoom || !touchesDay) return;
   const res = pushSheet_(sheet);
-  if (res && (res.conflicts.length || res.created || res.updated || res.cancelled)) SpreadsheetApp.getActive().toast(summary_(res), 'RiadDesk', 8);
+  if (res && (res.conflicts.length || res.created || res.updated || res.cancelled)) SpreadsheetApp.getActive().toast(summary_(res), 'Riadivo', 8);
 }
 
 function pushSheet_(sheet) {
@@ -97,8 +97,8 @@ function pushSheet_(sheet) {
   }
 }
 
-// ---------- RiadDesk -> feuille ----------
-function pullFromRiadDesk() {
+// ---------- Riadivo -> feuille ----------
+function pullFromRiadivo() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return;
   try {
@@ -108,7 +108,7 @@ function pullFromRiadDesk() {
       const res = call_({ action: 'pull', cursor: Number(props.getProperty('cursor') || 0) });
       const ids = [], errors = [];
       res.changes.forEach(function (ch) { apply_(ch, cache, ids, errors); });
-      // les cases écrites par RiadDesk ne doivent pas être renvoyées comme « changement de la feuille »
+      // les cases écrites par Riadivo ne doivent pas être renvoyées comme « changement de la feuille »
       Object.keys(cache).forEach(function (k) { if (cache[k]) props.setProperty('hash_' + cache[k].sheet.getSheetId(), hashSheet_(cache[k].sheet, cache[k].lay)); });
       if (res.changes.length || errors.length) call_({ action: 'ack', ids: ids, errors: errors });
       props.setProperty('cursor', String(res.cursor));
@@ -139,7 +139,7 @@ function pushChangedTabs_() {
     if (previous === null) { props.setProperty(key, h); continue; } // première fois : simple mémorisation
     if (previous !== h) {
       const res = pushSheet_(tab.sheet);
-      if (res && (res.created || res.updated || res.cancelled || res.conflicts.length)) SpreadsheetApp.getActive().toast(summary_(res), 'RiadDesk', 8);
+      if (res && (res.created || res.updated || res.cancelled || res.conflicts.length)) SpreadsheetApp.getActive().toast(summary_(res), 'Riadivo', 8);
     }
   }
 }
@@ -174,7 +174,7 @@ function apply_(ch, cache, ids, errors) {
       if (v && guestKey_(v) !== guestKey_(label)) {
         ok = false;
         errors.push(c.room + ' ' + isoDay + ' : déjà « ' + v + ' » dans la feuille');
-        cell.setNote('RiadDesk : ' + label + ' voulait cette nuit (conflit)');
+        cell.setNote('Riadivo : ' + label + ' voulait cette nuit (conflit)');
         return;
       }
       cell.setValue(label).setBackground(color);
@@ -281,6 +281,6 @@ function call_(payload) {
   payload.token = RIADDESK_TOKEN;
   const res = UrlFetchApp.fetch(RIADDESK_URL, { method: 'post', contentType: 'application/json', payload: JSON.stringify(payload), muteHttpExceptions: true });
   const body = JSON.parse(res.getContentText() || '{}');
-  if (res.getResponseCode() >= 300) throw new Error('RiadDesk : ' + (body.error || res.getResponseCode()));
+  if (res.getResponseCode() >= 300) throw new Error('Riadivo : ' + (body.error || res.getResponseCode()));
   return body;
 }

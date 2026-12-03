@@ -1,7 +1,7 @@
--- Abonnements RiadDesk : pack Gratuit / Pro, paiement par virement bancaire ou CashPlus, validation manuelle
+-- Abonnements Riadivo : pack Gratuit / Pro, paiement par virement bancaire ou CashPlus, validation manuelle
 
 -- ---------------------------------------------------------------------------
--- Administrateurs de la plateforme (l'éditeur de RiadDesk) et réglages publics
+-- Administrateurs de la plateforme (l'éditeur de Riadivo) et réglages publics
 -- ---------------------------------------------------------------------------
 create table public.platform_admins (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -116,7 +116,7 @@ begin
   update subscriptions set plan = 'free', status = 'active' where property_id = p_property and status = 'pending_payment';
 end $$;
 
--- Validation par l'éditeur de RiadDesk après réception du virement / CashPlus
+-- Validation par l'éditeur de Riadivo après réception du virement / CashPlus
 create or replace function public.admin_activate_pro(p_property uuid, p_note text default null)
 returns void language plpgsql security definer set search_path = public
 as $$

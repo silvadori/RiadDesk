@@ -223,7 +223,7 @@ export function GuidebookPublic() {
           </a>
         )}
 
-        <p className="pt-4 text-center text-xs text-stone-400">{data.property} · RiadDesk</p>
+        <p className="pt-4 text-center text-xs text-stone-400">{data.property} · Riadivo</p>
       </main>
     </div>
   )

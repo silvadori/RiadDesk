@@ -89,7 +89,7 @@ function SetupMissing() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-brand-50 p-4">
       <div className="card max-w-md space-y-2">
-        <div className="text-2xl font-bold text-brand-600">RiadDesk</div>
+        <div className="text-2xl font-bold text-brand-600">Riadivo</div>
         <h1 className="font-semibold">{t('setup.title')}</h1>
         <p className="text-sm text-stone-600">{t('setup.body')}</p>
       </div>

@@ -473,7 +473,7 @@
     "rooms": "Nos chambres",
     "upTo": "jusqu'à {{count}} pers.",
     "contact": "Contact",
-    "poweredBy": "Réservation directe propulsée par RiadDesk",
+    "poweredBy": "Réservation directe propulsée par Riadivo",
     "pendingNote": "Les demandes arrivent dans votre planning avec le statut « En attente »."
   },
   "hkapp": {
@@ -547,7 +547,7 @@
   "zoho": {
     "setupIntro": "Pour connecter Zoho Books, il faut d'abord créer une application chez Zoho (une seule fois) :",
     "step1": "Ouvrez la console API Zoho :",
-    "step2": "« Add Client » → « Server-based Applications », nom : RiadDesk, page d'accueil : l'adresse de votre app.",
+    "step2": "« Add Client » → « Server-based Applications », nom : Riadivo, page d'accueil : l'adresse de votre app.",
     "step3": "« Authorized Redirect URI » : collez exactement cette adresse",
     "step4": "Dans les réglages du client, activez « Multi-DC » (comptes Zoho .com, .eu, .in…).",
     "step5": "Dans Supabase → Edge Functions → Secrets, ajoutez le Client ID et le Client Secret sous ces noms :",
@@ -589,22 +589,22 @@
   },
   "sheet": {
     "title": "Synchronisation Google Sheet",
-    "intro": "Votre planning RiadDesk et votre Google Sheet restent identiques : une réservation ajoutée d'un côté apparaît de l'autre.",
+    "intro": "Votre planning Riadivo et votre Google Sheet restent identiques : une réservation ajoutée d'un côté apparaît de l'autre.",
     "status": "État",
     "connected": "Feuille connectée",
     "notConnected": "Pas encore connectée",
-    "lastPush": "Dernier envoi feuille → RiadDesk",
+    "lastPush": "Dernier envoi feuille → Riadivo",
     "lastPull": "Dernière mise à jour de la feuille",
     "step1": "Ouvrez votre Google Sheet « Planning » → menu Extensions → Apps Script.",
     "step2": "Effacez le contenu, collez le script (bouton ci-dessous), puis enregistrez (icône disquette).",
-    "step3": "Revenez sur la feuille et rechargez-la : un menu « RiadDesk » apparaît.",
-    "step4": "Cliquez « RiadDesk → Installer la synchronisation » et acceptez les autorisations Google (une seule fois).",
+    "step3": "Revenez sur la feuille et rechargez-la : un menu « Riadivo » apparaît.",
+    "step4": "Cliquez « Riadivo → Installer la synchronisation » et acceptez les autorisations Google (une seule fois).",
     "copyScript": "Copier le script",
     "regenerate": "Nouveau jeton",
     "regenerateConfirm": "L'ancien script ne marchera plus : il faudra recoller le nouveau. Continuer ?",
     "rulesTitle": "Comment ça marche",
-    "rule1": "Feuille → RiadDesk : dès qu'un nom est écrit, modifié ou effacé dans une case, le mois est envoyé (couleur = source : vert Booking, jaune Direct, or Agence, rouge = annulée ; « Fermé » = fermé à la vente).",
-    "rule2": "RiadDesk → feuille : toutes les minutes (ou menu « Synchroniser maintenant »), les réservations ajoutées ou modifiées dans RiadDesk sont écrites dans les bons onglets, avec la couleur de leur source.",
+    "rule1": "Feuille → Riadivo : dès qu'un nom est écrit, modifié ou effacé dans une case, le mois est envoyé (couleur = source : vert Booking, jaune Direct, or Agence, rouge = annulée ; « Fermé » = fermé à la vente).",
+    "rule2": "Riadivo → feuille : toutes les minutes (ou menu « Synchroniser maintenant »), les réservations ajoutées ou modifiées dans Riadivo sont écrites dans les bons onglets, avec la couleur de leur source.",
     "rule3": "Jamais d'écrasement : si une case est déjà prise par un autre client, rien n'est remplacé ; une note « conflit » est ajoutée sur la case et l'erreur apparaît ici.",
     "rule4": "Un onglet par mois (« NOVEMBRE 26 », « DECEMBRE 26 »…) avec la ligne « Nom de la chambre » : créez l'onglet du mois avant d'y recevoir des réservations.",
     "log": "Journal",
@@ -688,11 +688,11 @@
     },
     "sheet": {
       "title": "Synchronisation Google Sheet",
-      "text": "Gardez votre Google Sheet et votre planning RiadDesk identiques, dans les deux sens."
+      "text": "Gardez votre Google Sheet et votre planning Riadivo identiques, dans les deux sens."
     }
   },
   "admin": {
-    "title": "Administration RiadDesk",
+    "title": "Administration Riadivo",
     "subtitle": "{{riads}} riad(s) · {{pro}} en Pro · {{pending}} paiement(s) à valider",
     "subscriptions": "Abonnements",
     "col_riad": "Riad",
@@ -858,7 +858,7 @@
   },
   "cookies": {
     "title": "Cookies et stockage",
-    "intro": "RiadDesk n’utilise ni cookie publicitaire ni outil de suivi. Seul le stockage nécessaire au fonctionnement est utilisé, sur votre appareil.",
+    "intro": "Riadivo n’utilise ni cookie publicitaire ni outil de suivi. Seul le stockage nécessaire au fonctionnement est utilisé, sur votre appareil.",
     "session": "Session de connexion",
     "sessionHelp": "Vous garde connecté (Supabase Auth).",
     "language": "Langue",
@@ -906,8 +906,8 @@
       "title": "Connecter Booking.com et Expedia (Pro)",
       "steps": [
         "Dans Booking.com / Expedia, copiez le lien d’export du calendrier (iCal) de chaque chambre.",
-        "Dans RiadDesk → Chambres, collez-le dans « Calendriers importés ».",
-        "Copiez le lien d’export RiadDesk de la chambre et collez-le dans la plateforme pour qu’elle bloque vos dates."
+        "Dans Riadivo → Chambres, collez-le dans « Calendriers importés ».",
+        "Copiez le lien d’export Riadivo de la chambre et collez-le dans la plateforme pour qu’elle bloque vos dates."
       ]
     },
     "g_messages": {
@@ -942,7 +942,7 @@
         "Envoyez la photo du reçu : le Pro est activé sous 24 h."
       ]
     },
-    "team": "Équipe RiadDesk",
+    "team": "Équipe Riadivo",
     "you": "Vous",
     "followUp": "Répondre",
     "followUpPh": "Répondre sur cette demande…",
@@ -971,7 +971,7 @@
     "sound": "Son",
     "soundHelp": "Petit signal sonore à l’arrivée d’une notification.",
     "browser": "Notifications du navigateur",
-    "browserHelp": "Pour être prévenu même quand l’onglet RiadDesk est en arrière-plan.",
+    "browserHelp": "Pour être prévenu même quand l’onglet Riadivo est en arrière-plan.",
     "browserOn": "Activées sur cet appareil",
     "browserDenied": "Bloquées dans les réglages du navigateur : autorisez les notifications pour ce site puis rechargez la page.",
     "browserUnsupported": "Non disponibles sur ce navigateur.",
@@ -1043,7 +1043,7 @@
       "body": "{{property}} · {{reference}} · {{amount}} MAD"
     },
     "push_test": {
-      "title": "Test RiadDesk",
+      "title": "Test Riadivo",
       "body": "Les notifications arrivent même navigateur fermé."
     },
     "service_request": {
@@ -1091,9 +1091,9 @@
     "welcomeTitle": "Notifications activées",
     "welcomeBody": "Vous serez prévenu ici des nouveautés de votre riad.",
     "title": "Afficher sur le bureau",
-    "help": "Une alerte macOS / Windows à chaque notification, même quand RiadDesk est ouvert.",
+    "help": "Une alerte macOS / Windows à chaque notification, même quand Riadivo est ouvert.",
     "test": "Envoyer une notification de test",
-    "testTitle": "Test RiadDesk",
+    "testTitle": "Test Riadivo",
     "testBody": "Si vous lisez ceci sur votre bureau, tout fonctionne.",
     "testSent": "Envoyée : elle doit apparaître en haut à droite de votre écran.",
     "testFailed": "Impossible d’afficher la notification sur ce navigateur.",
@@ -1101,7 +1101,7 @@
   },
   "push": {
     "title": "Même navigateur fermé (Web Push)",
-    "help": "Recevez les alertes sur cet appareil même quand RiadDesk ou le navigateur est fermé.",
+    "help": "Recevez les alertes sur cet appareil même quand Riadivo ou le navigateur est fermé.",
     "on": "Web Push actif sur cet appareil",
     "test": "Tester (envoi depuis le serveur)",
     "testSent": "Envoyée par le serveur : fermez l’onglet ou le navigateur pour vérifier, elle arrive en quelques secondes.",
@@ -1506,8 +1506,8 @@
     "copyLink": "Copier le lien",
     "copied": "Copié",
     "byEmail": "E-mail",
-    "shareText": "Bonjour {{name}}, je vous invite à rejoindre {{property}} sur RiadDesk en tant que {{job}}. Créez votre compte avec ce lien : {{url}}",
-    "mailSubject": "Invitation à rejoindre {{property}} sur RiadDesk",
+    "shareText": "Bonjour {{name}}, je vous invite à rejoindre {{property}} sur Riadivo en tant que {{job}}. Créez votre compte avec ce lien : {{url}}",
+    "mailSubject": "Invitation à rejoindre {{property}} sur Riadivo",
     "created": "Invitation créée",
     "createdHelp": "Envoyez ce lien à votre collaborateur. Il devra créer son compte (ou se connecter) avec l’adresse {{email}}.",
     "invite": "Inviter un collaborateur",
@@ -1531,7 +1531,7 @@
     "notFound": "Cette invitation n’existe pas ou a été annulée.",
     "hello": "Bonjour !",
     "helloName": "Bonjour {{name}} !",
-    "body": "Vous êtes invité(e) à rejoindre <b>{{property}}</b> sur RiadDesk en tant que <b>{{job}}</b>.",
+    "body": "Vous êtes invité(e) à rejoindre <b>{{property}}</b> sur Riadivo en tant que <b>{{job}}</b>.",
     "join": "Rejoindre {{property}}",
     "signedInAs": "Connecté(e) avec {{email}}",
     "createAccount": "Créer mon compte",
@@ -1663,7 +1663,7 @@
   "pwa": {
     "install": "Installer l’application",
     "installShort": "Installer",
-    "bannerTitle": "RiadDesk sur votre téléphone",
+    "bannerTitle": "Riadivo sur votre téléphone",
     "bannerBody": "Installez l’application : ouverture en un geste, plein écran et notifications.",
     "iosSteps": "Sur iPhone : touchez le bouton Partager (carré avec une flèche) puis « Sur l’écran d’accueil »."
   },
@@ -1806,7 +1806,7 @@
     "onePerDayHelp": "Empêche les pointages multiples. Les shifts de nuit (arrivée le soir, départ le lendemain) sont pris en compte.",
     "inviteTitle": "Lier le téléphone de {{name}}",
     "inviteHelp": "Envoyez ce lien à l’employé : il doit l’ouvrir sur SON téléphone et toucher « Activer ce téléphone ».",
-    "inviteWa": "Bonjour {{name}}, voici votre lien pour activer le pointage RiadDesk sur votre téléphone (à ouvrir sur votre propre téléphone) : {{url}}",
+    "inviteWa": "Bonjour {{name}}, voici votre lien pour activer le pointage Riadivo sur votre téléphone (à ouvrir sur votre propre téléphone) : {{url}}",
     "inviteNote": "Lien valable 48 h, utilisable une seule fois. Un nouveau lien remplace l’ancien téléphone.",
     "lateHours": "Retard {{h}} h {{m}}"
   },
@@ -1827,8 +1827,8 @@
     "open": "Ouvrir cette page",
     "replay": "Revoir le tutoriel",
     "welcome": {
-      "title": "Bienvenue sur RiadDesk{{name}}",
-      "body": "En 1 minute, découvrez comment RiadDesk vous aide à gérer {{riad}} au quotidien : réservations, ménage, équipe et caisse, au même endroit."
+      "title": "Bienvenue sur Riadivo{{name}}",
+      "body": "En 1 minute, découvrez comment Riadivo vous aide à gérer {{riad}} au quotidien : réservations, ménage, équipe et caisse, au même endroit."
     },
     "planning": {
       "title": "Planning et réservations",
@@ -1904,7 +1904,7 @@
     },
     "mobile": {
       "title": "Sur votre téléphone",
-      "body": "Installez RiadDesk comme une application : ouverture en un geste, plein écran et notifications.",
+      "body": "Installez Riadivo comme une application : ouverture en un geste, plein écran et notifications.",
       "points": [
         "iPhone : Partager → « Sur l’écran d’accueil »",
         "Android : menu ⋮ → « Installer l’application »",

@@ -57,7 +57,7 @@ interface SupportInfo {
 
 const PAYMENT_FIELDS: (keyof PaymentInfo)[] = ['bank_name', 'account_holder', 'rib', 'swift', 'cashplus_name', 'cashplus_phone', 'whatsapp']
 
-/** Espace éditeur RiadDesk : valider les paiements, régler RIB / CashPlus et les tarifs */
+/** Espace éditeur Riadivo : valider les paiements, régler RIB / CashPlus et les tarifs */
 export function Admin() {
   const { t } = useTranslation()
   const [params, setParams] = useSearchParams()
@@ -469,7 +469,7 @@ export function Admin() {
                       </span>
                       <span className="ms-auto text-xs">{t(`support.status_${tk.status}`)}</span>
                     </div>
-                    {/* Conversation : client à gauche, équipe RiadDesk à droite */}
+                    {/* Conversation : client à gauche, équipe Riadivo à droite */}
                     <div className="space-y-2 pt-1">
                       <div className="max-w-[85%] rounded-xl bg-sand-100 px-3 py-2 whitespace-pre-line text-ink-soft">{tk.message}</div>
                       {thread
