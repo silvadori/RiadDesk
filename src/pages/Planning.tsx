@@ -417,7 +417,19 @@ export function Planning() {
                       } ${r.status === 'pending' ? 'opacity-60' : ''} ${startsHere ? '' : 'rounded-s-none'} ${endsHere ? '' : 'rounded-e-none'}`}
                       title={`${r.guest_name} · ${t(`source.${r.source}`)}`}
                     >
-                      {blocked ? r.notes || t('planning.closed') : r.guest_name || t(`source.${r.source}`)}
+                      <span className="flex items-center gap-1.5">
+                        {!blocked && (r.source === 'booking' || r.source === 'expedia') && (
+                          <span
+                            className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-white/25 text-[10px] font-bold leading-none"
+                            aria-hidden
+                          >
+                            {r.source === 'booking' ? 'B' : 'E'}
+                          </span>
+                        )}
+                        <span className="truncate">
+                          {blocked ? r.notes || t('planning.closed') : r.guest_name || t(`source.${r.source}`)}
+                        </span>
+                      </span>
                     </button>
                   )
                 })}
