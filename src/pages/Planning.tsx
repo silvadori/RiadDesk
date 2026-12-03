@@ -27,7 +27,8 @@ function SourceIcon({ source }: { source: Reservation['source'] }) {
       return (
         <span className={`${base} bg-[#141d38]`} aria-hidden>
           <svg viewBox="0 0 24 24" className="h-3 w-3" fill="#ffc72c" aria-hidden>
-            <path d="M21.5 3.5 10.2 14.8l-2.4-5.9L3 12.5l6.6 2.7 2.7 6.6 3.6-4.8-5.9-2.4L21.5 3.5Z" transform="rotate(45 12 12)" />
+            <path d="M22 2 11 13" stroke="#ffc72c" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M22 2 15 22l-4-9-9-4Z" />
           </svg>
         </span>
       )
