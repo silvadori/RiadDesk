@@ -22,6 +22,7 @@ const sections: { key: string; items: Item[] }[] = [
       { to: '/', key: 'dashboard', icon: 'M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10' },
       { to: '/planning', key: 'planning', icon: 'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z' },
       { to: '/reservations', key: 'reservations', icon: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01' },
+      { to: '/stdn', key: 'stdn', icon: 'M4 21h16M6 21V10M10 21V10M14 21V10M18 21V10M3 10l9-6 9 6H3z' },
       { to: '/messages', key: 'messages', icon: 'M4 5h16v11H8l-4 4V5z' },
       { to: '/guidebook', key: 'guidebook', icon: 'M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5zM4 19a2 2 0 002 2h13M9 7h6M9 11h6' },
     ],

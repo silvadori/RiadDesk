@@ -31,7 +31,8 @@
     "reviews": "Guest reviews",
     "maintenance": "Maintenance",
     "stock": "Stock & purchases",
-    "reports": "Reports"
+    "reports": "Reports",
+    "stdn": "STDN declarations"
   },
   "auth": {
     "title": "Sign in",
@@ -1101,6 +1102,12 @@
       "help": "Platform news and new features.",
       "title": "New: the police registration form is here",
       "body": "Police registration form and online check-in are now available. Open a booking, send the check-in link to your guest (WhatsApp or copy link), verify their ID, then print the pre-filled official form."
+    },
+    "stdn_reminder": {
+      "label": "STDN declaration reminder",
+      "help": "Every morning at 7 am, if today's arrivals or departures still need declaring.",
+      "title": "STDN declaration due",
+      "body": "{{arrivals}} arrival(s) and {{departures}} departure(s) to declare before 8 am."
     }
   },
   "desktop": {
@@ -2000,7 +2007,12 @@
     "cropHint": "Drag the corners to crop, then confirm.",
     "applyCrop": "Apply crop",
     "closePhoto": "Close",
-    "submittedByGuest": "Sent by the guest on {{date}}"
+    "submittedByGuest": "Sent by the guest on {{date}}",
+    "gender": "Gender",
+    "genderM": "Male",
+    "genderF": "Female",
+    "residenceCountry": "Country of residence",
+    "childrenCount": "Number of children under 18"
   },
   "checkin": {
     "title": "Online check-in — {{property}}",
@@ -2019,5 +2031,39 @@
     "takePhoto": "Take a photo of my ID",
     "retake": "Retake the photo",
     "fromGallery": "or choose an existing photo"
+  },
+  "stdn": {
+    "title": "STDN declarations",
+    "subtitle": "Arrivals, departures and overnight stays to declare online every day before 8 am (law 80-14).",
+    "prevDay": "Previous day",
+    "nextDay": "Next day",
+    "today": "Today",
+    "printTitle": "Daily STDN declaration",
+    "declaredOn": "Declared on {{date}}",
+    "byYou": "by you",
+    "guestsDeclared": "{{count}} guest(s) declared",
+    "toDeclare": "This day still needs to be declared on STDN.",
+    "toDeclareShort": "To declare",
+    "incompleteWarning": "{{count}} incomplete identit(ies) to complete",
+    "arrivals": "Arrivals",
+    "departures": "Departures",
+    "nights": "Overnight stays",
+    "incomplete": "Incomplete identities",
+    "markDeclared": "Mark as declared",
+    "redeclare": "Update declaration",
+    "exportCsv": "Export CSV",
+    "print": "Print",
+    "emptyList": "No guest in this list.",
+    "noIdentity": "Identity not entered",
+    "openFiche": "Police form",
+    "missing": "Missing",
+    "status_verified": "Verified",
+    "status_complete": "Complete",
+    "status_incomplete": "Incomplete",
+    "csvKind": "Type",
+    "csvStatus": "Identity status",
+    "history": "History (last 30 days)",
+    "historyCounts": "{{arrivals}} arrival(s) · {{departures}} departure(s) · {{nights}} night(s)",
+    "historyEmpty": "No activity in the last 30 days."
   }
 }

@@ -26,6 +26,9 @@ const emptyGuest = (position: number): GuestDraft => ({
   photo_path: null,
   verified: false,
   submitted_at: null,
+  gender: null,
+  residence_country: null,
+  children_count: null,
 })
 
 /** Pré-remplit le premier voyageur depuis les champs de la réservation. */
@@ -74,6 +77,9 @@ function buildPrintHtml(
           <td class="k">${labels.birthPlace}</td><td class="v">${esc(g.birth_place)}</td></tr>
       <tr><td class="k">${labels.nationality}</td><td class="v">${esc(g.nationality)}</td>
           <td class="k">${labels.profession}</td><td class="v">${esc(g.profession)}</td></tr>
+      <tr><td class="k">${labels.gender}</td><td class="v">${esc(g.gender ? labels[`gender_${g.gender}`] : '')}</td>
+          <td class="k">${labels.residenceCountry}</td><td class="v">${esc(g.residence_country)}</td></tr>
+      <tr><td class="k">${labels.childrenCount}</td><td class="v" colspan="3">${g.children_count ?? ''}</td></tr>
       <tr><td class="k">${labels.homeAddress}</td><td class="v" colspan="3">${esc(g.home_address)}</td></tr>
       <tr><td class="k">${labels.idType}</td><td class="v">${esc(labels[`id_${g.id_type}`])}</td>
           <td class="k">${labels.idNumber}</td><td class="v">${esc(g.id_number)}</td></tr>
@@ -158,7 +164,7 @@ export function PoliceFiche({
     }
   }, [reservation])
 
-  const set = (i: number, field: keyof GuestDraft, value: string | boolean | null) =>
+  const set = (i: number, field: keyof GuestDraft, value: string | boolean | number | null) =>
     setGuests((gs) => gs.map((g, j) => (j === i ? { ...g, [field]: value } : g)))
 
   const addGuest = () =>
@@ -190,6 +196,9 @@ export function PoliceFiche({
       photo_path: g.photo_path ?? null,
       verified: g.verified ?? false,
       submitted_at: g.submitted_at ?? null,
+      gender: g.gender ?? null,
+      residence_country: g.residence_country?.trim() || null,
+      children_count: g.children_count ?? null,
     }))
     // Remplacement complet de la liste : simple et sans état incohérent.
     const del = await supabase.from('reservation_guests').delete().eq('reservation_id', reservation.id)
@@ -219,6 +228,11 @@ export function PoliceFiche({
       birthPlace: t('police.birthPlace'),
       nationality: t('police.nationality'),
       profession: t('police.profession'),
+      gender: t('police.gender'),
+      gender_M: t('police.genderM'),
+      gender_F: t('police.genderF'),
+      residenceCountry: t('police.residenceCountry'),
+      childrenCount: t('police.childrenCount'),
       homeAddress: t('police.homeAddress'),
       idType: t('police.idType'),
       idNumber: t('police.idNumber'),
@@ -331,6 +345,29 @@ export function PoliceFiche({
                 {text(i, 'birth_place', t('police.birthPlace'))}
                 {text(i, 'nationality', t('police.nationality'))}
                 {text(i, 'profession', t('police.profession'))}
+                <div>
+                  <label className="label">{t('police.gender')}</label>
+                  <select
+                    className="input"
+                    value={g.gender ?? ''}
+                    onChange={(e) => set(i, 'gender', (e.target.value || null) as 'M' | 'F' | null)}
+                  >
+                    <option value="">—</option>
+                    <option value="M">{t('police.genderM')}</option>
+                    <option value="F">{t('police.genderF')}</option>
+                  </select>
+                </div>
+                {text(i, 'residence_country', t('police.residenceCountry'))}
+                <div>
+                  <label className="label">{t('police.childrenCount')}</label>
+                  <input
+                    className="input"
+                    type="number"
+                    min={0}
+                    value={g.children_count ?? ''}
+                    onChange={(e) => set(i, 'children_count', e.target.value === '' ? null : Number(e.target.value))}
+                  />
+                </div>
               </div>
               {text(i, 'home_address', t('police.homeAddress'))}
               <div className="grid grid-cols-2 gap-3">

@@ -34,6 +34,7 @@ import { PublicSite } from './pages/PublicSite'
 import { Rooms } from './pages/Rooms'
 import { Staff } from './pages/Staff'
 import { Stats } from './pages/Stats'
+import { StdnDeclarations } from './pages/StdnDeclarations'
 import { WebsiteEditor } from './pages/WebsiteEditor'
 
 function Gate() {
@@ -71,6 +72,7 @@ function Gate() {
         <Route path="support" element={<Support />} />
         <Route path="admin" element={!adminChecked ? null : isAdmin ? <Admin /> : <Navigate to="/" replace />} />
         <Route path="reservations" element={<Reservations />} />
+        <Route path="stdn" element={<StdnDeclarations />} />
         <Route path="rooms" element={<Rooms />} />
         <Route path="messages" element={<Messages />} />
         <Route path="guidebook" element={<Guidebook />} />

@@ -92,6 +92,21 @@ export interface ReservationGuest {
   photo_path?: string | null
   verified?: boolean
   submitted_at?: string | null
+  /** champs du bulletin officiel (décret 2-15-865) */
+  gender?: 'M' | 'F' | null
+  residence_country?: string | null
+  children_count?: number | null
+}
+
+/** Déclaration quotidienne STDN : une ligne par riad et par jour déclaré */
+export interface StdnDeclaration {
+  id: string
+  property_id: string
+  declaration_date: string
+  declared_at: string
+  declared_by: string | null
+  guests_count: number
+  created_at: string
 }
 
 export interface MessageTemplate {

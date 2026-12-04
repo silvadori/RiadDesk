@@ -47,6 +47,7 @@ const T: Record<Lang, Record<string, [string, string]>> = {
     stock_low: ['Stock bas : {item}', 'Il reste {quantity} (seuil {min}) — voir la liste de courses'],
     announcement: ['Nouveauté : la fiche de police est arrivée', 'Fiche de police et enregistrement en ligne sont disponibles. Ouvrez une réservation pour envoyer le lien d’enregistrement à votre voyageur.'],
     checkin: ['Enregistrement en ligne reçu', '{guest} a rempli son enregistrement — vérifiez sa pièce d’identité.'],
+    stdn_reminder: ['Déclaration STDN à faire', '{arrivals} arrivée(s) et {departures} départ(s) à déclarer avant 8 h.'],
   },
   en: {
     booking_request: ['New booking request', '{guest} · {room} · {check_in} → {check_out}'],
@@ -69,6 +70,7 @@ const T: Record<Lang, Record<string, [string, string]>> = {
     stock_low: ['Low stock: {item}', '{quantity} left (threshold {min}) — see the shopping list'],
     announcement: ['New: the police registration form is here', 'Police registration form and online check-in are now available. Open a booking to send the check-in link to your guest.'],
     checkin: ['Online check-in received', '{guest} completed their check-in — verify their ID.'],
+    stdn_reminder: ['STDN declaration due', '{arrivals} arrival(s) and {departures} departure(s) to declare before 8 am.'],
   },
   ar: {
     booking_request: ['طلب حجز جديد', '{guest} · {room} · {check_in} ← {check_out}'],
@@ -91,6 +93,7 @@ const T: Record<Lang, Record<string, [string, string]>> = {
     stock_low: ['مخزون منخفض: {item}', 'تبقى {quantity} (الحد {min}) — انظر لائحة المشتريات'],
     announcement: ['جديد: بطاقة الشرطة وصلت', 'بطاقة الشرطة والتسجيل عبر الإنترنت متاحان الآن. افتح حجزًا لإرسال رابط التسجيل إلى ضيفك.'],
     checkin: ['تم استلام التسجيل عبر الإنترنت', 'أكمل {guest} تسجيله — تحقق من وثيقة هويته.'],
+    stdn_reminder: ['تصريح STDN يجب إنجازه', '{arrivals} وصول و{departures} مغادرة للتصريح قبل الساعة 8 صباحًا.'],
   },
 }
 const CATEGORY: Record<Lang, Record<string, string>> = {

@@ -31,7 +31,8 @@
     "reviews": "آراء الضيوف",
     "maintenance": "الصيانة",
     "stock": "المخزون والمشتريات",
-    "reports": "التقارير"
+    "reports": "التقارير",
+    "stdn": "تصريحات STDN"
   },
   "auth": {
     "title": "تسجيل الدخول",
@@ -1101,6 +1102,12 @@
       "help": "جديد المنصة والمزايا الجديدة.",
       "title": "جديد: بطاقة الشرطة وصلت",
       "body": "بطاقة الشرطة والتسجيل عبر الإنترنت متاحان الآن. افتح حجزًا، أرسل رابط التسجيل إلى ضيفك (واتساب أو نسخ الرابط)، تحقق من وثيقة هويته، ثم اطبع البطاقة الرسمية المعبأة مسبقًا."
+    },
+    "stdn_reminder": {
+      "label": "تذكير بتصريح STDN",
+      "help": "كل صباح على الساعة 7، إذا بقي وصول أو مغادرة اليوم دون تصريح.",
+      "title": "تصريح STDN يجب إنجازه",
+      "body": "{{arrivals}} وصول و{{departures}} مغادرة للتصريح قبل الساعة 8 صباحًا."
     }
   },
   "desktop": {
@@ -1997,7 +2004,12 @@
     "cropHint": "اسحب الزوايا للقص ثم أكد.",
     "applyCrop": "تأكيد القص",
     "closePhoto": "إغلاق",
-    "submittedByGuest": "أرسله النزيل في {{date}}"
+    "submittedByGuest": "أرسله النزيل في {{date}}",
+    "gender": "الجنس",
+    "genderM": "ذكر",
+    "genderF": "أنثى",
+    "residenceCountry": "بلد الإقامة",
+    "childrenCount": "عدد الأطفال دون 18 سنة"
   },
   "checkin": {
     "title": "التسجيل عبر الإنترنت — {{property}}",
@@ -2016,5 +2028,39 @@
     "takePhoto": "التقط صورة لوثيقة هويتي",
     "retake": "إعادة التقاط الصورة",
     "fromGallery": "أو اختر صورة موجودة"
+  },
+  "stdn": {
+    "title": "تصريحات STDN",
+    "subtitle": "الوصول والمغادرة والمبيتات التي يجب التصريح بها كل يوم قبل الساعة 8 صباحًا (القانون 80-14).",
+    "prevDay": "اليوم السابق",
+    "nextDay": "اليوم التالي",
+    "today": "اليوم",
+    "printTitle": "التصريح اليومي STDN",
+    "declaredOn": "تم التصريح في {{date}}",
+    "byYou": "من طرفكم",
+    "guestsDeclared": "تم التصريح بـ{{count}} مسافر(ين)",
+    "toDeclare": "هذا اليوم لم يُصرَّح به بعد في STDN.",
+    "toDeclareShort": "للتصريح",
+    "incompleteWarning": "{{count}} هوية(ات) ناقصة يجب إكمالها",
+    "arrivals": "الوصول",
+    "departures": "المغادرة",
+    "nights": "المبيتات الجارية",
+    "incomplete": "هويات ناقصة",
+    "markDeclared": "تأكيد التصريح",
+    "redeclare": "تحديث التصريح",
+    "exportCsv": "تصدير CSV",
+    "print": "طباعة",
+    "emptyList": "لا يوجد مسافر في هذه القائمة.",
+    "noIdentity": "الهوية غير مدخلة",
+    "openFiche": "بطاقة الشرطة",
+    "missing": "ناقص",
+    "status_verified": "تم التحقق",
+    "status_complete": "مكتمل",
+    "status_incomplete": "ناقص",
+    "csvKind": "النوع",
+    "csvStatus": "حالة الهوية",
+    "history": "السجل (آخر 30 يومًا)",
+    "historyCounts": "{{arrivals}} وصول · {{departures}} مغادرة · {{nights}} مبيت",
+    "historyEmpty": "لا حركة في آخر 30 يومًا."
   }
 }

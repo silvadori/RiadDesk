@@ -31,7 +31,8 @@
     "reviews": "Avis clients",
     "maintenance": "Maintenance",
     "stock": "Stock & achats",
-    "reports": "Rapports"
+    "reports": "Rapports",
+    "stdn": "Déclarations STDN"
   },
   "auth": {
     "title": "Connexion",
@@ -1101,6 +1102,12 @@
       "help": "Nouveautés et nouvelles fonctionnalités de la plateforme.",
       "title": "Nouveauté : la fiche de police est arrivée",
       "body": "Fiche de police et enregistrement en ligne sont disponibles. Ouvrez une réservation, envoyez le lien d'enregistrement à votre voyageur (WhatsApp ou copie du lien), vérifiez sa pièce d'identité, puis imprimez la fiche officielle pré-remplie."
+    },
+    "stdn_reminder": {
+      "label": "Rappel déclaration STDN",
+      "help": "Chaque matin à 7 h, si des arrivées ou départs du jour restent à déclarer.",
+      "title": "Déclaration STDN à faire",
+      "body": "{{arrivals}} arrivée(s) et {{departures}} départ(s) à déclarer avant 8 h."
     }
   },
   "desktop": {
@@ -2001,7 +2008,12 @@
     "cropHint": "Faites glisser les coins pour recadrer, puis validez.",
     "applyCrop": "Valider le recadrage",
     "closePhoto": "Fermer",
-    "submittedByGuest": "Envoyé par le voyageur le {{date}}"
+    "submittedByGuest": "Envoyé par le voyageur le {{date}}",
+    "gender": "Sexe",
+    "genderM": "Masculin",
+    "genderF": "Féminin",
+    "residenceCountry": "Pays de résidence",
+    "childrenCount": "Nombre d'enfants de moins de 18 ans"
   },
   "checkin": {
     "title": "Enregistrement en ligne — {{property}}",
@@ -2020,5 +2032,39 @@
     "takePhoto": "Prendre en photo ma pièce",
     "retake": "Reprendre la photo",
     "fromGallery": "ou choisir une photo existante"
+  },
+  "stdn": {
+    "title": "Déclarations STDN",
+    "subtitle": "Arrivées, départs et nuitées à télédéclarer chaque jour avant 8 h (loi 80-14).",
+    "prevDay": "Jour précédent",
+    "nextDay": "Jour suivant",
+    "today": "Aujourd'hui",
+    "printTitle": "Déclaration quotidienne STDN",
+    "declaredOn": "Déclaré le {{date}}",
+    "byYou": "par vous",
+    "guestsDeclared": "{{count}} voyageur(s) déclaré(s)",
+    "toDeclare": "Journée à déclarer sur STDN.",
+    "toDeclareShort": "À déclarer",
+    "incompleteWarning": "{{count}} identité(s) incomplète(s) à compléter",
+    "arrivals": "Arrivées",
+    "departures": "Départs",
+    "nights": "Nuitées en cours",
+    "incomplete": "Identités incomplètes",
+    "markDeclared": "Marquer comme déclaré",
+    "redeclare": "Mettre à jour la déclaration",
+    "exportCsv": "Exporter en CSV",
+    "print": "Imprimer",
+    "emptyList": "Aucun voyageur dans cette liste.",
+    "noIdentity": "Identité non saisie",
+    "openFiche": "Fiche de police",
+    "missing": "Manquant",
+    "status_verified": "Vérifié",
+    "status_complete": "Complet",
+    "status_incomplete": "Incomplet",
+    "csvKind": "Type",
+    "csvStatus": "Statut identité",
+    "history": "Historique (30 derniers jours)",
+    "historyCounts": "{{arrivals}} arrivée(s) · {{departures}} départ(s) · {{nights}} nuitée(s)",
+    "historyEmpty": "Aucun mouvement sur les 30 derniers jours."
   }
 }

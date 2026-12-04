@@ -33,6 +33,7 @@ export const NOTIF_TYPES = [
   'stock_low',
   'monthly_report',
   'maintenance_new',
+  'stdn_reminder',
 ] as const
 export const ADMIN_NOTIF_TYPES = ['support_new', 'payment_proof'] as const
 
@@ -57,6 +58,7 @@ const ICON: Record<string, string> = {
   push_test: '🔔',
   checkin: '🪪',
   announcement: '📣',
+  stdn_reminder: '🏛️',
 }
 
 /** Texte d'une notification dans la langue de l'utilisateur */
