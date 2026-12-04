@@ -19,6 +19,9 @@ interface Traveller {
   id_number: string | null
   id_issued_date: string | null
   id_issued_place: string | null
+  gender?: 'M' | 'F' | null
+  residence_country?: string | null
+  children_count?: number | null
   photo_path?: string | null
   has_photo?: boolean
   photoFile?: File | null
@@ -51,6 +54,9 @@ const emptyTraveller = (): Traveller => ({
   id_number: null,
   id_issued_date: null,
   id_issued_place: null,
+  gender: null,
+  residence_country: null,
+  children_count: null,
 })
 
 /** Page d'enregistrement en ligne du voyageur (sans compte, via son lien privé). */
@@ -91,7 +97,7 @@ export function CheckinPublic() {
     })
   }, [token])
 
-  const set = (i: number, field: keyof Traveller, value: string | File | null) =>
+  const set = (i: number, field: keyof Traveller, value: string | number | File | null) =>
     setTravellers((ts) => ts.map((g, j) => (j === i ? { ...g, [field]: value } : g)))
 
   const onPhoto = (i: number, file: File | null) => {
@@ -127,6 +133,9 @@ export function CheckinPublic() {
           id_number: g.id_number,
           id_issued_date: g.id_issued_date,
           id_issued_place: g.id_issued_place,
+          gender: g.gender ?? null,
+          residence_country: g.residence_country,
+          children_count: g.children_count ?? null,
           photo_path: photoPath,
         })
       }
@@ -207,6 +216,29 @@ export function CheckinPublic() {
                 {text(i, 'birth_place', t('police.birthPlace'))}
                 {text(i, 'nationality', t('police.nationality'))}
                 {text(i, 'profession', t('police.profession'))}
+                <div>
+                  <label className="label">{t('police.gender')}</label>
+                  <select
+                    className="input"
+                    value={g.gender ?? ''}
+                    onChange={(e) => set(i, 'gender', (e.target.value || null) as 'M' | 'F' | null)}
+                  >
+                    <option value="">—</option>
+                    <option value="M">{t('police.genderM')}</option>
+                    <option value="F">{t('police.genderF')}</option>
+                  </select>
+                </div>
+                {text(i, 'residence_country', t('police.residenceCountry'))}
+                <div>
+                  <label className="label">{t('police.childrenCount')}</label>
+                  <input
+                    className="input"
+                    type="number"
+                    min={0}
+                    value={g.children_count ?? ''}
+                    onChange={(e) => set(i, 'children_count', e.target.value === '' ? null : Number(e.target.value))}
+                  />
+                </div>
               </div>
               {text(i, 'home_address', t('police.homeAddress'))}
               <div className="grid grid-cols-2 gap-3">
