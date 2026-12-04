@@ -4,10 +4,11 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
 
 type Source = 'direct' | 'booking' | 'expedia' | 'agency' | 'other'
-interface Room { id: string; name: string }
+interface Room { id: string; name: string; category_id?: string | null }
 interface Res {
   id: string
-  room_id: string
+  room_id: string | null
+  category_id?: string | null
   guest_name: string
   check_in: string
   check_out: string
@@ -99,7 +100,11 @@ Deno.serve(async (req) => {
   if (!link) return json({ error: 'jeton invalide' }, 401)
   const pid = link.property_id as string
 
-  const { data: roomRows } = await admin.from('rooms').select('id, name').eq('property_id', pid)
+  // category_id peut ne pas exister encore (migration attribution non appliquée) : repli sans la colonne
+  const roomQuery = await admin.from('rooms').select('id, name, category_id').eq('property_id', pid)
+  const roomRows = roomQuery.error
+    ? (await admin.from('rooms').select('id, name').eq('property_id', pid)).data
+    : roomQuery.data
   const rooms = (roomRows ?? []) as Room[]
   const matchRoom = (header: string) => rooms.find((r) => roomKey(r.name) === roomKey(header))
   const log = (direction: string, ok: boolean, message: string) => admin.from('sheet_sync_log').insert({ property_id: pid, direction, ok, message })
@@ -148,6 +153,20 @@ async function pushMonth(
   const out = { created: 0, updated: 0, cancelled: 0, conflicts: [] as string[], unmapped: [] as string[] }
   const classify = colorClassifier(Array.isArray(body.legend) ? body.legend.slice(0, 30) : [])
 
+  // Réservations par catégorie, sans chambre : si le manager écrit le voyageur
+  // dans la feuille avant l'attribution dans Riadivo, on attribue la chambre
+  // à la réservation existante au lieu d'en créer un doublon.
+  const { data: unassignedRows } = await admin
+    .from('reservations')
+    .select('id, room_id, category_id, guest_name, check_in, check_out, status, source, sheet_synced_at')
+    .eq('property_id', pid)
+    .is('room_id', null)
+    .not('status', 'in', '("cancelled","blocked")')
+    .lt('check_in', monthEnd)
+    .gt('check_out', monthStart)
+  const unassigned = (unassignedRows ?? []) as Res[]
+  const usedUnassigned = new Set<string>()
+
   for (const col of body.columns.slice(0, 40)) {
     const room = matchRoom(String(col.header ?? ''))
     if (!room) {
@@ -195,6 +214,32 @@ async function pushMonth(
       if (s.cancelled) {
         if (match && match.sheet_synced_at) plan.push({ kind: 'cancel', res: match, ci, co, name: s.name, source: match.source, status: 'cancelled' })
         continue
+      }
+      // attribution depuis la feuille : même voyageur, dates qui se chevauchent,
+      // catégorie compatible avec la chambre de la colonne
+      if (!match && !s.closed) {
+        const pending = unassigned.find(
+          (r) =>
+            !usedUnassigned.has(r.id) &&
+            guestKey(r.guest_name) === s.key &&
+            r.check_in < co &&
+            r.check_out > ci &&
+            (!r.category_id || !room.category_id || r.category_id === room.category_id),
+        )
+        if (pending) {
+          usedUnassigned.add(pending.id)
+          const kind0 = classify(s.color)
+          plan.push({
+            kind: 'update',
+            res: pending,
+            ci: s.start === 1 && pending.check_in < monthStart ? pending.check_in : ci,
+            co: s.end === nDays && pending.check_out > monthEnd ? pending.check_out : co,
+            name: pending.guest_name || s.name,
+            source: (kind0 && kind0 !== 'cancelled' ? kind0 : null) ?? pending.source,
+            status: pending.status,
+          })
+          continue
+        }
       }
       // un séjour qui touche le 1er / le dernier jour peut continuer dans le mois voisin : on garde ces dates-là
       const newCi = s.start === 1 && match && match.check_in < monthStart ? match.check_in : ci

@@ -34,6 +34,16 @@ export interface Room {
   base_price_mad: number
   ical_export_token: string
   position: number
+  /** catégorie de vente (ex. « Suite ») ; null = vendue chambre par chambre */
+  category_id?: string | null
+}
+
+/** Catégorie de chambres vendue telle quelle (le manager attribue ensuite la chambre précise) */
+export interface RoomCategory {
+  id: string
+  property_id: string
+  name: string
+  position: number
 }
 
 export interface IcalFeed {
@@ -48,7 +58,10 @@ export interface IcalFeed {
 export interface Reservation {
   id: string
   property_id: string
-  room_id: string
+  /** null = réservation par catégorie, en attente d'attribution d'une chambre */
+  room_id: string | null
+  /** catégorie réservée (conservée après l'attribution, pour l'historique) */
+  category_id?: string | null
   source: BookingSource
   status: ReservationStatus
   guest_name: string

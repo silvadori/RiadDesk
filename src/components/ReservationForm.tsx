@@ -8,7 +8,7 @@ import { LANGS, SOURCES, STATUSES, type Reservation } from '../lib/types'
 import { Modal } from './Modal'
 import { confirmDialog } from '../lib/dialog'
 
-export type ReservationDraft = Partial<Reservation> & { room_id?: string; check_in?: string }
+export type ReservationDraft = Partial<Reservation> & { room_id?: string | null; check_in?: string }
 
 export function ReservationForm({
   initial,
@@ -20,7 +20,7 @@ export function ReservationForm({
   onSaved: () => void
 }) {
   const { t } = useTranslation()
-  const { property, rooms } = useApp()
+  const { property, rooms, categories } = useApp()
   const today = format(new Date(), 'yyyy-MM-dd')
   const checkIn = initial.check_in ?? today
   const [r, setR] = useState<ReservationDraft>({
@@ -40,6 +40,16 @@ export function ReservationForm({
   const [busy, setBusy] = useState(false)
 
   const set = <K extends keyof Reservation>(k: K, v: Reservation[K]) => setR((prev) => ({ ...prev, [k]: v }))
+  // hébergement : une chambre précise, ou une catégorie en attente d'attribution (valeur « cat:<id> »)
+  const stayValue = r.room_id ?? (r.category_id ? `cat:${r.category_id}` : (rooms[0]?.id ?? ''))
+  function setStay(v: string) {
+    if (v.startsWith('cat:')) setR((prev) => ({ ...prev, room_id: null, category_id: v.slice(4) }))
+    else {
+      const room = rooms.find((x) => x.id === v)
+      // la catégorie d'origine est conservée (historique) ; à défaut, celle de la chambre
+      setR((prev) => ({ ...prev, room_id: v, category_id: prev.category_id ?? room?.category_id ?? null }))
+    }
+  }
   const nights = r.check_in && r.check_out ? differenceInCalendarDays(parseISO(r.check_out), parseISO(r.check_in)) : 0
 
   async function submit(e: FormEvent) {
@@ -49,7 +59,10 @@ export function ReservationForm({
     setError(null)
     const payload = {
       property_id: property.id,
-      room_id: r.room_id,
+      room_id: r.room_id ?? null,
+      // colonne ajoutée par la migration attribution : ne l'envoyer que si le
+      // riad a des catégories (avant la migration, le comportement est inchangé)
+      ...(categories.length > 0 ? { category_id: r.category_id ?? null } : {}),
       source: r.source,
       status: r.status,
       guest_name: r.guest_name ?? '',
@@ -85,12 +98,31 @@ export function ReservationForm({
       <form onSubmit={submit} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <label className="label">{t('reservation.room')}</label>
-          <select className="input" required value={r.room_id} onChange={(e) => set('room_id', e.target.value)}>
-            {rooms.map((room) => (
-              <option key={room.id} value={room.id}>
-                {room.name}
-              </option>
-            ))}
+          <select className="input" required value={stayValue} onChange={(e) => setStay(e.target.value)}>
+            {categories.length > 0 ? (
+              <>
+                <optgroup label={t('reservation.roomsGroup')}>
+                  {rooms.map((room) => (
+                    <option key={room.id} value={room.id}>
+                      {room.name}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label={t('reservation.categoriesGroup')}>
+                  {categories.map((c) => (
+                    <option key={c.id} value={`cat:${c.id}`}>
+                      {c.name} — {t('assign.toAssign')}
+                    </option>
+                  ))}
+                </optgroup>
+              </>
+            ) : (
+              rooms.map((room) => (
+                <option key={room.id} value={room.id}>
+                  {room.name}
+                </option>
+              ))
+            )}
           </select>
         </div>
         <div className="grid grid-cols-2 gap-2">

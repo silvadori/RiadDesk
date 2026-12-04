@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader, Kpi } from '../components/PageHeader'
 import { PoliceFiche } from '../components/PoliceFiche'
 import { useApp } from '../lib/AppContext'
+import { stayLabel } from '../lib/assign'
 import { downloadCsv } from '../lib/csv'
 import { dateLocale } from '../lib/dates'
 import { supabase } from '../lib/supabase'
@@ -43,7 +44,7 @@ interface DayEntry {
 
 export function StdnDeclarations() {
   const { t, i18n } = useTranslation()
-  const { property, rooms, session } = useApp()
+  const { property, rooms, categories, session } = useApp()
   const [date, setDate] = useState(() => format(new Date(), DAY))
   const [reservations, setReservations] = useState<Reservation[]>([])
   const [guestsByRes, setGuestsByRes] = useState<Record<string, ReservationGuest[]>>({})
@@ -54,7 +55,7 @@ export function StdnDeclarations() {
   const [error, setError] = useState<string | null>(null)
   const [policeFor, setPoliceFor] = useState<Reservation | null>(null)
 
-  const roomName = useCallback((id: string) => rooms.find((r) => r.id === id)?.name ?? '—', [rooms])
+  const roomName = useCallback((r: Reservation) => stayLabel(r, rooms, categories, t('assign.toAssign')), [rooms, categories, t])
   const locale = dateLocale(i18n.language)
   const fmtDay = (d: string) => format(parseISO(d), 'EEEE d MMMM yyyy', { locale })
 
@@ -207,7 +208,7 @@ export function StdnDeclarations() {
     for (const e of allEntries) {
       const r = e.reservation
       if (!e.guests.length) {
-        rows.push([kindLabel(e), r.guest_name, '', roomName(r.room_id), '', r.nationality, '', '', '', '', '', '', r.id_document, '', '', '', r.check_in, r.check_out, t('stdn.noIdentity')])
+        rows.push([kindLabel(e), r.guest_name, '', roomName(r), '', r.nationality, '', '', '', '', '', '', r.id_document, '', '', '', r.check_in, r.check_out, t('stdn.noIdentity')])
         continue
       }
       for (const g of e.guests) {
@@ -215,7 +216,7 @@ export function StdnDeclarations() {
           kindLabel(e),
           g.last_name,
           g.first_name,
-          roomName(r.room_id),
+          roomName(r),
           g.gender ? t(`police.gender${g.gender}`) : '',
           g.nationality,
           g.birth_date,
@@ -252,7 +253,7 @@ export function StdnDeclarations() {
           return (
             <div key={r.id} className="flex flex-wrap items-center gap-2 py-2.5">
               <span className="font-medium text-ink">{r.guest_name}</span>
-              <span className="text-sm text-stone-500">{roomName(r.room_id)}</span>
+              <span className="text-sm text-stone-500">{roomName(r)}</span>
               <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-800">{t('stdn.noIdentity')}</span>
               <button className="btn-ghost ms-auto print:hidden" onClick={() => setPoliceFor(r)}>
                 🪪 {t('stdn.openFiche')}
@@ -267,7 +268,7 @@ export function StdnDeclarations() {
               <span className="font-medium text-ink">
                 {g.last_name} {g.first_name}
               </span>
-              <span className="text-sm text-stone-500">{roomName(r.room_id)}</span>
+              <span className="text-sm text-stone-500">{roomName(r)}</span>
               <span className="text-sm text-stone-500">{g.nationality ?? '—'}</span>
               <span className="text-sm text-stone-500">
                 {t(`police.id_${g.id_type}`)} {g.id_number ?? '—'}

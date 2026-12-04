@@ -2,7 +2,7 @@ import type { Session } from '@supabase/supabase-js'
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Job, Module } from './access'
 import { supabase } from './supabase'
-import type { Property, Room, Subscription } from './types'
+import type { Property, Room, RoomCategory, Subscription } from './types'
 
 interface AppState {
   session: Session | null
@@ -13,6 +13,9 @@ interface AppState {
   rooms: Room[]
   reloadProperties: () => Promise<void>
   reloadRooms: () => Promise<void>
+  /** catégories de chambres (vide = le riad vend chambre par chambre) */
+  categories: RoomCategory[]
+  reloadCategories: () => Promise<void>
   dataLoading: boolean
   subscription: Subscription | null
   isPro: boolean
@@ -41,6 +44,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [properties, setProperties] = useState<Property[]>([])
   const [propertyId, setPropertyIdState] = useState<string | null>(localStorage.getItem('propertyId'))
   const [rooms, setRooms] = useState<Room[]>([])
+  const [categories, setCategories] = useState<RoomCategory[]>([])
   const [dataLoading, setDataLoading] = useState(false)
   const [subscription, setSubscription] = useState<Subscription | null>(null)
   const [isAdmin, setIsAdmin] = useState(false)
@@ -85,6 +89,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     reloadRooms()
   }, [reloadRooms])
+
+  const reloadCategories = useCallback(async () => {
+    if (!property) return setCategories([])
+    const { data } = await supabase
+      .from('room_categories')
+      .select('*')
+      .eq('property_id', property.id)
+      .order('position')
+      .order('name')
+    setCategories(data ?? [])
+  }, [property?.id])
+
+  useEffect(() => {
+    reloadCategories()
+  }, [reloadCategories])
 
   const reloadSubscription = useCallback(async () => {
     if (!property) return setSubscription(null)
@@ -153,6 +172,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         rooms,
         reloadProperties,
         reloadRooms,
+        categories,
+        reloadCategories,
         dataLoading,
         subscription,
         isPro,

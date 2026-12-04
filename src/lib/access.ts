@@ -37,6 +37,7 @@ export const PATH_MODULE: Record<string, Module> = {
   '/': 'planning',
   '/planning': 'planning',
   '/reservations': 'planning',
+  '/attribution': 'planning',
   '/stdn': 'planning',
   '/messages': 'messages',
   '/guidebook': 'messages',

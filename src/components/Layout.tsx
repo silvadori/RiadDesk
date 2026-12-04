@@ -22,6 +22,7 @@ const sections: { key: string; items: Item[] }[] = [
       { to: '/', key: 'dashboard', icon: 'M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10' },
       { to: '/planning', key: 'planning', icon: 'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z' },
       { to: '/reservations', key: 'reservations', icon: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01' },
+      { to: '/attribution', key: 'attribution', icon: 'M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11' },
       { to: '/stdn', key: 'stdn', icon: 'M4 21h16M6 21V10M10 21V10M14 21V10M18 21V10M3 10l9-6 9 6H3z' },
       { to: '/messages', key: 'messages', icon: 'M4 5h16v11H8l-4 4V5z' },
       { to: '/guidebook', key: 'guidebook', icon: 'M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5zM4 19a2 2 0 002 2h13M9 7h6M9 11h6' },
@@ -106,11 +107,30 @@ const userInitials = (name: string) =>
 
 export function Layout() {
   const { t } = useTranslation()
-  const { property, properties, setPropertyId, session, isPro, isAdmin, isOwner, job, can, accessReady } = useApp()
+  const { property, properties, setPropertyId, session, isPro, isAdmin, isOwner, job, can, accessReady, categories } = useApp()
   const location = useLocation()
+  // compteur « À attribuer » : l'entrée de menu n'apparaît que si le riad vend
+  // par catégorie (catégories créées) ou a des réservations en attente
+  const [unassignedCount, setUnassignedCount] = useState(0)
+  useEffect(() => {
+    if (!property) return setUnassignedCount(0)
+    supabase
+      .from('reservations')
+      .select('id', { count: 'exact', head: true })
+      .eq('property_id', property.id)
+      .is('room_id', null)
+      .not('status', 'in', '("cancelled","blocked")')
+      .then(({ count }) => setUnassignedCount(count ?? 0))
+  }, [property?.id, location.pathname]) // eslint-disable-line react-hooks/exhaustive-deps
+  const showAttribution = categories.length > 0 || unassignedCount > 0
   // pages autorisées selon le rôle du collaborateur
   const visibleSections = sections
-    .map((s) => ({ ...s, items: s.items.filter((l) => !PATH_MODULE[l.to] || can(PATH_MODULE[l.to])) }))
+    .map((s) => ({
+      ...s,
+      items: s.items.filter(
+        (l) => (!PATH_MODULE[l.to] || can(PATH_MODULE[l.to])) && (l.to !== '/attribution' || showAttribution),
+      ),
+    }))
     .filter((s) => s.items.length)
   const required = PATH_MODULE[location.pathname]
   const email = session?.user.email ?? ''
@@ -196,6 +216,9 @@ export function Layout() {
                 >
                   <Icon d={l.icon} />
                   {t(`nav.${l.key}`)}
+                  {l.to === '/attribution' && unassignedCount > 0 && (
+                    <span className="ms-auto rounded-full bg-brand-500 px-1.5 py-0.5 text-[10px] font-bold text-white">{unassignedCount}</span>
+                  )}
                   {l.pro && !isPro && <span className="ms-auto rounded bg-brand-100 px-1.5 text-[10px] font-semibold text-brand-700">PRO</span>}
                 </NavLink>
               ))}
@@ -364,6 +387,9 @@ export function Layout() {
                     >
                       <Icon d={l.icon} />
                       <span className="line-clamp-2">{t(`nav.${l.key}`)}</span>
+                      {l.to === '/attribution' && unassignedCount > 0 && (
+                        <span className="absolute top-1.5 end-1.5 rounded-full bg-brand-500 px-1.5 text-[9px] font-bold text-white">{unassignedCount}</span>
+                      )}
                       {l.pro && !isPro && (
                         <span className="absolute top-1.5 end-1.5 rounded bg-brand-100 px-1 text-[9px] font-semibold text-brand-700">PRO</span>
                       )}

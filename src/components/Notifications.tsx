@@ -34,6 +34,7 @@ export const NOTIF_TYPES = [
   'monthly_report',
   'maintenance_new',
   'stdn_reminder',
+  'unassigned_booking',
 ] as const
 export const ADMIN_NOTIF_TYPES = ['support_new', 'payment_proof'] as const
 
@@ -59,6 +60,7 @@ const ICON: Record<string, string> = {
   checkin: '🪪',
   announcement: '📣',
   stdn_reminder: '🏛️',
+  unassigned_booking: '📌',
 }
 
 /** Texte d'une notification dans la langue de l'utilisateur */

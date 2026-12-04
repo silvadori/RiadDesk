@@ -44,7 +44,7 @@ export function Stats() {
         if (!n) continue
         months[m].nights += n
         months[m].revenue += n * perNight
-        if (byRoom[r.room_id]) byRoom[r.room_id][m] += n
+        if (r.room_id && byRoom[r.room_id]) byRoom[r.room_id][m] += n
         bySource[r.source] = (bySource[r.source] ?? 0) + n * perNight
       }
     }

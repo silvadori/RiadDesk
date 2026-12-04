@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { PoliceFiche } from '../components/PoliceFiche'
 import { ReservationForm, type ReservationDraft } from '../components/ReservationForm'
 import { useApp } from '../lib/AppContext'
+import { stayLabel } from '../lib/assign'
 import { supabase } from '../lib/supabase'
 import { SOURCE_COLORS, type Reservation } from '../lib/types'
 
@@ -14,7 +15,7 @@ const LIST_VIEWS: Filter[] = ['upcoming', 'past', 'all']
 
 export function Reservations() {
   const { t } = useTranslation()
-  const { property, rooms, can } = useApp()
+  const { property, rooms, categories, can } = useApp()
   const [filter, setFilter] = useState<Filter>('upcoming')
   const [rows, setRows] = useState<Reservation[]>([])
   const [loading, setLoading] = useState(true)
@@ -57,7 +58,7 @@ export function Reservations() {
     load()
   }, [load])
 
-  const roomName = (id: string) => rooms.find((r) => r.id === id)?.name ?? '—'
+  const roomName = (r: Reservation) => stayLabel(r, rooms, categories, t('assign.toAssign'))
 
   return (
     <div className="space-y-4">
@@ -108,7 +109,7 @@ export function Reservations() {
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-semibold text-ink">{r.guest_name || '—'}</div>
                     <div className="truncate text-xs text-stone-500">
-                      {roomName(r.room_id)} · {r.guests} {r.nationality ? `· ${r.nationality}` : ''}
+                      {roomName(r)} · {r.guests} {r.nationality ? `· ${r.nationality}` : ''}
                     </div>
                   </div>
                   <span className={`shrink-0 rounded px-2 py-0.5 text-[11px] text-white ${SOURCE_COLORS[r.source]}`}>{t(`source.${r.source}`)}</span>
@@ -188,7 +189,7 @@ export function Reservations() {
                         {r.guests} · {r.nationality ?? ''}
                       </div>
                     </td>
-                    <td className="px-4 py-2">{roomName(r.room_id)}</td>
+                    <td className="px-4 py-2">{roomName(r)}</td>
                     <td className="px-4 py-2">{format(parseISO(r.check_in), 'dd/MM/yyyy')}</td>
                     <td className="px-4 py-2">
                       {format(parseISO(r.check_out), 'dd/MM/yyyy')}

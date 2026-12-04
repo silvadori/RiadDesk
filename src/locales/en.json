@@ -32,7 +32,8 @@
     "maintenance": "Maintenance",
     "stock": "Stock & purchases",
     "reports": "Reports",
-    "stdn": "STDN declarations"
+    "stdn": "STDN declarations",
+    "attribution": "To assign"
   },
   "auth": {
     "title": "Sign in",
@@ -108,7 +109,9 @@
     "view_arrivals": "Today’s arrivals",
     "view_departures": "Today’s departures",
     "view_inhouse": "In house",
-    "policeFiche": "Police form"
+    "policeFiche": "Police form",
+    "roomsGroup": "Rooms",
+    "categoriesGroup": "Categories (to assign)"
   },
   "source": {
     "direct": "Direct",
@@ -132,7 +135,15 @@
     "feedUrl": "Platform iCal URL",
     "lastSync": "Last sync",
     "never": "never",
-    "syncNote": "Automatic sync comes in the next step. iCal is not instant: block dates manually when in doubt."
+    "syncNote": "Automatic sync comes in the next step. iCal is not instant: block dates manually when in doubt.",
+    "categories": "Room categories",
+    "categoriesHelp": "For riads that sell categories (e.g. “Suite”) instead of named rooms: bookings arrive by category, then you assign the exact room in “To assign”. Without categories, nothing changes.",
+    "categoryName": "Category name",
+    "categoryPlaceholder": "E.g. Suite, Superior double room…",
+    "addCategory": "Add category",
+    "categoryRooms": "{{count}} room(s)",
+    "category": "Category",
+    "noCategory": "No category"
   },
   "messages": {
     "title": "Message templates",
@@ -1108,6 +1119,12 @@
       "help": "Every morning at 7 am, if today's arrivals or departures still need declaring.",
       "title": "STDN declaration due",
       "body": "{{arrivals}} arrival(s) and {{departures}} departure(s) to declare before 8 am."
+    },
+    "unassigned_booking": {
+      "label": "Booking to assign",
+      "help": "When a booking arrives by category, without an exact room.",
+      "title": "Booking to assign",
+      "body": "{{guest}} · {{category}} · {{check_in}} → {{check_out}} — pick the room."
     }
   },
   "desktop": {
@@ -2065,5 +2082,22 @@
     "history": "History (last 30 days)",
     "historyCounts": "{{arrivals}} arrival(s) · {{departures}} departure(s) · {{nights}} night(s)",
     "historyEmpty": "No activity in the last 30 days."
+  },
+  "assign": {
+    "title": "Assign a room",
+    "subtitle": "Bookings received by category, waiting for an exact room.",
+    "intro": "{{guest}} booked “{{category}}”. Pick a room free for the whole stay:",
+    "noCategory": "No category",
+    "noRooms": "No room is linked to this category yet. Link rooms on the Rooms page.",
+    "noneFree": "No room in this category is free for the whole period.",
+    "free": "Free",
+    "occupied": "Occupied",
+    "neighbors": "{{count}} night(s) occupied around the stay",
+    "assign": "Assign",
+    "toAssign": "To assign",
+    "pendingCount": "Waiting",
+    "overbookedCount": "Overbookings to check",
+    "overbooked": "Overbooking to check",
+    "empty": "No booking waiting: everything is assigned."
   }
 }

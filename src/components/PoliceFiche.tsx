@@ -2,6 +2,7 @@ import { format, parseISO } from 'date-fns'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '../lib/AppContext'
+import { stayLabel } from '../lib/assign'
 import { supabase } from '../lib/supabase'
 import type { IdDocumentType, Reservation, ReservationGuest } from '../lib/types'
 import { IdPhotoEditor } from './IdPhotoEditor'
@@ -128,7 +129,7 @@ export function PoliceFiche({
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const { property, rooms } = useApp()
+  const { property, rooms, categories } = useApp()
   const [guests, setGuests] = useState<GuestDraft[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -137,7 +138,7 @@ export function PoliceFiche({
   const [photoFor, setPhotoFor] = useState<string | null>(null)
   const [photoNonce, setPhotoNonce] = useState(0)
 
-  const roomName = rooms.find((r) => r.id === reservation.room_id)?.name ?? '—'
+  const roomName = stayLabel(reservation, rooms, categories, t('assign.toAssign'))
   const checkinLink = reservation.checkin_token
     ? `${window.location.origin}/enregistrement/${reservation.checkin_token}${reservation.language !== 'fr' ? `?lang=${reservation.language}` : ''}`
     : null

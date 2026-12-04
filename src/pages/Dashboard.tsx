@@ -7,6 +7,7 @@ import { TeamToday } from '../components/TeamToday'
 import { MaintenanceAlerts } from '../components/MaintenanceAlerts'
 import { StockAlert } from '../components/StockAlert'
 import { useApp } from '../lib/AppContext'
+import { stayLabel } from '../lib/assign'
 import { dateLocale, mad, todayIso } from '../lib/dates'
 import { supabase } from '../lib/supabase'
 import { SOURCE_CHIPS, type Reservation } from '../lib/types'
@@ -26,7 +27,7 @@ interface Data {
 
 export function Dashboard() {
   const { t, i18n } = useTranslation()
-  const { property, rooms, session, can } = useApp()
+  const { property, rooms, categories, session, can } = useApp()
   const [data, setData] = useState<Data | null>(null)
   const [hideChecklist, setHideChecklist] = useState(localStorage.getItem('hideChecklist') === '1')
   const today = todayIso()
@@ -62,7 +63,7 @@ export function Dashboard() {
     })
   }, [property, rooms, today])
 
-  const roomName = (id: string) => rooms.find((r) => r.id === id)?.name ?? '—'
+  const roomName = (r: Reservation) => stayLabel(r, rooms, categories, t('assign.toAssign'))
   const occupiedIds = new Set(data?.inHouse.map((r) => r.room_id))
   // « Bonjour … » : prénom du gérant du riad, sinon celui du compte, sinon l'e-mail
   const firstName =
@@ -190,7 +191,7 @@ export function Dashboard() {
                     <div className="flex-1">
                       <div className="text-sm font-medium">{r.guest_name || '—'}</div>
                       <div className="text-xs text-stone-500">
-                        {roomName(r.room_id)} · {r.guests} pers.
+                        {roomName(r)} · {r.guests} pers.
                       </div>
                     </div>
                     <span className={`chip ${SOURCE_CHIPS[r.source]}`}>{t(`source.${r.source}`)}</span>

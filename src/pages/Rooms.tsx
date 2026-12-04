@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { ProGate } from '../components/ProGate'
 import { useApp } from '../lib/AppContext'
 import { supabase } from '../lib/supabase'
-import { SOURCES, type BookingSource, type IcalFeed, type Room } from '../lib/types'
+import { SOURCES, type BookingSource, type IcalFeed, type Room, type RoomCategory } from '../lib/types'
 import { confirmDialog } from '../lib/dialog'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined
@@ -16,7 +16,7 @@ function exportUrl(room: Room) {
 
 export function Rooms() {
   const { t } = useTranslation()
-  const { property, rooms, reloadRooms } = useApp()
+  const { property, rooms, reloadRooms, categories, reloadCategories } = useApp()
   const [feeds, setFeeds] = useState<IcalFeed[]>([])
   const [name, setName] = useState('')
   const [capacity, setCapacity] = useState(2)
@@ -86,14 +86,26 @@ export function Rooms() {
         <p className="rounded-lg bg-amber-50 px-4 py-2 text-xs text-amber-800">{t('rooms.syncNote')}</p>
       </ProGate>
 
+      <CategoriesCard
+        categories={categories}
+        rooms={rooms}
+        onChanged={() => {
+          reloadCategories()
+          reloadRooms()
+        }}
+        onError={setError}
+      />
+
       <div className="space-y-4">
         {rooms.map((room) => (
           <RoomCard
             key={room.id}
             room={room}
+            categories={categories}
             feeds={feeds.filter((f) => f.room_id === room.id)}
             onFeedsChanged={loadFeeds}
             onDelete={() => deleteRoom(room)}
+            onCategoryChanged={reloadRooms}
           />
         ))}
       </div>
@@ -101,16 +113,112 @@ export function Rooms() {
   )
 }
 
+/**
+ * Catégories de chambres : pour les riads qui vendent des catégories
+ * (ex. « Suite ») plutôt que des chambres nommées. Sans catégorie, rien ne
+ * change : chaque chambre reste vendue individuellement.
+ */
+function CategoriesCard({
+  categories,
+  rooms,
+  onChanged,
+  onError,
+}: {
+  categories: RoomCategory[]
+  rooms: Room[]
+  onChanged: () => void
+  onError: (e: string | null) => void
+}) {
+  const { t } = useTranslation()
+  const { property } = useApp()
+  const [name, setName] = useState('')
+  const [drafts, setDrafts] = useState<Record<string, string>>({})
+
+  async function addCategory(e: FormEvent) {
+    e.preventDefault()
+    if (!property || !name.trim()) return
+    const { error } = await supabase
+      .from('room_categories')
+      .insert({ property_id: property.id, name: name.trim(), position: categories.length })
+    if (error) return onError(error.message)
+    setName('')
+    onError(null)
+    onChanged()
+  }
+
+  async function renameCategory(cat: RoomCategory) {
+    const next = (drafts[cat.id] ?? '').trim()
+    if (!next || next === cat.name) return
+    const { error } = await supabase.from('room_categories').update({ name: next }).eq('id', cat.id)
+    if (error) return onError(error.message)
+    onError(null)
+    onChanged()
+  }
+
+  async function deleteCategory(cat: RoomCategory) {
+    if (!(await confirmDialog(`${cat.name} — ${t('common.confirmDelete')}`, { danger: true, okLabel: t('common.delete') }))) return
+    const { error } = await supabase.from('room_categories').delete().eq('id', cat.id)
+    if (error) return onError(error.message)
+    onError(null)
+    onChanged()
+  }
+
+  return (
+    <div className="card space-y-3">
+      <div>
+        <div className="font-semibold">{t('rooms.categories')}</div>
+        <p className="mt-0.5 text-xs text-stone-500">{t('rooms.categoriesHelp')}</p>
+      </div>
+      {categories.length > 0 && (
+        <ul className="space-y-2">
+          {categories.map((cat) => (
+            <li key={cat.id} className="flex items-center gap-2">
+              <input
+                className="input flex-1"
+                value={drafts[cat.id] ?? cat.name}
+                onChange={(e) => setDrafts((d) => ({ ...d, [cat.id]: e.target.value }))}
+                onBlur={() => renameCategory(cat)}
+                onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), renameCategory(cat))}
+                aria-label={t('rooms.categoryName')}
+              />
+              <span className="shrink-0 text-xs text-stone-500">
+                {t('rooms.categoryRooms', { count: rooms.filter((r) => r.category_id === cat.id).length })}
+              </span>
+              <button className="shrink-0 text-xs text-red-600 hover:underline" onClick={() => deleteCategory(cat)}>
+                {t('common.delete')}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form onSubmit={addCategory} className="flex gap-2">
+        <input
+          className="input flex-1"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder={t('rooms.categoryPlaceholder')}
+          aria-label={t('rooms.categoryName')}
+        />
+        <button className="btn-ghost shrink-0">+ {t('rooms.addCategory')}</button>
+      </form>
+    </div>
+  )
+}
+
 function RoomCard({
   room,
+  categories,
   feeds,
   onFeedsChanged,
   onDelete,
+  onCategoryChanged,
 }: {
   room: Room
+  categories: RoomCategory[]
   feeds: IcalFeed[]
   onFeedsChanged: () => void
   onDelete: () => void
+  onCategoryChanged: () => void
 }) {
   const { t } = useTranslation()
   const { isPro } = useApp()
@@ -132,6 +240,12 @@ function RoomCard({
     onFeedsChanged()
   }
 
+  async function setCategory(categoryId: string) {
+    const { error } = await supabase.from('rooms').update({ category_id: categoryId || null }).eq('id', room.id)
+    if (error) return alert(error.message)
+    onCategoryChanged()
+  }
+
   async function copy() {
     await navigator.clipboard.writeText(exportUrl(room))
     setCopied(true)
@@ -151,6 +265,20 @@ function RoomCard({
           {t('common.delete')}
         </button>
       </div>
+
+      {categories.length > 0 && (
+        <div>
+          <label className="label">{t('rooms.category')}</label>
+          <select className="input" value={room.category_id ?? ''} onChange={(e) => setCategory(e.target.value)}>
+            <option value="">{t('rooms.noCategory')}</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {isPro && (
       <>

@@ -1,7 +1,7 @@
 import { addDays, addMonths, differenceInCalendarDays, eachDayOfInterval, endOfMonth, format, isSameDay, isWeekend, parseISO, startOfMonth } from 'date-fns'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Modal } from '../components/Modal'
 import { PageHeader } from '../components/PageHeader'
 import { ReservationForm, type ReservationDraft } from '../components/ReservationForm'
@@ -77,7 +77,8 @@ interface Selection {
 
 export function Planning() {
   const { t, i18n } = useTranslation()
-  const { property, rooms, can } = useApp()
+  const navigate = useNavigate()
+  const { property, rooms, categories, can } = useApp()
   const [start, setStart] = useState(() => {
     const d = new Date()
     d.setHours(0, 0, 0, 0)
@@ -272,6 +273,16 @@ export function Planning() {
   }
 
   const stays = reservations.filter((r) => r.status !== 'blocked').length
+  // réservations par catégorie, sans chambre : une rangée par catégorie en haut du planning
+  const unassigned = reservations.filter((r) => !r.room_id && r.status !== 'blocked')
+  const unassignedRows = [
+    ...categories
+      .map((c) => ({ key: c.id, label: `${t('assign.toAssign')} — ${c.name}`, list: unassigned.filter((r) => r.category_id === c.id) }))
+      .filter((row) => row.list.length),
+    ...(unassigned.some((r) => !r.category_id)
+      ? [{ key: 'none', label: t('assign.toAssign'), list: unassigned.filter((r) => !r.category_id) }]
+      : []),
+  ]
   const rtl = i18n.dir() === 'rtl'
   const navBtn = 'px-3 py-2 text-sm text-stone-600 hover:bg-sand-50 hover:text-ink'
 
@@ -380,6 +391,45 @@ export function Planning() {
             })}
           </div>
 
+          {/* Rangées « À attribuer » : réservations par catégorie, sans chambre précise */}
+          {unassignedRows.map((row) => (
+            <div key={row.key} className="relative flex h-16 border-b border-amber-200 bg-amber-50/60">
+              <div className="sticky left-0 z-20 flex shrink-0 flex-col justify-center border-e border-amber-200 bg-amber-50 px-4" style={{ width: LABEL }}>
+                <div className="line-clamp-2 text-sm leading-tight font-semibold text-amber-800">{row.label}</div>
+                <div className="text-[11px] text-amber-600">{t('assign.pendingCount')}: {row.list.length}</div>
+              </div>
+              {days.map((d) => (
+                <div key={d.toISOString()} style={{ width: COL }} className="shrink-0 border-s border-amber-100" />
+              ))}
+              {row.list.map((r) => {
+                const ci = parseISO(r.check_in)
+                const co = parseISO(r.check_out)
+                const s = Math.max(0, differenceInCalendarDays(ci, start))
+                const e = Math.min(DAYS, differenceInCalendarDays(co, start))
+                const startsHere = differenceInCalendarDays(ci, start) >= 0
+                const endsHere = differenceInCalendarDays(co, start) <= DAYS
+                const left = LABEL + s * COL + (startsHere ? COL / 2 : 0)
+                const right = LABEL + e * COL + (endsHere ? COL / 2 : 0)
+                const width = Math.min(right, LABEL + DAYS * COL) - left - 3
+                if (width <= 0) return null
+                return (
+                  <button
+                    key={r.id}
+                    onClick={() => navigate('/attribution')}
+                    style={{ left, width }}
+                    className={`absolute top-2.5 z-10 h-8 cursor-pointer truncate rounded-lg border-2 border-dashed border-amber-500 bg-amber-100 px-2.5 text-start text-xs font-semibold text-amber-800 shadow-sm transition hover:bg-amber-200 ${r.status === 'pending' ? 'opacity-70' : ''} ${startsHere ? '' : 'rounded-s-none'} ${endsHere ? '' : 'rounded-e-none'}`}
+                    title={`${r.guest_name} · ${t('assign.toAssign')}`}
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <SourceIcon source={r.source} />
+                      <span className="truncate">{r.guest_name || t(`source.${r.source}`)}</span>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          ))}
+
           {/* Lignes chambres */}
           {rooms.map((room) => (
             <div key={room.id} className="relative flex h-16 border-b border-sand-100 last:border-b-0">
@@ -446,7 +496,7 @@ export function Planning() {
                         // jour saisi sous le curseur, pour garder le même point d'accroche pendant le déplacement
                         const row = (ev.currentTarget.parentElement as HTMLElement).getBoundingClientRect()
                         const i = Math.max(0, Math.min(DAYS - 1, Math.floor((ev.clientX - row.left - LABEL) / COL)))
-                        setMove({ r, grab: i - differenceInCalendarDays(ci, start), roomId: r.room_id, i, moved: false })
+                        setMove({ r, grab: i - differenceInCalendarDays(ci, start), roomId: room.id, i, moved: false })
                       }}
                       onKeyDown={(ev) => ev.key === 'Enter' && setEditing(r)}
                       style={{ left, width }}

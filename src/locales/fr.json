@@ -32,7 +32,8 @@
     "maintenance": "Maintenance",
     "stock": "Stock & achats",
     "reports": "Rapports",
-    "stdn": "Déclarations STDN"
+    "stdn": "Déclarations STDN",
+    "attribution": "À attribuer"
   },
   "auth": {
     "title": "Connexion",
@@ -108,7 +109,9 @@
     "view_arrivals": "Arrivées du jour",
     "view_departures": "Départs du jour",
     "view_inhouse": "En séjour",
-    "policeFiche": "Fiche de police"
+    "policeFiche": "Fiche de police",
+    "roomsGroup": "Chambres",
+    "categoriesGroup": "Catégories (à attribuer)"
   },
   "source": {
     "direct": "Direct",
@@ -132,7 +135,15 @@
     "feedUrl": "URL iCal de la plateforme",
     "lastSync": "Dernière synchro",
     "never": "jamais",
-    "syncNote": "La synchronisation automatique arrive à l'étape suivante. L'iCal n'est pas instantané : bloquez les dates à la main en cas de doute."
+    "syncNote": "La synchronisation automatique arrive à l'étape suivante. L'iCal n'est pas instantané : bloquez les dates à la main en cas de doute.",
+    "categories": "Catégories de chambres",
+    "categoriesHelp": "Pour les riads qui vendent des catégories (ex. « Suite ») plutôt que des chambres nommées : les réservations arrivent par catégorie, puis vous attribuez la chambre précise dans « À attribuer ». Sans catégorie, rien ne change.",
+    "categoryName": "Nom de la catégorie",
+    "categoryPlaceholder": "Ex. Suite, Chambre double supérieure…",
+    "addCategory": "Ajouter la catégorie",
+    "categoryRooms": "{{count}} chambre(s)",
+    "category": "Catégorie",
+    "noCategory": "Aucune catégorie"
   },
   "messages": {
     "title": "Modèles de messages",
@@ -1108,6 +1119,12 @@
       "help": "Chaque matin à 7 h, si des arrivées ou départs du jour restent à déclarer.",
       "title": "Déclaration STDN à faire",
       "body": "{{arrivals}} arrivée(s) et {{departures}} départ(s) à déclarer avant 8 h."
+    },
+    "unassigned_booking": {
+      "label": "Réservation à attribuer",
+      "help": "Quand une réservation arrive par catégorie, sans chambre précise.",
+      "title": "Réservation à attribuer",
+      "body": "{{guest}} · {{category}} · {{check_in}} → {{check_out}} — choisissez la chambre."
     }
   },
   "desktop": {
@@ -2066,5 +2083,22 @@
     "history": "Historique (30 derniers jours)",
     "historyCounts": "{{arrivals}} arrivée(s) · {{departures}} départ(s) · {{nights}} nuitée(s)",
     "historyEmpty": "Aucun mouvement sur les 30 derniers jours."
+  },
+  "assign": {
+    "title": "Attribuer une chambre",
+    "subtitle": "Réservations reçues par catégorie, en attente d’une chambre précise.",
+    "intro": "{{guest}} a réservé « {{category}} ». Choisissez une chambre libre sur tout le séjour :",
+    "noCategory": "Sans catégorie",
+    "noRooms": "Aucune chambre n’est rattachée à cette catégorie. Rattachez les chambres dans la page Chambres.",
+    "noneFree": "Aucune chambre de la catégorie n’est libre sur toute la période.",
+    "free": "Libre",
+    "occupied": "Occupée",
+    "neighbors": "{{count}} nuit(s) occupée(s) autour du séjour",
+    "assign": "Attribuer",
+    "toAssign": "À attribuer",
+    "pendingCount": "En attente",
+    "overbookedCount": "Surventes à vérifier",
+    "overbooked": "Survente à vérifier",
+    "empty": "Aucune réservation en attente : tout est attribué."
   }
 }
