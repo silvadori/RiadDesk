@@ -8,13 +8,14 @@ import { LANGS, type Lang } from '../lib/types'
 import { Billing } from './Billing'
 import { TeamAccess } from '../components/TeamAccess'
 import { WhatsAppAlerts } from '../components/WhatsAppAlerts'
+import { ChannexSettings } from '../components/ChannexSettings'
 import { confirmDialog } from '../lib/dialog'
 import { ADMIN_NOTIF_TYPES, NOTIF_TYPES } from '../components/Notifications'
 import { desktopEnabled, desktopPermission, disablePush, enablePush, getPushSubscription, pushSupported, requestDesktopPermission, showDesktop, type DesktopPermission } from '../lib/desktopNotify'
 
-const TABS = ['profile', 'riad', 'team', 'notifications', 'subscription'] as const
+const TABS = ['profile', 'riad', 'team', 'notifications', 'channels', 'subscription'] as const
 /** Onglets réservés au propriétaire du riad */
-const OWNER_TABS: Tab[] = ['riad', 'team', 'subscription']
+const OWNER_TABS: Tab[] = ['riad', 'team', 'channels', 'subscription']
 type Tab = (typeof TABS)[number]
 
 export function Settings() {
@@ -37,6 +38,7 @@ export function Settings() {
       {tab === 'notifications' && <NotificationSettings />}
       {tab === 'notifications' && isOwner && <WhatsAppAlerts />}
       {tab === 'riad' && <RiadSettings />}
+      {tab === 'channels' && <ChannexSettings />}
       {tab === 'subscription' && <Billing embedded />}
     </div>
   )

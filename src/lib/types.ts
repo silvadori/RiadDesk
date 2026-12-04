@@ -24,6 +24,9 @@ export interface Property {
   manager_last_name: string | null
   services_currency?: 'MAD' | 'EUR'
   eur_rate?: number
+  /** Channel manager Channex */
+  channex_property_id?: string | null
+  channex_enabled?: boolean
 }
 
 export interface Room {
@@ -43,6 +46,26 @@ export interface IcalFeed {
   url: string
   last_synced_at: string | null
   last_error: string | null
+}
+
+/** Correspondance chambre Riadivo <-> room type / rate plan Channex */
+export interface ChannexRoomMapping {
+  id: string
+  property_id: string
+  room_id: string
+  channex_room_type_id: string
+  channex_rate_plan_id: string | null
+  created_at: string
+}
+
+/** Journal de synchronisation Channex */
+export interface ChannexSyncLog {
+  id: string
+  property_id: string | null
+  action: string
+  status: 'ok' | 'error'
+  detail: Record<string, unknown>
+  created_at: string
 }
 
 export interface Reservation {
