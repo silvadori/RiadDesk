@@ -835,6 +835,22 @@
     "notAllowed": "Action réservée au propriétaire du riad."
   },
   "settings": {
+    "whatsapp": {
+      "title": "WhatsApp Business (voyageurs)",
+      "help": "Envoyez automatiquement à vos voyageurs, sur leur WhatsApp : la confirmation de réservation, le rappel d’enregistrement la veille de l’arrivée, le message de bienvenue le jour d’arrivée et la demande d’avis après le départ.",
+      "on": "Activé",
+      "off": "Désactivé",
+      "phoneNumberId": "Identifiant du numéro WhatsApp Business (Meta)",
+      "phoneNumberIdHelp": "Laissez vide pour utiliser le numéro global de la plateforme. À renseigner uniquement si ce riad envoie depuis son propre numéro WhatsApp Business.",
+      "setupTitle": "Mise en route côté Meta",
+      "setupHelp": "Avant l’activation : créez les 4 modèles ci-dessous dans Meta Business Manager et attendez leur approbation, puis définissez les secrets WHATSAPP_TOKEN et WHATSAPP_PHONE_NUMBER_ID dans Supabase. Guide complet : docs/whatsapp-business-setup.md dans le dépôt du projet.",
+      "templates": "Modèles à faire approuver par Meta",
+      "tpl_confirmation": "Confirmation de réservation (à la création d’une réservation directe)",
+      "tpl_reminder": "Rappel d’enregistrement (veille de l’arrivée, avec le lien personnel)",
+      "tpl_welcome": "Bienvenue (jour d’arrivée)",
+      "tpl_review": "Demande d’avis (lendemain du départ)",
+      "saved": "Réglages enregistrés."
+    },
     "subtitle": "Votre profil, votre riad et votre abonnement.",
     "tab_profile": "Profil",
     "tab_riad": "Riad",

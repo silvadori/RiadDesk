@@ -24,6 +24,10 @@ export interface Property {
   manager_last_name: string | null
   services_currency?: 'MAD' | 'EUR'
   eur_rate?: number
+  /** messages WhatsApp automatiques aux voyageurs (confirmation, rappel, bienvenue, avis) */
+  whatsapp_enabled?: boolean
+  /** identifiant du numéro WhatsApp Business du riad (Meta) ; vide = numéro global */
+  whatsapp_phone_number_id?: string | null
 }
 
 export interface Room {

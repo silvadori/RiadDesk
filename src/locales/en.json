@@ -835,6 +835,22 @@
     "notAllowed": "Only the riad owner can do this."
   },
   "settings": {
+    "whatsapp": {
+      "title": "WhatsApp Business (guests)",
+      "help": "Automatically message your guests on WhatsApp: booking confirmation, online check-in reminder the day before arrival, welcome message on arrival day and review request after departure.",
+      "on": "On",
+      "off": "Off",
+      "phoneNumberId": "WhatsApp Business phone number ID (Meta)",
+      "phoneNumberIdHelp": "Leave empty to use the platform's global number. Fill in only if this riad sends from its own WhatsApp Business number.",
+      "setupTitle": "Meta setup",
+      "setupHelp": "Before switching on: create the 4 templates below in Meta Business Manager and wait for their approval, then set the WHATSAPP_TOKEN and WHATSAPP_PHONE_NUMBER_ID secrets in Supabase. Full guide: docs/whatsapp-business-setup.md in the project repository.",
+      "templates": "Templates to get approved by Meta",
+      "tpl_confirmation": "Booking confirmation (when a direct booking is created)",
+      "tpl_reminder": "Check-in reminder (day before arrival, with the personal link)",
+      "tpl_welcome": "Welcome (arrival day)",
+      "tpl_review": "Review request (day after departure)",
+      "saved": "Settings saved."
+    },
     "subtitle": "Your profile, your riad and your subscription.",
     "tab_profile": "Profile",
     "tab_riad": "Riad",

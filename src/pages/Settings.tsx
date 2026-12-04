@@ -8,6 +8,7 @@ import { LANGS, type Lang } from '../lib/types'
 import { Billing } from './Billing'
 import { TeamAccess } from '../components/TeamAccess'
 import { WhatsAppAlerts } from '../components/WhatsAppAlerts'
+import { WhatsAppBusiness } from '../components/WhatsAppBusiness'
 import { confirmDialog } from '../lib/dialog'
 import { ADMIN_NOTIF_TYPES, NOTIF_TYPES } from '../components/Notifications'
 import { desktopEnabled, desktopPermission, disablePush, enablePush, getPushSubscription, pushSupported, requestDesktopPermission, showDesktop, type DesktopPermission } from '../lib/desktopNotify'
@@ -36,6 +37,7 @@ export function Settings() {
       {tab === 'team' && <TeamAccess />}
       {tab === 'notifications' && <NotificationSettings />}
       {tab === 'notifications' && isOwner && <WhatsAppAlerts />}
+      {tab === 'notifications' && isOwner && <WhatsAppBusiness />}
       {tab === 'riad' && <RiadSettings />}
       {tab === 'subscription' && <Billing embedded />}
     </div>
