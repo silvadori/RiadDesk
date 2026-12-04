@@ -24,6 +24,10 @@ export interface Property {
   manager_last_name: string | null
   services_currency?: 'MAD' | 'EUR'
   eur_rate?: number
+  /** Intégration HotelRunner (lecture seule par défaut, push séparé) */
+  hotelrunner_hr_id?: string | null
+  hotelrunner_enabled?: boolean
+  hotelrunner_push_enabled?: boolean
 }
 
 export interface Room {
@@ -43,6 +47,26 @@ export interface IcalFeed {
   url: string
   last_synced_at: string | null
   last_error: string | null
+}
+
+/** Correspondance chambre Riadivo <-> chambre / tarif HotelRunner */
+export interface HotelRunnerRoomMapping {
+  id: string
+  property_id: string
+  room_id: string
+  hotelrunner_room_id: string
+  hotelrunner_rate_id: string | null
+  created_at: string
+}
+
+/** Journal de synchronisation HotelRunner */
+export interface HotelRunnerSyncLog {
+  id: string
+  property_id: string | null
+  action: string
+  status: 'ok' | 'error'
+  detail: Record<string, unknown>
+  created_at: string
 }
 
 export interface Reservation {
